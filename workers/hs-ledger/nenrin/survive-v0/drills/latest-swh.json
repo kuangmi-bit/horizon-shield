@@ -1,16 +1,16 @@
 {
-  "drill_at": "2026-11-28T11:45:56Z",
+  "drill_at": "2026-11-29T11:57:24Z",
   "fence": {
     "host": "ledger.horizonshield.dev",
     "reachable": false,
     "why": "sinkholed:0.0.0.0"
   },
   "outcome": "custodian_unavailable",
-  "report_sha256": "fddcd678f0722b764fc8a5619bce023956f442755ccc3617ebf054a3c7bf2cae",
+  "report_sha256": "1cb8366be20f72a2ba3b4fb340f7bcc3055cf16163001648d4c165a8c7503b8d",
   "schema": "nenrin-survive-drill-v0",
   "source": {
     "requested": "swh"
   },
   "version": "0.1.0",
-  "why": "IncompleteRead: IncompleteRead(11864 bytes read, 5565 more expected)"
+  "why": "RuntimeError: Software Heritage vault did not finish: new"
 }
