@@ -1,12 +1,12 @@
 {
-  "drill_at": "2026-11-29T11:57:24Z",
+  "drill_at": "2026-11-30T13:42:15Z",
   "fence": {
     "host": "ledger.horizonshield.dev",
     "reachable": false,
     "why": "sinkholed:0.0.0.0"
   },
   "outcome": "custodian_unavailable",
-  "report_sha256": "1cb8366be20f72a2ba3b4fb340f7bcc3055cf16163001648d4c165a8c7503b8d",
+  "report_sha256": "ce78ae7666d3a1292fc936dcf1dc3e3bc220c773029437b5f9496c04f5179ee1",
   "schema": "nenrin-survive-drill-v0",
   "source": {
     "requested": "swh"
