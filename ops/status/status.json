@@ -1,6 +1,6 @@
 {
   "schema": "hs-status-v0",
-  "generated_at": "2026-11-29T21:51:21.501Z",
+  "generated_at": "2026-11-30T03:33:53.467Z",
   "measured_from": "one GitHub Actions hosted runner per run (GitHub does not say where; usually the United States)",
   "cadence": "every endpoint once an hour, one after another",
   "timeout_ms": 20000,
@@ -14,10 +14,10 @@
       "url": "https://mcp.horizonshield.dev/mcp",
       "tool": "get_price_range",
       "last": {
-        "at": "2026-11-29T21:51:21.501Z",
+        "at": "2026-11-30T03:33:53.467Z",
         "ok": true,
         "error": null,
-        "call_ms": 525
+        "call_ms": 382
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -40,7 +40,7 @@
       "server_version": "1.1.0",
       "protocol_version": "2025-06-18",
       "tool_count": 15,
-      "last_initialize_ms": 158
+      "last_initialize_ms": 143
     },
     {
       "id": "ccdb",
@@ -48,10 +48,10 @@
       "url": "https://ccdb.horizonshield.dev/mcp",
       "tool": "search_jccdb_items",
       "last": {
-        "at": "2026-11-29T21:51:21.501Z",
+        "at": "2026-11-30T03:33:53.467Z",
         "ok": true,
         "error": null,
-        "call_ms": 2532
+        "call_ms": 1827
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -74,7 +74,7 @@
       "server_version": "1.0.0",
       "protocol_version": "2025-06-18",
       "tool_count": 15,
-      "last_initialize_ms": 71
+      "last_initialize_ms": 97
     },
     {
       "id": "gate",
@@ -82,10 +82,10 @@
       "url": "https://gate.horizonshield.dev/mcp",
       "tool": "get_conditions",
       "last": {
-        "at": "2026-11-29T21:51:21.501Z",
+        "at": "2026-11-30T03:33:53.467Z",
         "ok": true,
         "error": null,
-        "call_ms": 67
+        "call_ms": 35
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -108,7 +108,7 @@
       "server_version": "0.4.24",
       "protocol_version": "2025-06-18",
       "tool_count": 6,
-      "last_initialize_ms": 111
+      "last_initialize_ms": 106
     },
     {
       "id": "jidec",
@@ -116,10 +116,10 @@
       "url": "https://jidec.horizonshield.dev/mcp",
       "tool": "nenrin_ledger_head",
       "last": {
-        "at": "2026-11-29T21:51:21.501Z",
+        "at": "2026-11-30T03:33:53.467Z",
         "ok": true,
         "error": null,
-        "call_ms": 3691
+        "call_ms": 4458
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -142,7 +142,7 @@
       "server_version": "1.4.0",
       "protocol_version": "2025-11-25",
       "tool_count": 13,
-      "last_initialize_ms": 129
+      "last_initialize_ms": 105
     },
     {
       "id": "yakumo-contractors",
@@ -150,10 +150,10 @@
       "url": "https://hearing.horizonshield.dev/mcp",
       "tool": "mall_overview",
       "last": {
-        "at": "2026-11-29T21:51:21.501Z",
+        "at": "2026-11-30T03:33:53.467Z",
         "ok": true,
         "error": null,
-        "call_ms": 777
+        "call_ms": 915
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -176,7 +176,7 @@
       "server_version": "2.3.2-rmw-20261013",
       "protocol_version": "2025-06-18",
       "tool_count": 6,
-      "last_initialize_ms": 240
+      "last_initialize_ms": 102
     },
     {
       "id": "ledger",
@@ -184,10 +184,10 @@
       "url": "https://ledger.horizonshield.dev/health",
       "tool": null,
       "last": {
-        "at": "2026-11-29T21:51:21.501Z",
+        "at": "2026-11-30T03:33:53.467Z",
         "ok": true,
         "error": null,
-        "call_ms": 294
+        "call_ms": 222
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -204,7 +204,7 @@
         "ok": 20,
         "of": 20
       },
-      "call_p50_ms_7d": 180,
+      "call_p50_ms_7d": 204,
       "call_p95_ms_7d": 329,
       "server_name": null,
       "server_version": null,
@@ -213,5 +213,5 @@
       "last_initialize_ms": null
     }
   ],
-  "status_sha256": "60886d0efbaa713f8e5613e89874453f0204b654eff6a93a6453544d5fd2c069"
+  "status_sha256": "1a66b8b318682ede4e275f75c17e6fef9e49d6cb5d0984d2e4528d221a23101a"
 }
