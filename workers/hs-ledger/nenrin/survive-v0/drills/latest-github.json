@@ -77,13 +77,18 @@
       414,
       415,
       416,
-      417
+      417,
+      418,
+      419,
+      420,
+      421,
+      422
     ]
   },
   "chain": {
     "broken_at": null,
-    "head": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
-    "rebuilt_through": 417,
+    "head": "442853f2332e06fbb4df9e07fcf27b45c7b7fcf70418de155eb186250c38e0dd",
+    "rebuilt_through": 422,
     "stamped_heads": [
       {
         "carried_by": 58,
@@ -669,13 +674,23 @@
         "carried_by": 415,
         "head_n": 411,
         "result": "match"
+      },
+      {
+        "carried_by": 418,
+        "head_n": 417,
+        "result": "match"
+      },
+      {
+        "carried_by": 421,
+        "head_n": 417,
+        "result": "match"
       }
     ],
-    "stamped_heads_matched": 117
+    "stamped_heads_matched": 119
   },
   "digests": {
     "failed": [],
-    "ok": 417
+    "ok": 422
   },
   "does_not_establish": [
     "that any claim in the ledger is true",
@@ -683,8 +698,8 @@
     "that two explorers agreeing is Bitcoin consensus; check headers against your own node for that",
     "anything about entries whose proofs are still pending; they are listed, not counted"
   ],
-  "drill_at": "2026-12-01T21:08:13Z",
-  "entries": 417,
+  "drill_at": "2026-12-03T02:18:06Z",
+  "entries": 422,
   "establishes": [
     "these ledger bytes were rebuilt from the named custodian without connecting to any operator host",
     "every digest, the jidec-chain-v1 head, the stamped heads and the Bitcoin anchors were recomputed from the copy and two public explorers"
@@ -697,12 +712,12 @@
   "outcome": "rebuilt",
   "range": [
     1,
-    417
+    422
   ],
-  "report_sha256": "1b052f7d86175a435c4d116ac13657e9dff330b8de0b09a51b558e9a6b81794e",
+  "report_sha256": "44c44f70fd525929aca685b99f5471bc52668fae389f7c3c6ecafb3eff4f9ab5",
   "schema": "nenrin-survive-drill-v0",
   "source": {
-    "archive_sha256": "30b62a843c6085216463ea00a44e0e27bad7c0df3199647c150d900623802340",
+    "archive_sha256": "dac1ff57e3abc64e31262185e90bbb82e7c12d7d725b59f3e07222c7c3e040ed",
     "custodian": "github",
     "note": "the operator can delete this account; this source proves the copy's form, not its survival",
     "operator_controlled": true,
