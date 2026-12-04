@@ -1,16 +1,16 @@
 {
-  "drill_at": "2026-12-03T02:17:59Z",
+  "drill_at": "2026-12-04T04:18:32Z",
   "fence": {
     "host": "ledger.horizonshield.dev",
     "reachable": false,
     "why": "sinkholed:0.0.0.0"
   },
   "outcome": "custodian_unavailable",
-  "report_sha256": "c12cf4ffbd70cad920ed5be3765aa75ef82e96ccb91999e7b6ec242b80ae7b9c",
+  "report_sha256": "724d33166cdee1be87accf121872b32d7f8928918ae3754bb06a4cc37367bcc0",
   "schema": "nenrin-survive-drill-v0",
   "source": {
     "requested": "swh"
   },
   "version": "0.1.0",
-  "why": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  "why": "RuntimeError: Software Heritage vault did not finish: new"
 }
