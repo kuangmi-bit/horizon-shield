@@ -1,16 +1,669 @@
 {
-  "drill_at": "2026-12-05T11:59:15Z",
+  "anchors": {
+    "confirmed": 437,
+    "explorers": [
+      "blockstream.info",
+      "mempool.space"
+    ],
+    "failed": [],
+    "first_block": 959118,
+    "last_block": 978704,
+    "pending": []
+  },
+  "chain": {
+    "broken_at": null,
+    "head": "7c414a49dac6feb159aaaaeee854256ac7dd2e7c7fd7c4157b2c9b0967221177",
+    "rebuilt_through": 437,
+    "stamped_heads": [
+      {
+        "carried_by": 58,
+        "head_n": 57,
+        "result": "match"
+      },
+      {
+        "carried_by": 61,
+        "head_n": 60,
+        "result": "match"
+      },
+      {
+        "carried_by": 65,
+        "head_n": 64,
+        "result": "match"
+      },
+      {
+        "carried_by": 66,
+        "head_n": 65,
+        "result": "match"
+      },
+      {
+        "carried_by": 67,
+        "head_n": 66,
+        "result": "match"
+      },
+      {
+        "carried_by": 68,
+        "head_n": 67,
+        "result": "match"
+      },
+      {
+        "carried_by": 70,
+        "head_n": 69,
+        "result": "match"
+      },
+      {
+        "carried_by": 71,
+        "head_n": 70,
+        "result": "match"
+      },
+      {
+        "carried_by": 72,
+        "head_n": 71,
+        "result": "match"
+      },
+      {
+        "carried_by": 73,
+        "head_n": 72,
+        "result": "match"
+      },
+      {
+        "carried_by": 74,
+        "head_n": 73,
+        "result": "match"
+      },
+      {
+        "carried_by": 75,
+        "head_n": 74,
+        "result": "match"
+      },
+      {
+        "carried_by": 76,
+        "head_n": 75,
+        "result": "match"
+      },
+      {
+        "carried_by": 77,
+        "head_n": 76,
+        "result": "match"
+      },
+      {
+        "carried_by": 78,
+        "head_n": 77,
+        "result": "match"
+      },
+      {
+        "carried_by": 79,
+        "head_n": 78,
+        "result": "match"
+      },
+      {
+        "carried_by": 82,
+        "head_n": 81,
+        "result": "match"
+      },
+      {
+        "carried_by": 84,
+        "head_n": 83,
+        "result": "match"
+      },
+      {
+        "carried_by": 87,
+        "head_n": 86,
+        "result": "match"
+      },
+      {
+        "carried_by": 89,
+        "head_n": 88,
+        "result": "match"
+      },
+      {
+        "carried_by": 93,
+        "head_n": 92,
+        "result": "match"
+      },
+      {
+        "carried_by": 96,
+        "head_n": 95,
+        "result": "match"
+      },
+      {
+        "carried_by": 99,
+        "head_n": 98,
+        "result": "match"
+      },
+      {
+        "carried_by": 100,
+        "head_n": 99,
+        "result": "match"
+      },
+      {
+        "carried_by": 103,
+        "head_n": 102,
+        "result": "match"
+      },
+      {
+        "carried_by": 106,
+        "head_n": 102,
+        "result": "match"
+      },
+      {
+        "carried_by": 107,
+        "head_n": 106,
+        "result": "match"
+      },
+      {
+        "carried_by": 110,
+        "head_n": 109,
+        "result": "match"
+      },
+      {
+        "carried_by": 111,
+        "head_n": 110,
+        "result": "match"
+      },
+      {
+        "carried_by": 116,
+        "head_n": 115,
+        "result": "match"
+      },
+      {
+        "carried_by": 119,
+        "head_n": 115,
+        "result": "match"
+      },
+      {
+        "carried_by": 121,
+        "head_n": 120,
+        "result": "match"
+      },
+      {
+        "carried_by": 125,
+        "head_n": 120,
+        "result": "match"
+      },
+      {
+        "carried_by": 128,
+        "head_n": 127,
+        "result": "match"
+      },
+      {
+        "carried_by": 131,
+        "head_n": 130,
+        "result": "match"
+      },
+      {
+        "carried_by": 133,
+        "head_n": 132,
+        "result": "match"
+      },
+      {
+        "carried_by": 136,
+        "head_n": 132,
+        "result": "match"
+      },
+      {
+        "carried_by": 138,
+        "head_n": 137,
+        "result": "match"
+      },
+      {
+        "carried_by": 141,
+        "head_n": 137,
+        "result": "match"
+      },
+      {
+        "carried_by": 144,
+        "head_n": 143,
+        "result": "match"
+      },
+      {
+        "carried_by": 147,
+        "head_n": 143,
+        "result": "match"
+      },
+      {
+        "carried_by": 152,
+        "head_n": 151,
+        "result": "match"
+      },
+      {
+        "carried_by": 155,
+        "head_n": 151,
+        "result": "match"
+      },
+      {
+        "carried_by": 159,
+        "head_n": 158,
+        "result": "match"
+      },
+      {
+        "carried_by": 162,
+        "head_n": 161,
+        "result": "match"
+      },
+      {
+        "carried_by": 168,
+        "head_n": 167,
+        "result": "match"
+      },
+      {
+        "carried_by": 172,
+        "head_n": 167,
+        "result": "match"
+      },
+      {
+        "carried_by": 181,
+        "head_n": 180,
+        "result": "match"
+      },
+      {
+        "carried_by": 184,
+        "head_n": 180,
+        "result": "match"
+      },
+      {
+        "carried_by": 189,
+        "head_n": 188,
+        "result": "match"
+      },
+      {
+        "carried_by": 192,
+        "head_n": 188,
+        "result": "match"
+      },
+      {
+        "carried_by": 197,
+        "head_n": 196,
+        "result": "match"
+      },
+      {
+        "carried_by": 200,
+        "head_n": 196,
+        "result": "match"
+      },
+      {
+        "carried_by": 213,
+        "head_n": 212,
+        "result": "match"
+      },
+      {
+        "carried_by": 216,
+        "head_n": 212,
+        "result": "match"
+      },
+      {
+        "carried_by": 226,
+        "head_n": 225,
+        "result": "match"
+      },
+      {
+        "carried_by": 229,
+        "head_n": 225,
+        "result": "match"
+      },
+      {
+        "carried_by": 233,
+        "head_n": 232,
+        "result": "match"
+      },
+      {
+        "carried_by": 236,
+        "head_n": 232,
+        "result": "match"
+      },
+      {
+        "carried_by": 238,
+        "head_n": 237,
+        "result": "match"
+      },
+      {
+        "carried_by": 242,
+        "head_n": 237,
+        "result": "match"
+      },
+      {
+        "carried_by": 244,
+        "head_n": 243,
+        "result": "match"
+      },
+      {
+        "carried_by": 247,
+        "head_n": 243,
+        "result": "match"
+      },
+      {
+        "carried_by": 249,
+        "head_n": 248,
+        "result": "match"
+      },
+      {
+        "carried_by": 252,
+        "head_n": 251,
+        "result": "match"
+      },
+      {
+        "carried_by": 256,
+        "head_n": 255,
+        "result": "match"
+      },
+      {
+        "carried_by": 259,
+        "head_n": 255,
+        "result": "match"
+      },
+      {
+        "carried_by": 262,
+        "head_n": 261,
+        "result": "match"
+      },
+      {
+        "carried_by": 265,
+        "head_n": 261,
+        "result": "match"
+      },
+      {
+        "carried_by": 267,
+        "head_n": 266,
+        "result": "match"
+      },
+      {
+        "carried_by": 270,
+        "head_n": 266,
+        "result": "match"
+      },
+      {
+        "carried_by": 273,
+        "head_n": 272,
+        "result": "match"
+      },
+      {
+        "carried_by": 276,
+        "head_n": 272,
+        "result": "match"
+      },
+      {
+        "carried_by": 283,
+        "head_n": 282,
+        "result": "match"
+      },
+      {
+        "carried_by": 287,
+        "head_n": 286,
+        "result": "match"
+      },
+      {
+        "carried_by": 298,
+        "head_n": 297,
+        "result": "match"
+      },
+      {
+        "carried_by": 301,
+        "head_n": 297,
+        "result": "match"
+      },
+      {
+        "carried_by": 303,
+        "head_n": 302,
+        "result": "match"
+      },
+      {
+        "carried_by": 306,
+        "head_n": 302,
+        "result": "match"
+      },
+      {
+        "carried_by": 309,
+        "head_n": 308,
+        "result": "match"
+      },
+      {
+        "carried_by": 312,
+        "head_n": 308,
+        "result": "match"
+      },
+      {
+        "carried_by": 315,
+        "head_n": 314,
+        "result": "match"
+      },
+      {
+        "carried_by": 318,
+        "head_n": 314,
+        "result": "match"
+      },
+      {
+        "carried_by": 322,
+        "head_n": 321,
+        "result": "match"
+      },
+      {
+        "carried_by": 325,
+        "head_n": 321,
+        "result": "match"
+      },
+      {
+        "carried_by": 328,
+        "head_n": 327,
+        "result": "match"
+      },
+      {
+        "carried_by": 331,
+        "head_n": 327,
+        "result": "match"
+      },
+      {
+        "carried_by": 334,
+        "head_n": 333,
+        "result": "match"
+      },
+      {
+        "carried_by": 337,
+        "head_n": 333,
+        "result": "match"
+      },
+      {
+        "carried_by": 339,
+        "head_n": 338,
+        "result": "match"
+      },
+      {
+        "carried_by": 342,
+        "head_n": 338,
+        "result": "match"
+      },
+      {
+        "carried_by": 344,
+        "head_n": 343,
+        "result": "match"
+      },
+      {
+        "carried_by": 347,
+        "head_n": 343,
+        "result": "match"
+      },
+      {
+        "carried_by": 349,
+        "head_n": 348,
+        "result": "match"
+      },
+      {
+        "carried_by": 352,
+        "head_n": 348,
+        "result": "match"
+      },
+      {
+        "carried_by": 355,
+        "head_n": 354,
+        "result": "match"
+      },
+      {
+        "carried_by": 358,
+        "head_n": 357,
+        "result": "match"
+      },
+      {
+        "carried_by": 362,
+        "head_n": 361,
+        "result": "match"
+      },
+      {
+        "carried_by": 365,
+        "head_n": 361,
+        "result": "match"
+      },
+      {
+        "carried_by": 368,
+        "head_n": 367,
+        "result": "match"
+      },
+      {
+        "carried_by": 371,
+        "head_n": 367,
+        "result": "match"
+      },
+      {
+        "carried_by": 373,
+        "head_n": 372,
+        "result": "match"
+      },
+      {
+        "carried_by": 376,
+        "head_n": 372,
+        "result": "match"
+      },
+      {
+        "carried_by": 379,
+        "head_n": 378,
+        "result": "match"
+      },
+      {
+        "carried_by": 382,
+        "head_n": 378,
+        "result": "match"
+      },
+      {
+        "carried_by": 384,
+        "head_n": 383,
+        "result": "match"
+      },
+      {
+        "carried_by": 387,
+        "head_n": 383,
+        "result": "match"
+      },
+      {
+        "carried_by": 389,
+        "head_n": 388,
+        "result": "match"
+      },
+      {
+        "carried_by": 392,
+        "head_n": 388,
+        "result": "match"
+      },
+      {
+        "carried_by": 394,
+        "head_n": 393,
+        "result": "match"
+      },
+      {
+        "carried_by": 397,
+        "head_n": 393,
+        "result": "match"
+      },
+      {
+        "carried_by": 401,
+        "head_n": 400,
+        "result": "match"
+      },
+      {
+        "carried_by": 404,
+        "head_n": 400,
+        "result": "match"
+      },
+      {
+        "carried_by": 406,
+        "head_n": 405,
+        "result": "match"
+      },
+      {
+        "carried_by": 409,
+        "head_n": 405,
+        "result": "match"
+      },
+      {
+        "carried_by": 412,
+        "head_n": 411,
+        "result": "match"
+      },
+      {
+        "carried_by": 415,
+        "head_n": 411,
+        "result": "match"
+      },
+      {
+        "carried_by": 418,
+        "head_n": 417,
+        "result": "match"
+      },
+      {
+        "carried_by": 421,
+        "head_n": 417,
+        "result": "match"
+      },
+      {
+        "carried_by": 427,
+        "head_n": 426,
+        "result": "match"
+      },
+      {
+        "carried_by": 432,
+        "head_n": 431,
+        "result": "match"
+      },
+      {
+        "carried_by": 435,
+        "head_n": 434,
+        "result": "match"
+      }
+    ],
+    "stamped_heads_matched": 122
+  },
+  "digests": {
+    "failed": [],
+    "ok": 437
+  },
+  "does_not_establish": [
+    "that any claim in the ledger is true",
+    "that the copy is complete past its highest entry; the newest entries may not have reached the custodian yet",
+    "that two explorers agreeing is Bitcoin consensus; check headers against your own node for that",
+    "anything about entries whose proofs are still pending; they are listed, not counted"
+  ],
+  "drill_at": "2026-12-06T11:55:24Z",
+  "entries": 437,
+  "establishes": [
+    "these ledger bytes were rebuilt from the named custodian without connecting to any operator host",
+    "every digest, the jidec-chain-v1 head, the stamped heads and the Bitcoin anchors were recomputed from the copy and two public explorers"
+  ],
   "fence": {
     "host": "ledger.horizonshield.dev",
     "reachable": false,
     "why": "sinkholed:0.0.0.0"
   },
-  "outcome": "custodian_unavailable",
-  "report_sha256": "52e92069102d9af75fb82aa0ff1887a707829c182fe98258d17ef8a7a5966b0d",
+  "outcome": "rebuilt",
+  "range": [
+    1,
+    437
+  ],
+  "report_sha256": "f5672f3c72d0f682f44988ba19f544b3ba1348bf4ab86e9d5dab0a0a806b3c8d",
   "schema": "nenrin-survive-drill-v0",
   "source": {
-    "requested": "swh"
+    "archive_sha256": "72012fd6bf80256f653464fb4098ceceaade199bdf796e87894ff5e439380faa",
+    "custodian": "software-heritage",
+    "directory": "swh:1:dir:2a2758217ca00eb32b1ca8d2027ab5a28b8c6d38",
+    "operator_controlled": false,
+    "revision": "b251c1f1cb8f8e2212f4ddc27d070c448d69bff1",
+    "snapshot": "5f4bf7d3dc56c2d1a3b0fe2fdf1f5f3d0b2ea187",
+    "visit_date": "2026-12-04T08:39:17.491000+00:00"
   },
-  "version": "0.1.0",
-  "why": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  "version": "0.1.0"
 }
