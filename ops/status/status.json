@@ -1,6 +1,6 @@
 {
   "schema": "hs-status-v0",
-  "generated_at": "2026-12-06T21:58:31.763Z",
+  "generated_at": "2026-12-07T03:38:17.855Z",
   "measured_from": "one GitHub Actions hosted runner per run (GitHub does not say where; usually the United States)",
   "cadence": "every endpoint once an hour, one after another",
   "timeout_ms": 20000,
@@ -14,10 +14,10 @@
       "url": "https://mcp.horizonshield.dev/mcp",
       "tool": "get_price_range",
       "last": {
-        "at": "2026-12-06T21:58:31.763Z",
+        "at": "2026-12-07T03:38:17.855Z",
         "ok": true,
         "error": null,
-        "call_ms": 486
+        "call_ms": 411
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -40,7 +40,7 @@
       "server_version": "1.1.0",
       "protocol_version": "2025-06-18",
       "tool_count": 15,
-      "last_initialize_ms": 178
+      "last_initialize_ms": 191
     },
     {
       "id": "ccdb",
@@ -48,10 +48,10 @@
       "url": "https://ccdb.horizonshield.dev/mcp",
       "tool": "search_jccdb_items",
       "last": {
-        "at": "2026-12-06T21:58:31.763Z",
+        "at": "2026-12-07T03:38:17.855Z",
         "ok": true,
         "error": null,
-        "call_ms": 1734
+        "call_ms": 2150
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -68,13 +68,13 @@
         "ok": 14,
         "of": 14
       },
-      "call_p50_ms_7d": 1914,
+      "call_p50_ms_7d": 2150,
       "call_p95_ms_7d": 2738,
       "server_name": "horizon-shield-construction-cost-data",
       "server_version": "1.0.0",
       "protocol_version": "2025-06-18",
       "tool_count": 15,
-      "last_initialize_ms": 86
+      "last_initialize_ms": 139
     },
     {
       "id": "gate",
@@ -82,10 +82,10 @@
       "url": "https://gate.horizonshield.dev/mcp",
       "tool": "get_conditions",
       "last": {
-        "at": "2026-12-06T21:58:31.763Z",
+        "at": "2026-12-07T03:38:17.855Z",
         "ok": true,
         "error": null,
-        "call_ms": 39
+        "call_ms": 22
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -108,7 +108,7 @@
       "server_version": "0.4.24",
       "protocol_version": "2025-06-18",
       "tool_count": 6,
-      "last_initialize_ms": 151
+      "last_initialize_ms": 138
     },
     {
       "id": "jidec",
@@ -116,10 +116,10 @@
       "url": "https://jidec.horizonshield.dev/mcp",
       "tool": "nenrin_ledger_head",
       "last": {
-        "at": "2026-12-06T21:58:31.763Z",
+        "at": "2026-12-07T03:38:17.855Z",
         "ok": true,
         "error": null,
-        "call_ms": 3679
+        "call_ms": 4970
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -142,7 +142,7 @@
       "server_version": "1.4.0",
       "protocol_version": "2025-11-25",
       "tool_count": 13,
-      "last_initialize_ms": 133
+      "last_initialize_ms": 113
     },
     {
       "id": "yakumo-contractors",
@@ -150,10 +150,10 @@
       "url": "https://hearing.horizonshield.dev/mcp",
       "tool": "mall_overview",
       "last": {
-        "at": "2026-12-06T21:58:31.763Z",
+        "at": "2026-12-07T03:38:17.855Z",
         "ok": true,
         "error": null,
-        "call_ms": 699
+        "call_ms": 933
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -176,7 +176,7 @@
       "server_version": "2.3.2-rmw-20261013",
       "protocol_version": "2025-06-18",
       "tool_count": 6,
-      "last_initialize_ms": 63
+      "last_initialize_ms": 97
     },
     {
       "id": "ledger",
@@ -184,10 +184,10 @@
       "url": "https://ledger.horizonshield.dev/health",
       "tool": null,
       "last": {
-        "at": "2026-12-06T21:58:31.763Z",
+        "at": "2026-12-07T03:38:17.855Z",
         "ok": true,
         "error": null,
-        "call_ms": 176
+        "call_ms": 212
       },
       "reach_24h_pct": 100,
       "reach_24h": {
@@ -213,5 +213,5 @@
       "last_initialize_ms": null
     }
   ],
-  "status_sha256": "da5a2142114383b8e7dd1dd3e5ab41856fb95d12a99dcde7e25b576eb6d9aa3e"
+  "status_sha256": "6832d75f95785ca12e150f871748c26eb2909902826c135ae2f3ee3a960f2f31"
 }
