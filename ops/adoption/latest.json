@@ -1,6 +1,6 @@
 {
   "schema": "hs-adoption-count-v1",
-  "measured_at": "2026-11-30T08:37:06Z",
+  "measured_at": "2026-12-07T08:28:08Z",
   "metrics": {
     "independent_implementations": {
       "count": 14,
@@ -14,7 +14,7 @@
         "kuangmi-bit",
         "luiksksk"
       ],
-      "links_answering": 13,
+      "links_answering": 14,
       "by_subject": {
         "a2a-card-canonical-form": 1,
         "a2a-card-sign-v01": 7,
@@ -151,17 +151,17 @@
           "subject": "nenrin-witness-reader",
           "evidence": "https://github.com/probityai/agent-evidence-atlas/blob/2bff38d8c13f7038d8d773bc77e44ab4f160751a/examples/nenrin-witness-pair/README.md",
           "date": "2026-10-09",
-          "link_status": 503,
-          "link_ok": false
+          "link_status": 200,
+          "link_ok": true
         }
       ]
     },
     "independent_witnesses": {
       "count": 7,
       "ledger": {
-        "ledger_n": 411,
-        "ledger_head": "4447527d7da1c495605410d897f34d371b34c73e4397c9631c8d6ad7947b7ca4",
-        "witness_batches": 69,
+        "ledger_n": 459,
+        "ledger_head": "eeebcb0ecb0fc5086a2cc496b9effbd51c27e5a69478fa848691d979b36bca4e",
+        "witness_batches": 75,
         "unreadable_entries": [],
         "signed_domains": {
           "agent-passport.org": [
@@ -170,7 +170,8 @@
             322,
             344,
             362,
-            379
+            379,
+            440
           ],
           "api.babyblueviper.com": [
             57,
@@ -181,7 +182,9 @@
             273,
             283,
             298,
-            406
+            406,
+            440,
+            447
           ],
           "kuangmi-bit.github.io": [
             71,
@@ -238,7 +241,13 @@
             389,
             394,
             401,
-            406
+            406,
+            412,
+            418,
+            432,
+            440,
+            447,
+            454
           ],
           "ovaic.org": [
             273
@@ -419,7 +428,7 @@
           "repo": "kuangmi-bit/conduct-witness",
           "created_from_template": true,
           "reproduce_success_last_30_days": true,
-          "last_success": "2026-11-23T16:29:19Z"
+          "last_success": "2026-11-30T17:27:20Z"
         }
       ],
       "method": "GitHub search for repositories named like conduct-witness, kept when template_repository is ogasurfproject-jpg/conduct-witness-template and reproduce.yml has a successful run in the last 30 days"
