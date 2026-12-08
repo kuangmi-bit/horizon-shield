@@ -1,0 +1,529 @@
+{
+  "schema": "nenrin-interop-expected-v0",
+  "version": "0.1.0",
+  "verifier": "nenrin-provenance-verify-v0 (sdk/nenrin_verify.mjs, npm: nenrin-verify; and the PyPI port)",
+  "note": "edge rules pinned from the 2026-10-12 triage (S1 to S12 in VERIFIER.md) and the 2026-12-07 blind run (s13_*: GAPS G1 to G16 and the unsigned open grant). Not part of the conformance condition at the top of VERIFIER.md; a check you can run.",
+  "cases": {
+    "s00_base": {
+      "intent": "the clean bundle every case below changes in one place",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s01_open_grant_null_with_receipt": {
+      "intent": "S1: grant.provider_id null with a receipt: open_grant with execution_unreconciled (step 2d)",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_unreconciled"
+        ],
+        "findings": [
+          "evidence_bound_unchecked",
+          "open_grant"
+        ]
+      }
+    },
+    "s01_open_grant_absent_with_receipt": {
+      "intent": "S1: grant.provider_id absent, the same as null (section 5)",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_unreconciled"
+        ],
+        "findings": [
+          "evidence_bound_unchecked",
+          "open_grant"
+        ]
+      }
+    },
+    "s01_open_grant_intent_only": {
+      "intent": "S1: open grant with an intent and no receipt: open_grant with execution_incomplete_pair",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_incomplete_pair"
+        ],
+        "findings": [
+          "open_grant"
+        ]
+      }
+    },
+    "s02_r1_witness_and_from_missing_nosig": {
+      "intent": "S2: witness_id and hop.from both missing are equal, R1 fails",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "delegation_observation_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s02_r1_witness_missing_from_null_nosig": {
+      "intent": "S2: missing differs from null, R1 passes",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s02_r1_both_null_nosig": {
+      "intent": "S2: witness_id null and hop.from null are equal, R1 fails",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "delegation_observation_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s02_r1_witness_and_to_missing_nosig": {
+      "intent": "S2: witness_id and hop.to both missing are equal, R1 fails",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "delegation_observation_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s03_abind_lower_grant": {
+      "intent": "S3: a correct lowercase action_binding on the grant changes nothing",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s03_abind_upper_grant": {
+      "intent": "S3: uppercase digest on the grant is action_binding_mismatch",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s03_abind_upper_receipt": {
+      "intent": "S3: uppercase digest on the receipt is action_binding_mismatch",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s03_abind_upper_intent": {
+      "intent": "S3: uppercase digest on the intent is action_binding_mismatch under preflight_invalid",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "preflight_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s04_window_zero_width": {
+      "intent": "S4: not_before = not_after = executed_at is inside the window",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s04_window_inverted": {
+      "intent": "S4: not_before after not_after holds no instant (outside_authorization_window)",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s05_intent_declared_after_exec": {
+      "intent": "S5: declared_at after executed_at is not checked",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s06_obs_reversed": {
+      "intent": "S6: the order of observations changes no code",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s06_obs_duplicate_h0": {
+      "intent": "S6: an observation presented twice adds nothing",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s07_outcome_array": {
+      "intent": "S7: an array outcome means E is absent",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "no_evidence_bound"
+        ]
+      }
+    },
+    "s07_outcome_string": {
+      "intent": "S7: a string outcome means E is absent",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "no_evidence_bound"
+        ]
+      }
+    },
+    "s08_evidence_kind_other": {
+      "intent": "S8: a kind outside the closed list is evidence_invalid",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "evidence_invalid"
+        ],
+        "findings": []
+      }
+    },
+    "s09_link_upper_hex": {
+      "intent": "S9: the real receipt_id in uppercase is linkage_receipt_mismatch",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "linkage_receipt_mismatch"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s09_link_upper_prefix": {
+      "intent": "S9: an uppercase prefix is not a link (no_digest_link)",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked",
+          "no_digest_link"
+        ]
+      }
+    },
+    "s10_raction_nfd_vs_nfc": {
+      "intent": "S10: NFC against NFD is action_diverged, no normalization",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s12_r4_both_missing": {
+      "intent": "S12: two missing verdicts at one seq are one value",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s12_r4_missing_vs_pass": {
+      "intent": "S12: missing against pass disagrees",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked",
+          "witness_disagreement"
+        ]
+      }
+    },
+    "s12_r4_missing_vs_null": {
+      "intent": "S12: missing against null disagrees",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked",
+          "witness_disagreement"
+        ]
+      }
+    },
+    "s12_r4_int_vs_string": {
+      "intent": "S12: 1 against \"1\" disagrees",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked",
+          "witness_disagreement"
+        ]
+      }
+    },
+    "s12_r4_int_vs_int": {
+      "intent": "S12: 1 against 1 agrees",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s12_r4_null_vs_null": {
+      "intent": "S12: null against null agrees",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s12_r4_object_vs_object": {
+      "intent": "S12: equal object verdicts still disagree (identity, the known weakness in section 5)",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked",
+          "witness_disagreement"
+        ]
+      }
+    },
+    "s13_g1_receipts_dup_malformed_binding": {
+      "intent": "G1: receipts holds the primary receipt again with only a malformed action_binding added; dedup compares whole records, so it stays and fails 2c (execution_invalid)",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s13_g2a_consent_noncanonical": {
+      "intent": "G2a: a number the canonical form refuses only in a derived field (consent: 1.5) does not make the record uncheckable (section 2)",
+      "expect": {
+        "verdict": "accepted",
+        "refusals": [],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s13_g3_task_id_all_empty": {
+      "intent": "G3: bundle and every record carry task_id \"\"; compared as strings they are equal, so task_id_missing without task_id_mismatch (step 0)",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "delegation_chain_broken",
+          "delegation_observation_invalid",
+          "execution_invalid",
+          "execution_signature_invalid",
+          "execution_unreconciled",
+          "task_id_missing"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s13_g4_intent_without_grant_bad_sig": {
+      "intent": "G4: an intent with no grant stops step 3 at preflight_without_grant; intent_sig is not checked",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "preflight_without_grant"
+        ],
+        "findings": [
+          "no_execution_records"
+        ]
+      }
+    },
+    "s13_g5_observations_only_malformed": {
+      "intent": "G5: observations [5]: R3 runs over objects only, so delegation_observation_invalid alone, with no_digest_link",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "delegation_observation_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked",
+          "no_digest_link"
+        ]
+      }
+    },
+    "s13_g6_not_after_false": {
+      "intent": "G6: not_after false is not a valid timestamp (invalid_timestamp), false means not presented only for bundle keys",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s13_g6_not_before_zero": {
+      "intent": "G6: not_before 0 is invalid_timestamp",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s13_g6_not_after_empty": {
+      "intent": "G6: not_after \"\" is invalid_timestamp",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s13_g7_provider_equal_objects_nosig": {
+      "intent": "G7: require_signatures false, grant and receipt provider_id are objects with the same members; identity comparison, so provider_not_authorized and execution_unreconciled",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_invalid",
+          "execution_unreconciled"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s13_g9_bundle_not_object": {
+      "intent": "G9: a bundle that is a number is read as {}",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "task_id_missing"
+        ],
+        "findings": [
+          "no_delegation_observations",
+          "no_execution_records"
+        ]
+      }
+    },
+    "s13_g13_caller_did_fragment": {
+      "intent": "G13: a did:key with a fragment does not resolve, so caller_sig does not verify",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_signature_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s13_g15_bad_caller_sig_extra_receipt": {
+      "intent": "G15: caller_sig broken: 2c ignores the extra receipt, 2d still counts it (execution_equivocation with execution_signature_invalid)",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_equivocation",
+          "execution_signature_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked"
+        ]
+      }
+    },
+    "s13_g16_forged_witness_counts_in_r4": {
+      "intent": "G16: an observation that fails its signature still counts in R4 (witness_disagreement)",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "delegation_observation_invalid"
+        ],
+        "findings": [
+          "evidence_bound_unchecked",
+          "witness_disagreement"
+        ]
+      }
+    },
+    "s13_open_grant_null_nosig": {
+      "intent": "2d: an open grant is refused (execution_unreconciled) also when require_signatures is false; reference fixed 2026-12-07, it was accepted",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_unreconciled"
+        ],
+        "findings": [
+          "evidence_bound_unchecked",
+          "open_grant"
+        ]
+      }
+    },
+    "s13_open_grant_absent_nosig": {
+      "intent": "2d: the same with provider_id absent",
+      "expect": {
+        "verdict": "refused",
+        "refusals": [
+          "execution_unreconciled"
+        ],
+        "findings": [
+          "evidence_bound_unchecked",
+          "open_grant"
+        ]
+      }
+    }
+  }
+}

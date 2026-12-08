@@ -4,7 +4,7 @@
 //
 // このテストが守っているもの:
 //   1. /health の routes 配列が **ちょうど14本**（9 + witness3 + /resume + /trust-signal）であること。
-//      引き継ぎ書がこの9本を文字単位で固定し、番人v4 点検⑩ がこれを数えている。
+//      引き継ぎ書がこの9本を文字単位で固定し、運用の点検がこれを数えている。
 //      看板の追加でここが動いたら、それは設計の失敗であってテストの失敗ではない。
 //   2. 看板が RFC / 仕様に**本当に**準拠していること（形だけの .well-known を置かない）。
 //   3. 台帳が自分の限界を公言し続けること（transparency.conformance の "NOT a conformant"）。
@@ -68,11 +68,14 @@ const EXPECTED_ROUTES = [
   "/resume?endpoint={url}",
   "/trust-signal?endpoint={url}",
   "/agreement", "/agreement/pending", "/agreement/{canonical_sha256}", "/admission", "/admission/{canonical_sha256}", "/revocation", "/revocation/{canonical_sha256}",
+  // 2026-11-03: the content check runner's day record (furui-check-day-v0) and the runner's keys as this ledger serves them.
+  "/furui-check-day", "/furui-check-day/{canonical_sha256}", "/.well-known/furui-check-keys.json",
   // 2026-10-10: /evidence/trace (trace-pin-v0) and the three /evidence/vouch routes (vouch-pin-v0) were added to /health
   // without being named here, so this check had been failing since; named now, with slot-witness-v0's three.
   "/evidence/trace",
   "/evidence/vouch", "/evidence/vouch/{sha}", "/evidence/vouch/id/{credential id}",
   "/evidence/slot", "/evidence/slot/{sha}", "/evidence/slot/s/{request_slot}",
+  "/evidence/slot-log", "/evidence/slot-log/{date}", "/evidence/slot-log/{date}.ots",
 ];
 const routesMatch = Array.isArray(hj.routes)
   && JSON.stringify([...hj.routes].sort()) === JSON.stringify([...EXPECTED_ROUTES].sort());
@@ -276,6 +279,19 @@ chk("AE: preflight is not counted", points.length === 0, JSON.stringify(points))
 // /health が計測していることを自分で公言していること。
 chk("/health declares what it measures", !!hj.privacy && hj.privacy.access_measurement === "enabled");
 chk("/health declares that it does not record IPs", !!hj.privacy && hj.privacy.not_recorded.includes("IP address"));
+
+// 2026-10-11. 試験は相手(babyblueviper)に取りに行かない。ネットに出られる機械でも同じ結果になること。
+// SLOT_LOG_COPY の旗が無い env では、scheduled() が相手の slot log を一度も fetch しない。
+{
+  const realFetch = globalThis.fetch;
+  let issuerAsked = 0;
+  globalThis.fetch = async (u, i) => { if (String(u && u.url || u).includes("babyblueviper.com")) { issuerAsked++; return new Response("{}", { status: 200 }); } return realFetch(u, i); };
+  try {
+    const kv0 = mockKV([["seq", "40"]]);
+    await worker.scheduled({}, { LEDGER: kv0.binding }, {});
+    chk("scheduled() without SLOT_LOG_COPY=on does not fetch the issuer's slot log", issuerAsked === 0, String(issuerAsked));
+  } finally { globalThis.fetch = realFetch; }
+}
 
 // 2026-09-05. 証人プールの日次束ね。scheduled が空プールで何もせず、2 件で 1 entry を作り、pending を消すこと。
 {

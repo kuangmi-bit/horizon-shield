@@ -5,8 +5,7 @@ One case uses a real proof: fixtures/ledger66.ots is the OpenTimestamps proof of
 (claim 0c3bebf7...), and the two merkle roots below are the ones blockstream.info and mempool.space both
 served for blocks 969240 and 969244 on 2026-09-30. The rest are synthetic ledgers that break one thing each.
 """
-import io, json, os, shutil, subprocess, sys, tempfile
-from urllib.error import HTTPError
+import io, json, os, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -15,6 +14,17 @@ from opentimestamps.core.timestamp import Timestamp, DetachedTimestampFile
 from opentimestamps.core.op import OpAppend, OpSHA256
 from opentimestamps.core.notary import BitcoinBlockHeaderAttestation, PendingAttestation
 from opentimestamps.core.serialize import BytesSerializationContext
+
+class Clock:
+    """A clock of our own for the explorer session: its waits and gaps pass at once and are recorded."""
+    def __init__(self):
+        self.t, self.slept = 1000.0, []
+    def now(self):
+        return self.t
+    def sleep(self, s):
+        self.slept.append(s); self.t += s
+CLK = Clock()
+S._clock, S._sleep, S.QUIET = CLK.now, CLK.sleep, True
 
 fails = ran = 0
 def ok(name, cond, detail=""):
@@ -121,28 +131,11 @@ try:
     d = os.path.join(tmp, "disagree"); _, roots, _ = build_ledger(d)
     r = run(d, Explorer(roots, disagree={("mempool.space", 800001): "ab" * 32}))
     ok("entry 1 not confirmed, named", r["outcome"] == "findings" and r["anchors"]["failed"][0]["n"] == 1, r["anchors"])
-
-    obs = r["anchors"]["failed"][0]["observations"][0]
-    ok("mismatch evidence preserves expected root and both explorer values",
-       obs == {"height": 800001, "expected": roots[800001],
-               "explorers": {"blockstream.info": roots[800001], "mempool.space": "ab" * 32}}, obs)
-
-    print("5b. explorer timeout and HTTP error retain evidence and remain findings")
-    for error_type in (TimeoutError, HTTPError):
-        delegate = Explorer(roots)
-        def unavailable(url, **kwargs):
-            if S.host_of(url) == "mempool.space":
-                if error_type is HTTPError:
-                    raise HTTPError(url, 503, "unavailable", None, None)
-                raise TimeoutError("timeout")
-            return delegate(url, **kwargs)
-        r = run(d, unavailable)
-        failures = r["anchors"]["failed"]
-        ok("unavailable explorer is not silently passed", r["outcome"] == "findings" and len(failures) == 4)
-        obs = failures[0]["observations"][0]
-        expected_error = "error: %s (http=%s)" % (error_type.__name__, 503 if error_type is HTTPError else None)
-        ok("error evidence identifies explorer, exception and HTTP status",
-           obs["expected"] == roots[800001] and obs["explorers"]["mempool.space"] == expected_error, obs)
+    ok("a different root is a finding, not an unanswered explorer",
+       r["anchors"]["failed"][0]["why"] == "an_explorer_served_another_merkle_root" and not r["anchors"]["unconfirmed"], r["anchors"])
+    r = run(d, Explorer(roots, disagree={("mempool.space", 800001): "ab" * 32, ("blockstream.info", 800001): "ab" * 32}))
+    ok("both explorers agreeing on a root the proof does not need is a finding too",
+       r["outcome"] == "findings" and r["anchors"]["failed"][0]["n"] == 1, r["anchors"])
 
     print("6. the proof is for other bytes")
     d = os.path.join(tmp, "wrongots"); _, roots, _ = build_ledger(d)
@@ -206,6 +199,449 @@ try:
     r = S.drill("swh", os.path.join(tmp, ".w2"), fenced=False, get=Explorer({}))
     S.copy_from_swh = orig
     ok("custodian_unavailable with the reason", r["outcome"] == "custodian_unavailable" and "vault" in r["why"], r)
+    print("11. the copy cooked ahead (2026-10-30: the vault often had not started within 30 minutes)")
+    import tarfile, time as _t
+    src = os.path.join(tmp, "swhsrc"); build_ledger(src)
+    def tgz_of(d, top):
+        bio = io.BytesIO()
+        with tarfile.open(fileobj=bio, mode="w:gz") as tf:
+            for name in sorted(os.listdir(os.path.join(d, "ledger"))):
+                tf.add(os.path.join(d, "ledger", name), arcname=top + "/ledger/" + name)
+        return bio.getvalue()
+    TGZ = tgz_of(src, "swh:1:dir:" + "b" * 40)
+    class FakeSWH:
+        """latest visit -> kept dir bbbb...; an older dir aaaa... may be cooked already"""
+        def __init__(self, status=None):
+            self.status = dict(status or {}); self.posts = []; self.calls = []
+        def __call__(self, url, timeout=60, data=None, method=None):
+            S.guard(url); self.calls.append((method or "GET", url))
+            A = S.SWH_API
+            if "/visit/latest/" in url: return 200, json.dumps({"snapshot": "s" * 40, "date": "2026-10-29T10:00:00+00:00"}).encode()
+            if url == "%s/snapshot/%s/" % (A, "s" * 40): return 200, json.dumps({"branches": {"HEAD": {"target_type": "revision", "target": "r" * 40}}}).encode()
+            if url == "%s/revision/%s/" % (A, "r" * 40): return 200, json.dumps({"directory": "d" * 40, "committer_date": "2026-11-03T10:50:00+00:00"}).encode()
+            if url.startswith("%s/directory/%s/" % (A, "d" * 40)): return 200, json.dumps({"type": "dir", "target": "b" * 40}).encode()
+            if "/vault/flat/" in url and not url.endswith("/raw/"):
+                swhid = url.split("/vault/flat/")[1].rstrip("/")
+                if method == "POST": self.posts.append(swhid); self.status.setdefault(swhid, "done")
+                st = self.status.get(swhid, "new")
+                return 200, json.dumps({"status": st, "fetch_url": "/api/1/vault/flat/%s/raw/" % swhid}).encode()
+            if url.endswith("/raw/"): return 200, TGZ
+            raise AssertionError("unexpected url " + url)
+    def ahead_file(swhid, age_s=3600):
+        pth = os.path.join(tmp, "ahead-%d.json" % age_s)
+        with open(pth, "w") as f:
+            json.dump({"schema": "nenrin-survive-precook-v0", "directory": swhid, "visit_date": "2026-10-28T10:00:00+00:00",
+                       "snapshot": "o" * 40, "revision": "q" * 40,
+                       "requested_at": _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime(_t.time() - age_s))}, f)
+        return pth
+    OLD = "swh:1:dir:" + "a" * 40; NEW = "swh:1:dir:" + "b" * 40
+    g = FakeSWH({OLD: "done", NEW: "new"})
+    d, prov = S.copy_from_swh(os.path.join(tmp, ".a1"), ahead=ahead_file(OLD), get=g)
+    ok("a ready copy cooked ahead is used and named", prov["directory"] == OLD and prov["cooked_ahead"]["used"] is True, prov)
+    ok("today's is asked for once (2026-11-04: first), and there is no wait", g.posts == [NEW] and prov["vault"].get("polls") is None, (g.posts, prov.get("vault")))
+    ok("the copy is the one in the archive", sorted(os.listdir(os.path.join(d, "ledger")))[:2] == ["1.json", "1.ots"], os.listdir(d))
+    g = FakeSWH({OLD: "new"})
+    d, prov = S.copy_from_swh(os.path.join(tmp, ".a2"), ahead=ahead_file(OLD), get=g)
+    ok("a copy not ready yet falls back to the latest visit", prov["directory"] == NEW and g.posts == [NEW] and prov["cooked_ahead"]["used"] is False, prov)
+    g = FakeSWH({OLD: "done"})
+    d, prov = S.copy_from_swh(os.path.join(tmp, ".a3"), ahead=ahead_file(OLD, age_s=5 * 86400), get=g)
+    ok("a record older than four days is not used", prov["directory"] == NEW and "cooked_ahead" not in prov, prov)
+    g = FakeSWH()
+    d, prov = S.copy_from_swh(os.path.join(tmp, ".a4"), ahead=os.path.join(tmp, "no-such.json"), get=g)
+    ok("no record: the old path, unchanged", prov["directory"] == NEW and g.posts == [NEW] and "cooked_ahead" not in prov, prov)
+    g = FakeSWH({NEW: "new"})
+    out = os.path.join(tmp, "pre.json"); rec = S.precook(out, get=g)
+    on_disk = json.load(open(out))
+    ok("precook asks for the latest visit and does not wait", g.posts == [NEW] and rec["status_at_request"] == "new" and on_disk["directory"] == NEW, rec)
+    ok("precook record is read back as an ahead record", S._read_ahead(out)["directory"] == NEW)
+    print("12. what the vault answered is kept (2026-11-03: status new six days running, the answers were not on record)")
+    ans = on_disk.get("answer") or {}
+    ok("precook keeps the POST's http code, method and body", ans.get("http_status") == 200 and ans.get("method") == "POST"
+       and '"status": "new"' in ans.get("body", "") and len(ans.get("body_sha256", "")) == 64, ans)
+    g = FakeSWH({OLD: "new", NEW: "new"})
+    try:
+        S.copy_from_swh(os.path.join(tmp, ".a5"), wait_s=0, ahead=ahead_file(OLD), get=g); raised = None
+    except S.VaultNotReady as ex:
+        raised = ex
+    ok("a cook that does not finish raises with the trail", raised is not None and raised.trail.get("post", {}).get("status") == "new"
+       and raised.trail.get("directory") == NEW and [x.get("status") for x in raised.trail.get("ahead_get", [])] == ["new"]
+       and raised.trail.get("cooked_ahead", {}).get("used") is False, getattr(raised, "trail", None))
+    orig = S.copy_from_swh
+    S.copy_from_swh = lambda work, wait_s=1800, ahead=None, get=None: orig(work, wait_s=0, ahead=ahead, get=g)
+    r = S.drill("swh", os.path.join(tmp, ".w5"), fenced=False, get=Explorer({}), ahead=ahead_file(OLD))
+    S.copy_from_swh = orig
+    ok("the custodian_unavailable report names the directory, the vault's answer and the unused ahead copy",
+       r["outcome"] == "custodian_unavailable" and r["why"].startswith("RuntimeError: Software Heritage vault did not finish: new")
+       and r["source"]["vault"]["directory"] == NEW and r["source"]["vault"]["post"]["http_status"] == 200
+       and r["source"]["cooked_ahead"]["directory"] == OLD and r["source"]["cooked_ahead"]["used"] is False, r)
+
+    print("13. the newest copy that is done, named by its day (2026-11-04: the vault finished each request a day or more late)")
+    MID = "swh:1:dir:" + "c" * 40
+    def rec_file(name, items):
+        pth = os.path.join(tmp, name)
+        top = dict(items[0], schema="nenrin-survive-precook-v0", recent=items)
+        with open(pth, "w") as f:
+            json.dump(top, f)
+        return pth
+    def item(swhid, age_h, rdate):
+        return {"directory": swhid, "requested_at": _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime(_t.time() - age_h * 3600)),
+                "visit_date": rdate, "snapshot": "o" * 40, "revision": "q" * 40, "revision_date": rdate, "status_at_request": "new"}
+    two = rec_file("two.json", [item(MID, 23, "2026-11-02T11:10:00+00:00"), item(OLD, 47, "2026-11-01T10:30:00+00:00")])
+    ok("the record of two requests is read newest first", [x["directory"] for x in S._ahead_list(two)] == [MID, OLD], S._ahead_list(two))
+    g = FakeSWH({NEW: "new", MID: "done", OLD: "done"})
+    d, prov = S.copy_from_swh(os.path.join(tmp, ".b1"), ahead=two, get=g)
+    ok("today's new, yesterday's done: yesterday's copy is used", prov["directory"] == MID and prov["copy"]["kind"] == "cooked_ahead"
+       and prov["copy"]["revision_date"] == "2026-11-02T11:10:00+00:00" and prov["copy"]["is_todays_visit"] is False, prov)
+    g = FakeSWH({NEW: "new", MID: "new", OLD: "done"})
+    d, prov = S.copy_from_swh(os.path.join(tmp, ".b2"), ahead=two, get=g)
+    ok("yesterday's new too: the day before's copy is used, and named", prov["directory"] == OLD and prov["copy"]["precooked_at"] == S._ahead_list(two)[1]["requested_at"], prov)
+    g = FakeSWH({NEW: "new", MID: "done"})
+    REF = build_ledger(os.path.join(tmp, "swhref"))[1]
+    orig = S.copy_from_swh
+    S.copy_from_swh = lambda work, wait_s=1800, ahead=None, get=None: orig(work, wait_s=0, ahead=ahead, get=g)
+    r = S.drill("swh", os.path.join(tmp, ".w6"), fenced=False, get=Explorer(REF), ahead=two)
+    S.copy_from_swh = orig
+    ok("the drill rebuilds from yesterday's copy and the report gives its day", r["outcome"] == "rebuilt" and r["copy"]["kind"] == "cooked_ahead"
+       and r["copy"]["directory"] == MID and r["copy"]["revision_date"] == "2026-11-02T11:10:00+00:00"
+       and any("that the copy is today's" in x for x in r["does_not_establish"]), {k: r.get(k) for k in ("outcome", "copy", "does_not_establish")})
+    g = FakeSWH({NEW: "new", MID: "new", OLD: "new"})
+    S.copy_from_swh = lambda work, wait_s=1800, ahead=None, get=None: orig(work, wait_s=0, ahead=ahead, get=g)
+    r = S.drill("swh", os.path.join(tmp, ".w7"), fenced=False, get=Explorer(REF), ahead=two)
+    S.copy_from_swh = orig
+    ok("all new: custodian_unavailable, the why reads as before, every request's answer is on record",
+       r["outcome"] == "custodian_unavailable" and r["why"] == "RuntimeError: Software Heritage vault did not finish: new"
+       and [x.get("status") for x in r["source"]["vault"]["ahead_get"]] == ["new", "new"] and r["source"]["cooked_ahead"]["candidates"] == 2, r)
+    g = FakeSWH({NEW: "done", MID: "done"})
+    d, prov = S.copy_from_swh(os.path.join(tmp, ".b3"), ahead=two, get=g)
+    ok("today's done at once: today's is used and called today's", prov["directory"] == NEW and prov["copy"]["kind"] == "latest_visit"
+       and prov["copy"]["is_todays_visit"] is True and prov["copy"]["revision_date"] == "2026-11-03T10:50:00+00:00", prov)
+    stale = rec_file("stale.json", [item(MID, 97, "2026-11-01T11:10:00+00:00")])
+    ok("a request older than four days is left out of the list", S._ahead_list(stale) == [], S._ahead_list(stale))
+    late = rec_file("late.json", [item(MID, 16, "2026-11-04T11:00:00+00:00"), item(OLD, 64, "2026-11-02T11:40:00+00:00")])
+    g = FakeSWH({NEW: "new", MID: "new", OLD: "done"})
+    d, prov = S.copy_from_swh(os.path.join(tmp, ".b4"), ahead=late, get=g)
+    ok("a request done about two days after it was asked for (11/02) is still in reach at the next morning's drill", prov["directory"] == OLD
+       and prov["copy"]["kind"] == "cooked_ahead", prov)
+    pre = os.path.join(tmp, "pre_list.json")
+    with open(pre, "w") as f:
+        json.dump(dict(item(MID, 23, "x"), schema="nenrin-survive-precook-v0"), f)
+    rec = S.precook(pre, get=FakeSWH({NEW: "new"}))
+    ok("precook on a 2026-10-30 record keeps it under the new request", [x["directory"] for x in rec["recent"]] == [NEW, MID] and rec["directory"] == NEW, rec.get("recent"))
+    with open(pre, "w") as f:
+        json.dump(dict(item(OLD, 1, "x"), schema="nenrin-survive-precook-v0",
+                       recent=[item(OLD, 1, "x"), item(MID, 20, "x"), item("swh:1:dir:" + "e" * 40, 30, "x"), item("swh:1:dir:" + "f" * 40, 40, "x")]), f)
+    rec = S.precook(pre, get=FakeSWH({NEW: "new"}))
+    ok("precook keeps at most five, newest first", [x["directory"][-1] for x in rec["recent"]] == ["b", "a", "c", "e", "f"], rec.get("recent"))
+    with open(pre, "w") as f:
+        json.dump(dict(item(OLD, 1, "x"), schema="nenrin-survive-precook-v0",
+                       recent=[item(OLD, 1, "x"), item(MID, 20, "x")] + [item("swh:1:dir:" + ch * 40, h, "x") for ch, h in (("e", 30), ("f", 40), ("9", 50))]), f)
+    rec = S.precook(pre, get=FakeSWH({NEW: "new"}))
+    ok("a sixth request falls out", [x["directory"][-1] for x in rec["recent"]] == ["b", "a", "c", "e", "f"], rec.get("recent"))
+
+    # a fake Software Heritage behind urllib itself (an https handler, no socket), so http_get, the allowlist guard and
+    # urllib's own HTTPError for 429 and 500 are the real ones
+    import email.message, urllib.request, urllib.response, urllib.parse as _up
+    class FakeVaultHTTPS(urllib.request.HTTPSHandler):
+        # a subclass of HTTPSHandler, so build_opener leaves the real one out; ordered first besides
+        handler_order = 100
+        plan = {}; seen = []
+        def https_open(self, req):
+            u = _up.urlsplit(req.full_url); path = u.path + (("?" + u.query) if u.query else "")
+            FakeVaultHTTPS.seen.append((req.get_method(), path))
+            code, body = FakeVaultHTTPS.plan.get(path, (404, b'{"exception":"NotFoundExc"}'))
+            h = email.message.Message(); h["Content-Type"] = "application/json"; h["Content-Length"] = str(len(body))
+            r = urllib.response.addinfourl(io.BytesIO(body), h, req.full_url, code); r.msg = "fake"
+            return r
+    op = urllib.request.build_opener(FakeVaultHTTPS())
+    if any(type(h) is urllib.request.HTTPSHandler for h in op.handlers):
+        raise SystemExit("the fake vault would not be the only https handler; stopping before any call")
+    urllib.request.install_opener(op)
+    try:
+        FakeVaultHTTPS.plan = {"/__probe__": (200, b"fake")}
+        if urllib.request.urlopen("https://archive.softwareheritage.org/__probe__", timeout=1).read() != b"fake":
+            raise SystemExit("the fake vault did not answer the probe; stopping before any call")
+        V = "/api/1/vault/flat/%s/" % NEW
+        FakeVaultHTTPS.plan = {
+            "/api/1/origin/%s/visit/latest/?require_snapshot=true" % _up.quote(S.REPO_ORIGIN, safe=""):
+                (200, json.dumps({"snapshot": "s" * 40, "date": "2026-11-03T10:57:30+00:00"}).encode()),
+            "/api/1/snapshot/%s/" % ("s" * 40): (200, json.dumps({"branches": {"HEAD": {"target_type": "revision", "target": "r" * 40}}}).encode()),
+            "/api/1/revision/%s/" % ("r" * 40): (200, json.dumps({"directory": "d" * 40}).encode()),
+            "/api/1/directory/%s/%s/" % ("d" * 40, S.KEPT_PATH): (200, json.dumps({"type": "dir", "target": "b" * 40}).encode()),
+            V: (429, b'{"exception":"Throttled","reason":"Request was throttled. Expected available in 60 seconds."}')}
+        out2 = os.path.join(tmp, "pre429.json")
+        rec = S.precook(out2)
+        ok("over urllib, a 429 is kept as code and body, not a crash", rec["answer"]["http_status"] == 429
+           and "Throttled" in rec["answer"]["body"] and rec["status_at_request"] is None and json.load(open(out2))["answer"]["http_status"] == 429, rec)
+        ok("over urllib, the precook really is a POST to the vault", ("POST", V) in FakeVaultHTTPS.seen, FakeVaultHTTPS.seen)
+        FakeVaultHTTPS.plan[V] = (200, json.dumps({"id": 422372118, "status": "new", "swhid": NEW}).encode())
+        rec = S.precook(out2)
+        ok("over urllib, a 200 keeps the vault id", rec["answer"]["vault_id"] == 422372118 and rec["status_at_request"] == "new", rec)
+        FakeVaultHTTPS.plan[V] = (500, b"<html>Internal Server Error</html>")
+        try:
+            S.copy_from_swh(os.path.join(tmp, ".a6"), wait_s=0); raised = None
+        except S.VaultNotReady as ex:
+            raised = ex
+        ok("over urllib, a 500 on the cook ends the wait with the code in the trail",
+           raised is not None and raised.trail["post"]["http_status"] == 500 and "http 500" in str(raised), getattr(raised, "trail", None))
+    finally:
+        urllib.request.install_opener(None)
+
+    print("14. an explorer that refuses is asked again, and an entry says what each explorer answered (2026-12-03, 12-04)")
+    import urllib.error as _ue
+    class Flaky(Explorer):
+        """refuses with HTTP 429 the first block-height request for each (host, height), or every one for the hosts in always"""
+        def __init__(self, roots, always=()):
+            super().__init__(roots)
+            self.seen, self.always, self.asked = set(), set(always), []
+        def __call__(self, url, timeout=60, data=None, method=None):
+            S.guard(url)
+            host = S.host_of(url)
+            if "/block-height/" in url:
+                self.asked.append(url)
+                key = (host, int(url.rsplit("/", 1)[1]))
+                if host in self.always or key not in self.seen:
+                    self.seen.add(key)
+                    raise _ue.HTTPError(url, 429, "Too Many Requests", None, None)
+            return Explorer.__call__(self, url, timeout, data, method)
+    waits, S.EXPLORER_WAITS = S.EXPLORER_WAITS, (0, 0)
+    try:
+        d = os.path.join(tmp, "flaky"); _, roots, _ = build_ledger(d)
+        r = run(d, Flaky(roots))
+        ok("a 429 the first time is asked again, and the 4 anchors confirm",
+           r["anchors"]["confirmed"] == 4 and not r["anchors"]["failed"], r["anchors"])
+        fl = Flaky(roots, always={"mempool.space"})
+        r = run(d, fl)
+        u = r["anchors"]["unconfirmed"]
+        ok("an explorer that keeps refusing leaves the 4 entries unconfirmed: not confirmed by one explorer alone, and not a finding",
+           r["anchors"]["confirmed"] == 0 and len(u) == 4 and not r["anchors"]["failed"] and r["outcome"] == "rebuilt"
+           and all(x["why"] == "an_explorer_did_not_answer" for x in u), r["anchors"])
+        ok("each unconfirmed entry says what each explorer answered for each height and which root the proof needed",
+           all(x["answers"][str(h)]["mempool.space"] == "error: HTTPError 429"
+               and x["answers"][str(h)]["blockstream.info"] == x["want"][str(h)] for x in u for h in x["heights"]), u)
+        ok("the report says which entries it could not confirm, and why",
+           any("1 to 2, 4 to 5 (4)" in x and "did not answer" in x for x in r["does_not_establish"]), r["does_not_establish"])
+        ok("the refusing explorer was asked %d times for each of the 4 heights, and twice more after the cool-down" % S.EXPLORER_TRIES,
+           sum(1 for x in fl.asked if "mempool.space" in x) == 4 * (S.EXPLORER_TRIES + 2), len(fl.asked))
+        ok("the second pass is reported", r["anchors"]["asked"]["second_pass_heights"] == 4, r["anchors"]["asked"])
+        budget, S.EXPLORER_RETRY_BUDGET = S.EXPLORER_RETRY_BUDGET, 0
+        S.EXPLORER_WAITS = (1, 1)
+        fl = Flaky(roots, always={"mempool.space"}); n0 = len(CLK.slept)
+        r = run(d, fl)
+        S.EXPLORER_RETRY_BUDGET = budget
+        ok("with no retry budget, a refusing explorer is asked once per height in each pass and no retry waits",
+           sum(1 for x in fl.asked if "mempool.space" in x) == 8 and len(r["anchors"]["unconfirmed"]) == 4
+           and 1 not in CLK.slept[n0:], (len(fl.asked), CLK.slept[n0:][:20]))
+    finally:
+        S.EXPLORER_WAITS = waits
+
+    print("15. Retry-After is honoured, up to a limit (2026-12-04)")
+    import email.message as _em, email.utils as _eu, time as _time
+    def h429(after):
+        m = _em.Message(); m["Retry-After"] = after; return m
+    ok("Retry-After in seconds", S._retry_after(_ue.HTTPError("u", 429, "x", h429("7"), None)) == 7)
+    ra = S._retry_after(_ue.HTTPError("u", 503, "x", h429(_eu.formatdate(_time.time() + 30, usegmt=True)), None))
+    ok("Retry-After as an HTTP date", ra is not None and 25 <= ra <= 31, ra)
+    ok("no Retry-After, or not a 429 or 503: none", S._retry_after(_ue.HTTPError("u", 429, "x", None, None)) is None
+       and S._retry_after(_ue.HTTPError("u", 500, "x", h429("7"), None)) is None and S._retry_after(ValueError()) is None)
+    class After(Explorer):
+        """blockstream refuses the first block-height request for each height with a Retry-After"""
+        def __init__(self, roots, after):
+            super().__init__(roots); self.after, self.seen = after, set()
+        def __call__(self, url, timeout=60, data=None, method=None):
+            S.guard(url)
+            if "/block-height/" in url and S.host_of(url) == "blockstream.info" and url not in self.seen:
+                self.seen.add(url)
+                raise _ue.HTTPError(url, 429, "Too Many Requests", h429(self.after), None)
+            return Explorer.__call__(self, url, timeout, data, method)
+    d = os.path.join(tmp, "after"); _, roots, _ = build_ledger(d)
+    n0 = len(CLK.slept); r = run(d, After(roots, "7"))
+    ok("a 429 with Retry-After: 7 is waited out (7 s, not the first wait of 5) and the 4 anchors confirm",
+       r["anchors"]["confirmed"] == 4 and CLK.slept[n0:].count(7) == 4 and r["anchors"]["asked"]["retry_after_max_s"] == 7, CLK.slept[n0:])
+    n0 = len(CLK.slept); r = run(d, After(roots, "3600"))
+    ok("a Retry-After of an hour is not waited out: at most %d s, within the retry budget" % S.RETRY_AFTER_MAX,
+       max(CLK.slept[n0:]) <= S.RETRY_AFTER_MAX and r["anchors"]["asked"]["retry_waits_s"] <= S.EXPLORER_RETRY_BUDGET, CLK.slept[n0:])
+
+    print("16. requests to one explorer are spaced, each with a short timeout (2026-12-04)")
+    class Timed(Explorer):
+        def __init__(self, roots):
+            super().__init__(roots); self.at, self.timeouts = [], set()
+        def __call__(self, url, timeout=60, data=None, method=None):
+            self.at.append((S.host_of(url), CLK.t)); self.timeouts.add(timeout)
+            return Explorer.__call__(self, url, timeout, data, method)
+    d = os.path.join(tmp, "paced"); _, roots, _ = build_ledger(d)
+    tm = Timed(roots); run(d, tm)
+    gaps = [b[1] - a[1] for host in ("blockstream.info", "mempool.space")
+            for a, b in zip([x for x in tm.at if x[0] == host], [x for x in tm.at if x[0] == host][1:])]
+    ok("at least %.1f s between two requests to the same explorer" % S.EXPLORER_GAP, gaps and min(gaps) >= S.EXPLORER_GAP - 1e-9, gaps)
+    ok("every explorer request has the %d s timeout" % S.EXPLORER_TIMEOUT, tm.timeouts == {S.EXPLORER_TIMEOUT}, tm.timeouts)
+
+    print("17. a second drill of the run reuses the roots both explorers served the first (2026-12-04)")
+    d = os.path.join(tmp, "shared"); _, roots, _ = build_ledger(d)
+    cache = os.path.join(tmp, "answers.json")
+    ex1 = Explorer(roots)
+    r1 = S.drill("dir:" + d, os.path.join(d, ".w1"), fenced=False, get=ex1, explorer_cache=cache)
+    c = json.load(open(cache))
+    ok("the first drill asks the 4 heights and keeps them", r1["anchors"]["confirmed"] == 4 and len(ex1.calls) == 16
+       and c["schema"] == S.EXPLORER_CACHE_SCHEMA and sorted(c["heights"]) == ["800001", "800002", "800004", "800005"], (len(ex1.calls), c))
+    ex2 = Explorer(roots)
+    r2 = S.drill("dir:" + d, os.path.join(d, ".w2"), fenced=False, get=ex2, explorer_cache=cache)
+    ok("the second asks no explorer and confirms the same 4", r2["anchors"]["confirmed"] == 4 and ex2.calls == []
+       and r2["anchors"]["asked"]["heights_reused"] == 4, (ex2.calls, r2["anchors"]["asked"]))
+    ex3 = Explorer(roots, disagree={("mempool.space", 800001): "ab" * 32})
+    r3 = S.drill("dir:" + d, os.path.join(d, ".w3"), fenced=False, get=ex3, explorer_cache=cache)
+    ok("a reused root still has to be the one the proof needs (the copy is checked again, not the explorers)",
+       r3["anchors"]["confirmed"] == 4 and ex3.calls == [], r3["anchors"])
+    for name, edit in (("older than %d hours" % (S.EXPLORER_CACHE_MAX_AGE_S // 3600), lambda row: row.update(at="2026-01-01T00:00:00Z")),
+                       ("where one explorer had refused", lambda row: row["roots"].update({"mempool.space": "error: HTTPError 429"})),
+                       ("where the explorers differed", lambda row: row["roots"].update({"mempool.space": "ab" * 32}))):
+        c = json.load(open(cache)); edit(c["heights"]["800001"]); json.dump(c, open(cache, "w"))
+        ex4 = Explorer(roots)
+        r4 = S.drill("dir:" + d, os.path.join(d, ".w4"), fenced=False, get=ex4, explorer_cache=cache)
+        ok("a kept answer %s is asked again" % name, r4["anchors"]["confirmed"] == 4 and len(ex4.calls) == 4
+           and all("/800001" in x or "hash800001" in x for x in ex4.calls), ex4.calls)
+    json.dump({"schema": "something-else", "heights": json.load(open(cache))["heights"]}, open(cache, "w"))
+    ex5 = Explorer(roots)
+    r5 = S.drill("dir:" + d, os.path.join(d, ".w5"), fenced=False, get=ex5, explorer_cache=cache)
+    ok("a file of another schema is not used", len(ex5.calls) == 16 and r5["anchors"]["confirmed"] == 4, len(ex5.calls))
+    open(cache, "w").write("{not json")
+    r6 = S.drill("dir:" + d, os.path.join(d, ".w6"), fenced=False, get=Explorer(roots), explorer_cache=cache)
+    ok("an unreadable file is said so and the drill goes on", r6["anchors"]["confirmed"] == 4
+       and "unreadable" in r6["anchors"]["asked"]["earlier_answers"], r6["anchors"]["asked"])
+
+    print("18. heights an explorer did not answer are asked again after a cool-down (2026-12-04)")
+    class Busy(Explorer):
+        """blockstream refuses everything until the clock reaches `until`"""
+        def __init__(self, roots, until):
+            super().__init__(roots); self.until = until
+        def __call__(self, url, timeout=60, data=None, method=None):
+            S.guard(url)
+            if S.host_of(url) == "blockstream.info" and CLK.t < self.until:
+                raise _ue.HTTPError(url, 429, "Too Many Requests", None, None)
+            return Explorer.__call__(self, url, timeout, data, method)
+    waits, S.EXPLORER_WAITS = S.EXPLORER_WAITS, (0, 0)
+    try:
+        d = os.path.join(tmp, "busy"); _, roots, _ = build_ledger(d)
+        r = run(d, Busy(roots, CLK.t + 20))
+        ok("blockstream busy for 20 s, the cool-down of %d s outlasts it, and the second pass confirms all 4" % S.EXPLORER_COOLDOWN,
+           r["anchors"]["confirmed"] == 4 and not r["anchors"]["unconfirmed"] and r["anchors"]["asked"]["second_pass_heights"] == 4, r["anchors"])
+    finally:
+        S.EXPLORER_WAITS = waits
+
+    print("19. the explorers cannot hold a drill past its time budget (2026-12-04)")
+    tb, S.EXPLORER_TIME_BUDGET = S.EXPLORER_TIME_BUDGET, 1.2
+    try:
+        d = os.path.join(tmp, "slow"); _, roots, _ = build_ledger(d)
+        ex = Explorer(roots); r = run(d, ex)
+        a = r["anchors"]
+        ok("with the budget spent, the rest are not asked: unconfirmed, not failed, and the report says so",
+           a["asked"]["time_budget_spent"] and a["confirmed"] + len(a["unconfirmed"]) == 4 and a["unconfirmed"]
+           and not a["failed"] and r["outcome"] == "rebuilt"
+           and any("time budget" in str(v) for x in a["unconfirmed"] for v in x["answers"].values()), a)
+        ok("and asks fewer than all 16", len(ex.calls) < 16, len(ex.calls))
+    finally:
+        S.EXPLORER_TIME_BUDGET = tb
+
+    print("20. a drill that is stopped leaves a dated 'incomplete' report, not yesterday's (2026-12-04)")
+    d = os.path.join(tmp, "stopped"); _, roots, _ = build_ledger(d)
+    out = os.path.join(tmp, "latest.json")
+    json.dump({"outcome": "rebuilt", "drill_at": "2026-01-01T00:00:00Z"}, open(out, "w"))
+    seen = {}
+    orig = S.drill
+    def peek(source, work, fenced, get=None, ahead=None, explorer_cache=None):
+        seen.update(json.load(open(out)))
+        return orig(source, work, fenced, get=Explorer(roots), ahead=ahead, explorer_cache=explorer_cache)
+    S.drill = peek
+    try:
+        rc = S.main(["drill", "--source", "dir:" + d, "--work", os.path.join(tmp, ".w20"), "--out", out])
+    finally:
+        S.drill = orig
+    ok("while the drill runs, the file says incomplete, with today's time",
+       seen.get("outcome") == "incomplete" and seen.get("drill_at", "")[:10] == _time.strftime("%Y-%m-%d", _time.gmtime()), seen)
+    ok("a drill that finishes writes its report over it", rc == 0 and json.load(open(out))["outcome"] == "rebuilt", rc)
+    ok("ranges are written short", S._ranges([418, 419, 420, 431, 433, 434]) == "418 to 420, 431, 433 to 434" and S._ranges([]) == "")
+
+    print("21. the workflow's verdict: red for the copy, a warning for an explorer that did not answer (2026-12-04)")
+    def rp(outcome, conf=None, unc=0):
+        r = {"outcome": outcome, "drill_at": "2026-12-04T05:00:00Z"}
+        if conf is not None:
+            r["anchors"] = {"confirmed": conf, "unconfirmed": [{"n": i} for i in range(unc)], "pending": []}
+        return r
+    def verdict_of(name, swh, gh, before=None):
+        dd = os.path.join(tmp, "v-" + name); os.makedirs(dd)
+        for src, r in (("swh", swh), ("github", gh)):
+            if r is not None:
+                open(os.path.join(dd, "latest-%s.json" % src), "w").write(r if isinstance(r, str) else json.dumps(r))
+        with open(os.path.join(dd, "history.jsonl"), "w") as f:
+            for row in (before or []) + [{"source": s, "outcome": (r or {}).get("outcome") if isinstance(r, dict) else None,
+                                          "confirmed": ((r or {}).get("anchors") or {}).get("confirmed") if isinstance(r, dict) else None,
+                                          "unconfirmed": len(((r or {}).get("anchors") or {}).get("unconfirmed") or []) if isinstance(r, dict) else 0}
+                                         for s, r in (("swh", swh), ("github", gh))]:
+                f.write(json.dumps(row) + "\n")
+        return S.verdict(dd)
+    rc, L = verdict_of("1204", rp("rebuilt", 418), rp("rebuilt", 417, 19))
+    ok("12-04 again (19 entries an explorer did not answer for): green, with a warning that names them",
+       rc == 0 and any("github: 19 entries unconfirmed" in x for x in L), L)
+    rc, L = verdict_of("diff", rp("rebuilt", 418), rp("findings", 417))
+    ok("a root other than the proof's (findings): red", rc == 1 and any("copy problems in: github" in x for x in L), L)
+    seen_ok = [{"source": "swh", "outcome": "rebuilt", "confirmed": 418}, {"source": "github", "outcome": "rebuilt", "confirmed": 417}]
+    rc, L = verdict_of("blind1", rp("rebuilt", 0, 400), rp("rebuilt", 0, 437), seen_ok)
+    ok("no entry confirmed by both explorers today, but the drill before could: a warning", rc == 0 and any("red if the next" in x for x in L), L)
+    seen_blind = [{"source": "swh", "outcome": "rebuilt", "confirmed": 0, "unconfirmed": 400},
+                  {"source": "github", "outcome": "rebuilt", "confirmed": 0, "unconfirmed": 437}]
+    rc, L = verdict_of("blind2", rp("rebuilt", 0, 400), rp("rebuilt", 0, 437), seen_blind)
+    ok("two drills running with no entry confirmed by both explorers: red", rc == 1 and any("two drills running" in x for x in L), L)
+    rc, L = verdict_of("blind3", rp("custodian_unavailable"), rp("rebuilt", 0, 437), [{"source": "github", "outcome": "rebuilt", "confirmed": 0}])
+    ok("a row from before 12-04 (no unconfirmed count) is not taken for a blind drill", rc == 0, L)
+    rc, L = verdict_of("stopped", rp("incomplete"), rp("rebuilt", 437))
+    ok("one drill stopped, the other rebuilt: a warning", rc == 0 and any("swh: incomplete" in x for x in L), L)
+    rc, L = verdict_of("stopped2", rp("incomplete"), rp("incomplete"))
+    ok("both stopped: red, no copy rebuilt", rc == 1 and any("no copy could be rebuilt" in x for x in L), L)
+    rc, L = verdict_of("noreport", None, rp("rebuilt", 437))
+    ok("no report from one drill: a warning", rc == 0 and any("swh: no_report" in x for x in L), L)
+    rc, L = verdict_of("unread", "{not json", rp("rebuilt", 437))
+    ok("an unreadable report: a warning, not a crash", rc == 0 and any("swh: unreadable_report" in x for x in L), L)
+    rc, L = verdict_of("empty", rp("empty_copy"), rp("rebuilt", 437))
+    ok("an empty copy is still red", rc == 1, L)
+    ok("the verdict subcommand returns the same code", S.main(["verdict", "--drills", os.path.join(tmp, "v-blind2")]) == 1
+       and S.main(["verdict", "--drills", os.path.join(tmp, "v-1204")]) == 0)
+
+    print("22. an entry made in the last six hours with no proof in the copy yet is pending, not a finding (2026-12-05)")
+    import calendar
+    ts = lambda s_: calendar.timegm(time.strptime(s_, "%Y-%m-%dT%H:%M:%SZ"))   # noqa: E731
+    d = os.path.join(tmp, "fresh"); ent, roots, _ = build_ledger(d, pending_n=())
+    os.remove(os.path.join(d, "ledger", "5.ots"))     # entry 5 was made at 2026-09-05T00:00:00Z
+    a = S.check_anchors(d, ent, Explorer(roots), now=ts("2026-09-05T00:30:00Z"))
+    ok("made 30 minutes before: pending and listed as not yet kept, no failure", a["failed"] == [] and a["pending"] == [5]
+       and a["not_yet_kept"] == [5] and a["confirmed"] == 4, a)
+    a = S.check_anchors(d, ent, Explorer(roots), now=ts("2026-09-05T05:59:59Z"))
+    ok("made 5 h 59 min 59 s before: still pending", a["failed"] == [] and a["not_yet_kept"] == [5], a)
+    a = S.check_anchors(d, ent, Explorer(roots), now=ts("2026-09-05T06:00:00Z"))
+    ok("made 6 hours before: a finding (ots_missing)", a["failed"] == [{"n": 5, "why": "ots_missing"}] and a["not_yet_kept"] == [], a)
+    a = S.check_anchors(d, ent, Explorer(roots), now=ts("2026-09-04T23:00:00Z"))
+    ok("made after the drill's clock: a finding, not pending", a["failed"] == [{"n": 5, "why": "ots_missing"}], a)
+    ent2 = dict(ent); ent2[5] = {k: v for k, v in ent[5].items() if k != "created_at"}
+    a = S.check_anchors(d, ent2, Explorer(roots), now=ts("2026-09-05T00:30:00Z"))
+    ok("no created_at: a finding", a["failed"] == [{"n": 5, "why": "ots_missing"}], a)
+    ent3 = dict(ent); ent3[5] = dict(ent[5], created_at="2026-09-05 00:00:00")
+    a = S.check_anchors(d, ent3, Explorer(roots), now=ts("2026-09-05T00:30:00Z"))
+    ok("a created_at that is not a UTC time with Z: a finding", a["failed"] == [{"n": 5, "why": "ots_missing"}], a)
+    os.remove(os.path.join(d, "ledger", "2.ots"))     # entry 2 was made on 2026-09-02, days before
+    a = S.check_anchors(d, ent, Explorer(roots), now=ts("2026-09-05T00:30:00Z"))
+    ok("an old entry with no proof is still a finding while the new one is pending", a["failed"] == [{"n": 2, "why": "ots_missing"}]
+       and a["not_yet_kept"] == [5], a)
+    d = os.path.join(tmp, "fresh2"); ent, roots, _ = build_ledger(d, pending_n=())
+    os.remove(os.path.join(d, "ledger", "5.ots"))
+    saved_wall = S._wall
+    try:
+        S._wall = lambda: ts("2026-09-05T00:30:00Z")
+        r = run(d, Explorer(roots))
+        ok("the drill on that copy: rebuilt, and it says what it does not establish about entry 5", r["outcome"] == "rebuilt"
+           and r["anchors"]["not_yet_kept"] == [5] and any("made less than 6 hours before" in x for x in r["does_not_establish"]), r.get("outcome"))
+        S._wall = lambda: ts("2026-09-05T07:00:00Z")
+        r = run(d, Explorer(roots))
+        ok("the same copy seven hours later: findings", r["outcome"] == "findings" and r["anchors"]["failed"][0]["why"] == "ots_missing", r.get("outcome"))
+    finally:
+        S._wall = saved_wall
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

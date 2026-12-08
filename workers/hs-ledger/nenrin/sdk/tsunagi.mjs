@@ -16,7 +16,9 @@
 // Codes are compared as sets (VERIFIER.md section 4). A missing case, an extra case, an error or any difference is a
 // case not reproduced; nothing is rounded up. Exit 0 only when every case reproduces.
 //
-// The corpora (interop-v0, interop-v0.1, interop-v0.2/edge) travel in tsunagi_corpora.json, built from the repository
+// The corpora (interop-v0, interop-v0.1, interop-v0.2/edge and /action-presence, interop-v0.3/survivors and
+// /own-proto, the three TRACE corpora, conformance-v0/pinned and interop-v0.4/second-kill) travel in tsunagi_corpora.json,
+// built from the repository
 // by build_tsunagi_corpora.mjs; each fixture is the exact text of its file, and that text is what goes into {in}.
 import { readFileSync, writeFileSync, statSync, mkdtempSync, rmSync, realpathSync, openSync, closeSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -34,7 +36,7 @@ function pack() {
   if (!_pack) _pack = JSON.parse(readFileSync(join(HERE, "tsunagi_corpora.json"), "utf8")).corpora;
   return _pack;
 }
-export const CORPORA = ["nenrin-interop-v0", "nenrin-interop-v0.1", "nenrin-interop-v0.2-edge", "nenrin-trace-intake-v0", "nenrin-trace-bind-v0", "nenrin-trace-span-v0"];
+export const CORPORA = ["nenrin-interop-v0", "nenrin-interop-v0.1", "nenrin-interop-v0.2-edge", "nenrin-interop-v0.2-action-presence", "nenrin-interop-v0.3-survivors", "nenrin-interop-v0.3-own-proto", "nenrin-trace-intake-v0", "nenrin-trace-bind-v0", "nenrin-trace-span-v0", "nenrin-conformance-v0-pinned", "nenrin-interop-v0.4-second-kill"];
 
 // Python's string order (by code point) and slicing (by code point), so the two referees print the same thing.
 const cp = (a, b) => { const x = Array.from(a), y = Array.from(b); for (let i = 0; i < Math.min(x.length, y.length); i++) { const d = x[i].codePointAt(0) - y[i].codePointAt(0); if (d) return d; } return x.length - y.length; };
@@ -254,7 +256,12 @@ function printResult(name, res) {
   }
   for (const k of res.extra || []) console.log("NG   " + k + "  not in the corpus");
   if (res.problem) console.log("problem: " + res.problem);
-  console.log(name + ": " + res.reproduced + "/" + res.of + " verdict signatures reproduced (refereed by nenrin-tsunagi)");
+  // 2026-10-17 (#48): when the command failed, show the end of its stderr; it usually names the cause.
+  if (res.problem && res.stderr_tail) console.log("stderr (last 300 chars):\n" + res.stderr_tail);
+  // 2026-10-18 (aeoess/agent-governance-vocabulary#177): the count alone read as a pass when the command exited non zero;
+  // the last line, the one agents read, now says so.
+  const tail = res.exit === undefined || res.exit === 0 ? "" : "; not a pass: the command exited " + res.exit;
+  console.log(name + ": " + res.reproduced + "/" + res.of + " verdict signatures reproduced (refereed by nenrin-tsunagi)" + tail);
 }
 
 const asciiJson = (o) => JSON.stringify(o, null, 2).replace(/[\u007f-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));

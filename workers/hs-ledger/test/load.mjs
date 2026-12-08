@@ -24,6 +24,11 @@ import { stat } from "node:fs/promises";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+// 2026-11-02 追記: worker.js は名前付きの入口 FuruiDayIntake のために "cloudflare:workers" の WorkerEntrypoint を
+// import する。Node にこの組み込みは無いので、その名を同じ形の小さな代わりに解決する file を先に読む
+// (src/node_cloudflare_workers.mjs。worker.js を Node で読む他の所も同じ file を使う)。本番の worker.js には触らない。
+import "../src/node_cloudflare_workers.mjs";
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
 
@@ -37,6 +42,13 @@ export async function loadWorker(rel) {
   await stat(abs); // 無ければ ENOENT を投げる（呼び出し側はこの code で「次の候補へ」を判断する）
   const m = await import(pathToFileURL(abs).href);
   return m.default;
+}
+
+/** loadWorker と同じ読み方で、default 以外の export(名前付きの入口など)も含むモジュール全体を返す。 */
+export async function loadWorkerModule(rel) {
+  const abs = join(ROOT, rel);
+  await stat(abs);
+  return import(pathToFileURL(abs).href);
 }
 
 /** SHA-256 を16進で返す（台帳と同じ計算を、台帳のコードを使わずに行う）。 */

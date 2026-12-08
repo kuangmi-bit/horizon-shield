@@ -9,13 +9,13 @@ HORIZON SHIELD 第2の柱 TSUGI (継)。検証の次に置く、回復を証明�
 | file | 名乗り | 中身 |
 |---|---|---|
 | recovery_schema.mjs | library | 5 記録の型 (drift / proposal / authorization / execution / verify) + 埋め込み観測 1 種 (witness-observation)、カタログ 5 プリミティブ、型検査 |
-| recovery_verify.mjs | library | 1 記録と連鎖の検証器 (0.3.0)。canonical は agreement_canonical.canonicalUtf8 をそのまま使う。sha256 と Ed25519 は WebCrypto。v2: 籤の再計算と定足数。v2.2: 錨打ち (draw.commitment) の検査、requireCommitment / commitmentAnchor の方針 |
+| recovery_verify.mjs | library | 1 記録と連鎖の検証器 (0.4.0)。canonical は agreement_canonical.canonicalUtf8 をそのまま使う。sha256 と Ed25519 は WebCrypto。v2: 籤の再計算と定足数。v2.2: 錨打ち (draw.commitment) の検査、requireCommitment / commitmentAnchor の方針 |
 | witness_draw.mjs | library (CLI) | 籤。beacon (Bitcoin ブロック hash) + 池の hash + 対象記録の hash から、決定的な Fisher-Yates で k 人引く。誰でも再計算できる。v2.2: `--commit-seed` が subject を台帳に錨打ちする seed を出し、`--commit-height H` が錨の次のブロック H+1 を beacon に取って commitment を焼く |
 | witness_request.mjs | library | 引いた証人への依頼 (目隠し: 期待値を渡さん) と、返った観測の受け入れ (conduct-v1.1 11.4 の規則そのまま) |
 | witness_fixture_build.mjs | library | 今週の事故の再検証を籤で回した形の fixture を焼く。鍵は seed から (決定的)。beacon は Bitcoin やない、と記録が自分で言う |
 | witness_fixture_20260920.json | 表 | 池 6 (証人 5 + 自分)、籤で 3 人、2 人が署名付きで答え 1 人は答えず。v2.2 で commitment 付き (錨は高さ 0、beacon は高さ 1、台帳 entry 0。Bitcoin やない、と記録が自分で言う)。手で触らん |
 | witness_kuji_test.mjs | suite | 籤が再計算できる、fixture が byte 一致、変異 (drawn 改竄、別の池、別の beacon、引かれとらん証人、鍵違い、別の依頼、自分自身、commitment 無し、別の subject、beacon が錨の次やない、読む側の錨と違う) が全部落ちる、依頼と受け入れ |
-| witness_pool.json | 表 | 本番の池。今は空。入る条件は下の「籤」を見る |
+| witness_pool.json | 表 | 本番の池。2026-10-22 から 2 件(api.babyblueviper.com と kuangmi-bit の CloudBase の host)、支配の塊も 2 つ。入る条件は下の「籤」を見る |
 | incident_20260920_resign_chain.json | 表 | 実事件 2: 日次証人が見つけた card の署名切れ (version bump を 2 回、署名し直さず撒いた) を、R3 の提案 → 運営者鍵で署名した許可 → 再署名と deploy_gate.sh → 0 drift の再検証、の 12 記録に閉じた物。strict で通る。定足数を問えば正直に witness_quorum_short |
 | incident_20260920_test.mjs | suite | 上の連鎖が今も再計算でき、鍵で閉じた許可として通り、籤を引いとらんことを正直に言うか |
 | recovery_fixture_build.mjs | library | 今週の事故 (生 deploy → 署名不一致 + challenge 消失 → 外部証人 → 切り分け → redeploy_pinned → verify TRUE) を 7 記録に焼く |
@@ -39,12 +39,12 @@ HORIZON SHIELD 第2の柱 TSUGI (継)。検証の次に置く、回復を証明�
     node run_all.mjs                                   # 採点 (node と python の suite を両方回す)
     node recovery_fixture_build.mjs                    # fixture を書き直す (中身を変えた時だけ。変えたら test が byte 一致で止める)
     node drift_witness.mjs https://gate.horizonshield.dev --expect-commit <sha> --expect-canonical <hex> --repo <repo> --out drift.jsonl
-    node witness_draw.mjs --commit-seed <execution の record_sha256> > seed.json                 # v2.2 (1) subject を台帳に錨打ちする seed
-    zsh ../../append_witness.sh seed.json                                                   # (2) JIDEC に append (entry n)。OTS がブロック H に付くのを待つ (毎時)
-    node witness_draw.mjs --pool witness_pool.json --subject <同じ hash> --k 3 --commit-height H --commit-hash <H の hash> --ledger-entry n --exclude-host gate.horizonshield.dev   # (3) beacon = H+1
+    node witness_draw.mjs --commit-seed <execution の record_sha256> --pool witness_pool.json --k 2 > seed.json   # (1) subject と池と k を台帳に錨打ちする seed。--pool と --k が無いと v1 の約束 (主題だけ) になる
+    zsh ../../append_witness.sh "$PWD/seed.json"                                            # (2) JIDEC に append (entry n)。OTS がブロック H に付くのを待つ (毎時)。台本は hs-ledger に cd してから seed を探すので絶対パスで渡す
+    node witness_draw.mjs --pool witness_pool.json --subject <同じ hash> --k 3 --commit-height H --commit-hash <H の hash> --ledger-entry n --exclude-host gate.horizonshield.dev   # (3) beacon = H+1。この CLI は v1 の約束と v2.4 でない draw 欄しか作らん (--require-v24 の読み手は draw_k_unrecorded などで断る)。v2.4 の形の本番の籤は live_draw_20261027/ を見よ
     node witness_draw.mjs --pool witness_pool.json --subject <execution の record_sha256> --k 3 --after 2026-09-20T08:02:00Z --exclude-host gate.horizonshield.dev   # v2.1 の形 (錨無し。方針が requireCommitment なら draw_uncommitted)
     node executor.mjs proposal.json --endpoint https://x.example/mcp --drifts drift.jsonl         # 隔離 (auto)。--lift で解除。token は ~/.hs_sweep_token
-    node ../sdk/tsugi_verify.mjs chain.json --fetch-operator-key --pool witness_pool.json --q 2 --k 3 --beacon <H+1 の hash> --require-commitment --anchor-height H --anchor-hash <H の hash>
+    node ../sdk/tsugi_verify.mjs chain.json --fetch-operator-key https://gate.horizonshield.dev --pool witness_pool.json --q 2 --k 2 --beacon <H+1 の hash> --require-commitment --anchor-height H --anchor-hash <H の hash>
     node witness_pool_build.mjs --register --report pool_report.json          # 扉の register の endpoint を候補に池を書き直す
     node witness_reply.mjs serve --key ~/.hs_witness_key.pem --domain <自分の host> --key-url https://<自分の host>/keys/witness.json --port 8787
     bash ../../../../ops/run_drift_witness_daily.sh                             # 日次証人 (launchd: ops/com.horizonshield.driftwitness.plist)
@@ -74,6 +74,7 @@ Shield は再検証の証人を自分で選ばん。公開の池 (witness_pool.j
 
 - 池に入る条件 (conduct-v1.1 の 11.4 と 11.6 そのまま、新しい規則は無い): agent card が conduct-v1 を宣言し、key_url で domain-bound の Ed25519 鍵を配り、witness_policy.reciprocal: true を宣言し、自分の origin と host が違う。条件を満たす card は全部入る。運営者が選り好みせん。池の hash (pool_sha256) を記録に焼くので、後から入れ替えたら見える。
 - 籤: seed = sha256(beacon_hash | pool_sha256 | subject_sha256)。beacon は対象記録より後に最初に採掘された Bitcoin ブロックの hash (JIDEC が既に Bitcoin にアンカーしとるので新しい依存やない)。subject は籤が仕える記録 (再検証なら execution) の record_sha256。池を鍵の順に並べ、seed から決定的な Fisher-Yates で k 人。誰でも同じ 3 入力から同じ k 人を出せる。出せんかったら検証器が draw_mismatch で断る。
+- 池の hash (pool_sha256) は、witness_pool.json のバイトの sha256 ではない。各項から signed_domain、key_url、public_key_ed25519_b64 の 3 つだけを取り、鍵の順に並べた `{schema, entries}` の正規形 (witness_draw.mjs の poolCanonical) の sha256 である。ファイルには generated_at、加入の報告、注、各項の a2a_url も入っていて、どれも hash に入らないので、`shasum -a 256 witness_pool.json` では合わない。このフォルダで計算し直す 1 行: `node -e 'import("./witness_draw.mjs").then(async (m) => console.log(await m.poolSha256(JSON.parse(require("fs").readFileSync("witness_pool.json", "utf8")))))'`。2026-10-22 に作り直した池 (commit 89305502) では f8df2aeb25260df7605837467f944e2defa93cc3c2c353f1759d4e7168e82799 が出る。ファイルのバイトの sha256 は 513cadd1… で、違う (horizon-shield #56 で kuangmi-bit が指摘)。
 - 依頼は目隠し: 「この origin のこの 9 表面を測って署名して返せ」だけ。期待値は渡さん。依頼の hash を記録に焼く。
 - 受け取るのは観測だけ (nenrin-witness-observation-v1)。指示の欄は無い。証人が何を書いても Shield は動かん。観測は verify.external[].record に丸ごと埋め込まれ、検証器が署名 (証人の domain 鍵)、引かれとるか、池の鍵か、同じ依頼か、自分自身やないか、を見て、expected_after を observed が含む証人を一 domain 一票で数える。
 - 定足数: `verifyChain(records, { witnessQuorum: { q, pool, beaconHash } })`。recovered:true に q 人の一致を要求する。足りんかったら witness_quorum_short。食い違う証人は両方残る (disagreeing に出る)。答えん証人は answered:false で残る (数えん、隠さん)。
@@ -82,7 +83,17 @@ Shield は再検証の証人を自分で選ばん。公開の池 (witness_pool.j
 
 7 月の OpenAI / Hugging Face の事件で根本原因に挙がった「他エージェントの指示を検証せずに受け入れる」への手当は、この形そのもの: 見知らぬエージェントから受け取るのは署名付きの観測だけで、その中身は hash を比べる以外に使わん。Shield エージェントの LLM の prompt には外部証人の文字列を一文字も入れん (buildPrompt が拒否する)。
 
-今日の池は空や。空なら籤は引けず、定足数は does_not_establish (witness_quorum_short) になる。それでええ。仕組みは池が育っても変わらん。v0 の fixture (今週の実事故) を定足数付きで回すと witness_quorum_short になる = 今週の再検証は籤を引いとらん、を記録が自分で言う。
+2026-10-22 の時点で池は 2 件、支配の塊は 2 つ(witness_diversity_report.json)。池が空か 1 件の間は籤で 2 人を引けず、定足数は does_not_establish (witness_quorum_short) になっていた。仕組みは池が育っても変わらない。v0 の fixture (今週の実事故) を定足数付きで回すと witness_quorum_short になる = 今週の再検証は籤を引いとらん、を記録が自分で言う。
+
+## 籤の使い回しと池の選び直し (v2.4、2026-10-22)
+
+2026-10-09 の社内 red team の 2 件を、記録の形と検証器で塞いだ。
+
+- **R2-1 依頼の使い回し**: v2.2 までの籤の記録は依頼を hash (request_sha256) でしか持たない。前の事故の依頼の hash を書けば、その依頼に答えた署名つきの観測が、別の事故の定足数にそのまま数えられた。k を方針より大きくすれば、使い回したい証人が籤に入るまで籤を広げられた。v2.4 の籤の記録は依頼の本文 (`draw.request`) と頼んだ数 (`draw.k_requested`) を持つ。検証器は本文の hash を計算し直し、依頼が籤の主題・池・beacon を名指すか (`draw_request_unbound`)、k が方針と同じか (`draw_k_mismatch`、大きくても小さくても断る) を見る。観測が依頼より前 (`witness_before_request`) か、読む側が自分で取った beacon のブロックの時刻より前 (`witness_before_beacon`、`--beacon-time`) なら数えない。
+- **R5-F1 池の選び直し**: v2.2 の約束 (tsugi-draw-commitment-v1) は主題しか固めていなかった。beacon を見てから池を選び直せた (答えない候補を落とす、Sybil を足す)。v2 の約束 (tsugi-draw-commitment-v2、`commitmentClaimTextV2`) は主題・池の hash・k を一緒に固める。検証器は籤の池と k を約束と照らす (`commitment_pool_mismatch`、`commitment_k_mismatch`)。
+- **前の記録**: v2.2 の形の記録は読めるまま。検証器は報告の `segment.witness.forms` に印を付ける (`k_not_recorded`、`request_not_carried`、`pool_not_committed`)。読む側が `requireV24` (`--require-v24`) を求めた時だけ断る (`draw_k_unrecorded`、`draw_request_absent`、`draw_pool_uncommitted`)。
+- **試験**: 攻めと対照は witness_v24_cases.mjs (15 件)、採点は witness_v24_test.mjs。同じ入力を recovery_twin_test.py (Python と node)、sdk/tsugi_verify.test.mjs (1 ファイルの SDK)、sdk-python の固定の試験と生の突き合わせに通す。直す前の検証器 (0.3.1) では、v2.2 の形の攻めは全部通っていた。
+- **言わないこと**: 依頼を結び付けても、証人が本物で独立かは言わない。本番の池は 2026-10-22 から 2 件 (支配の塊 2 つ) で、定足数 2 の籤が成り立つ。最初の本番の籤は live_draw_20261027/ にあり、結果は quorum_met (一致 2/2)。2 件とも運営者が声を掛けて入った (witness_arrivals.json) ので、塊が 2 つでも池の外の誰かが選んだ証人ではない。
 
 ## 手 (v2.2): 隔離だけを持つ executor
 
@@ -115,7 +126,7 @@ Shield は再検証の証人を自分で選ばん。公開の池 (witness_pool.j
 - 強い信号 (同じ支配の疑い、1 つの塊にまとめる): 同じ登録ドメイン、同じ IP /24、同じ鍵、同じ独自ネームサーバー。推移的に繋ぐ。
 - 弱い信号 (数えるが塊にはせん): 同じ ASN、同じ大手 DNS 事業者、同じホスティング基盤 (workers.dev など)。大手 CDN を使うだけで重なるので、強いに数えたら正直な証人に濡れ衣を着せる。
 - `diversityReport` は塊の数、各 distinct の数、共有された信号と所属、findings (shared_control_suspected、shared_infrastructure、facts_missing、single_control_cluster) を返す。点は付けん。事実の無い項は「別人」と数えず facts_missing を出す。
-- 池に入った経路 (arrival、2026-09-30): `witness_arrivals.json` に運営者が各項の経路を申告する。invited (運営者が声を掛けた、公開の招待があれば ref に URL)、referred (池の誰かが紹介、referred_by)、unsolicited (自分で来た)。報告は arrived_via で数え、arrivals_sha256 で固定し、申告の無い項は undisclosed と数えて自発には数えん。申告のある項が全部 invited なら operator_outreach_only を出す。経路は塊にも pool_sha256 にも籤にも効かん (数に見せるだけ)。発端は「こっちが選んだ証人は多様性の報告を不正直にする」という外部証人の指摘。
+- 池に入った経路 (arrival、2026-09-30): `witness_arrivals.json` に運営者が各項の経路を申告する。invited (運営者が声を掛けた、公開の招待があれば ref に URL)、referred (池の誰かが紹介、referred_by)、unsolicited (自分で来た)。報告は arrived_via で数え、arrivals_sha256 で固定し、申告の無い項は undisclosed と数えて自発には数えない。申告のある項が全部 invited なら operator_outreach_only を出す。経路は塊にも pool_sha256 にも籤にも効かん (数に見せるだけ)。発端は「こっちが選んだ証人は多様性の報告を不正直にする」という外部証人の指摘。
 - `drawDiverse` (籤 0.2.0、rule one_per_control_cluster): draw() と同じ seed で最後まで並べ、その順に歩いて、既に引いた項と同じ塊の項を飛ばす。飛ばした項と理由を記録する。全部の項が別の塊なら draw() の頭 k 人と完全に同じ (互換、試験で確認)。
 - 証さんこと: 別の塊でも同じ人が支配しとる可能性 (本気の Sybil は業者を変える。この計器は Sybil を高く付かせるだけ)、DNS の答えの真偽、証人の観測の正しさ。
 
@@ -127,9 +138,9 @@ Shield は再検証の証人を自分で選ばん。公開の池 (witness_pool.j
 
 ## まだ無い物 (v2.2)
 
-- 池の中身。道具は在る (witness_pool_build)。池に入った後の支配の多様性は witness_diversity が数える (v2.3)。条件を満たす card がまだ無い。うち自身も、扉の A2A 面が witness_request に答えるまでは他所の池に入れん (consent の witness_policy.reciprocal は答えられるようになってから true にする。先に宣言せん)。
+- 池の中身。道具は在る (witness_pool_build)。池に入った後の支配の多様性は witness_diversity が数える (v2.3)。池は 2026-10-22 から 2 件 (witness_pool.json)。扉も 0.4.14 から /a2a で witness_request に答え、card の witness_policy.reciprocal は true (2026-10-27 に配信中の card で確かめた)。
 - 証人を Worker の cron に (公式 SDK の card 検証を Worker の中でやる必要が有る)。今は Mac の launchd。
 - 台帳 (hs-ledger) への intake と JIDEC への anchor。記録の型はそのために witness intake と同じ規律にしてある。
 - beacon の予備 (drand)。今は mempool.space と blockstream.info。
 - OTS 証明の検証は検証器の中に無い。読む側が台帳 entry の .ots を ots で確かめ、得た錨の高さと hash を commitmentAnchor に渡す。検証器は記録の中の整合 (subject、固定文、H+1) までを見る。
-- 手は隔離しか持たん。他の 4 つを自動にする予定は無い (設計判断。人の署名が要る物は人が動かす)。
+- 手は隔離しか持たない。他の 4 つを自動にする予定は無い (設計判断。人の署名が要る物は人が動かす)。

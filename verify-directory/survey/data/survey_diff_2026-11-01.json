@@ -30,8 +30,8 @@
   "state_moves": {
     "held -> skipped": 139,
     "measured -> skipped": 25,
-    "measured -> held": 19,
     "held -> measured": 18,
+    "measured -> held": 18,
     "skipped -> measured": 10,
     "measured -> pending": 9,
     "pending -> held": 5,
@@ -42,8 +42,13 @@
     "skipped -> pending": 1
   },
   "measured_then_unmeasurable": {
-    "count": 19,
+    "count": 18,
     "what_this_is": "前回は測れて今回は測れなかった数。これはあちらの状態ではなく、こちらの計器の話である。多ければ、この回の走行そのものを疑う。"
+  },
+  "host_shutdowns": {
+    "count": 0,
+    "events": [],
+    "what_this_is": "前回は測れて今回は測れなかった口のうち、運営者が告知して止めた中継のホストにあるもの。上の「測れなかった」には入れていない。"
   },
   "tool_count_moves_top20": [
     {

@@ -6,13 +6,18 @@ Five numbers, each from a source a stranger can read, none typed by hand:
   independent_implementations  implementations by other authors that reproduced our bytes or verdicts.
                                Source: tools/adoption/registry.json (hand-kept rows, each with a public link);
                                this script checks every link still answers and counts rows and distinct authors.
+                               Only rows of kind "implementation" count; "reproduction" (a rerun of our code) and
+                               "integration" (our vectors or records in someone else's tests) are reported apart.
   independent_witnesses        domains outside this project that signed a walk and filed it to the ledger.
                                Source: every nenrin-witness-batch-v1 entry on https://ledger.horizonshield.dev,
                                field signed_domain. Unsigned walks are listed by name and not counted. The TSUGI
                                re-verification pool (recovery-v0/pool_report.json) is reported beside it.
   external_contracts           MUSUBI contracts signed by both sides with a party that is not this project, and
                                separately those with no party from this project at all.
-                               Source: the signed contracts committed under workers/hs-ledger/nenrin/musubi-v0.
+                               Source: the signed contracts committed under workers/hs-ledger/nenrin/musubi-v0,
+                               except settle-core-v0/ (test vectors signed by synthetic keys, and copies of a
+                               contract its parties publish, which is counted from registry.json instead). In the
+                               repository, a party named with a reserved test name (RFC 2606, RFC 6761) is not counted.
   external_evidence_producers  distinct outside identities that signed anything the evidence layer keeps: a
                                ledger witness walk, a contract, an agreement record. The union of the above.
   outside_trace_pins           distinct TRACE signing keys (RFC 7638 thumbprints) not listed as ours whose records
@@ -43,6 +48,12 @@ POOL = os.path.join(ROOT, "workers", "hs-ledger", "nenrin", "recovery-v0", "pool
 DIVERSITY = os.path.join(ROOT, "workers", "hs-ledger", "nenrin", "recovery-v0", "witness_diversity_report.json")
 MUSUBI = os.path.join(ROOT, "workers", "hs-ledger", "nenrin", "musubi-v0")
 AGREEMENT = os.path.join(ROOT, "workers", "hs-ledger", "nenrin", "agreement-v0")
+# Directories under musubi-v0 that hold test material, not contracts anyone made: settle-core-v0/vectors are signed by
+# synthetic keys, and settle-core-v0/inputs/peer31 is a copy of a contract its parties publish (counted from
+# registry.json). Found 2026-10-19: the 2026-10-17 vectors made the offline test count 46 contracts with no party from us.
+NOT_CONTRACT_RECORDS = ("settle-core-v0",)
+RESERVED_SUFFIXES = (".test", ".example", ".invalid", ".localhost")
+RESERVED_NAMES = ("example.com", "example.net", "example.org", "localhost", "test", "example", "invalid")
 TEMPLATE = "ogasurfproject-jpg/conduct-witness-template"
 OWNER = "ogasurfproject-jpg"
 UA = "HORIZON-SHIELD-adoption-count/1.0 (+https://github.com/ogasurfproject-jpg/horizon-shield/tree/main/tools/adoption)"
@@ -75,9 +86,34 @@ def get_json(url):
     return json.loads(body.decode("utf-8"))
 
 
+# 2026-10-16. Hosts where many unrelated people publish files under different paths are nobody's identity. The ledger
+# intake refuses them (and maps raw.githubusercontent.com to github.com/<owner>); this count refuses them again, so a
+# record filed before that rule, or by a broken intake, can never make everyone one witness.
+SHARED_HOSTS = {
+    "raw.githubusercontent.com", "github.com", "gist.github.com", "gist.githubusercontent.com", "objects.githubusercontent.com",
+    "codeload.github.com", "gitlab.com", "bitbucket.org", "codeberg.org", "gitee.com", "huggingface.co", "cdn.jsdelivr.net",
+    "unpkg.com", "raw.githack.com", "storage.googleapis.com", "s3.amazonaws.com", "drive.google.com", "docs.google.com",
+    "dl.dropboxusercontent.com", "pastebin.com", "web.archive.org",
+}
+
+
+def shared_host(identity):
+    s = (identity or "").lower()
+    return s in SHARED_HOSTS or (s.startswith("s3.") and s.endswith(".amazonaws.com"))
+
+
+def reserved_name(identity):
+    """A reserved test name (RFC 2606, RFC 6761) names nobody, so it is never a party."""
+    s = (identity or "").lower().rstrip(".")
+    return s in RESERVED_NAMES or s.endswith(RESERVED_SUFFIXES) or any(s.endswith("." + n) for n in RESERVED_NAMES[:3])
+
+
 def ours(identity, our):
     s = (identity or "").lower()
     return any(s == o or s.endswith("." + o) for o in our)
+
+
+KINDS = ("implementation", "reproduction", "integration")
 
 
 def implementations(reg):
@@ -94,20 +130,35 @@ def implementations(reg):
         # The row's free-text "what" stays in registry.json and is not copied here: a dated snapshot is kept forever,
         # so wording that has to change later (a name withheld until a fix ships, say) must live in one place only.
         items.append({**{k: v for k, v in row.items() if k != "what"}, "link_status": status, "link_ok": ok})
-    by_subject = {}
+    # Only rows of kind "implementation" (code of the author's own that reproduced our bytes or verdicts) are counted
+    # here. A rerun of our own code ("reproduction") and our vectors or records taken into someone else's tests or
+    # mapping ("integration") are real and listed, but reported apart (asked for in VATE #84 on 2026-10-14: a
+    # reproduction must not feed the implementation count). A row without a kind is an implementation.
     for r in items:
+        r["kind"] = r.get("kind") or "implementation"
+        if r["kind"] not in KINDS:
+            raise ValueError("registry row %r has unknown kind %r" % (r.get("evidence"), r["kind"]))
+    impl = [r for r in items if r["kind"] == "implementation"]
+    by_subject = {}
+    for r in impl:
         by_subject[r["subject"]] = by_subject.get(r["subject"], 0) + 1
     # Authors are counted by a stable id (a GitHub account, or a domain for an author with no account), never by the
     # free-text "who": the same person written two ways was counted twice until 2026-10-09 (8 reported, 7 real).
-    authors = {str(r.get("author") or r["who"]).strip().lower() for r in items}
-    return {"count": len(items), "distinct_authors": len(authors), "authors": sorted(authors), "links_answering": alive,
-            "by_subject": dict(sorted(by_subject.items())), "open_calls": reg.get("open_calls", {}), "items": items}
+    aid = lambda r: str(r.get("author") or r["who"]).strip().lower()
+    authors = {aid(r) for r in impl}
+    other = {}
+    for k in KINDS[1:]:
+        rows_k = [r for r in items if r["kind"] == k]
+        other[k] = {"count": len(rows_k), "distinct_authors": len({aid(r) for r in rows_k})}
+    return {"count": len(impl), "distinct_authors": len(authors), "authors": sorted(authors), "links_answering": alive,
+            "by_subject": dict(sorted(by_subject.items())), "other_kinds": other, "open_calls": reg.get("open_calls", {}),
+            "items": items}
 
 
 def ledger_witnesses(our, our_names=()):
     head = get_json(LEDGER + "/ledger/head")
     n = int(head["n"])
-    signed, unsigned, batches, unreadable, trace = {}, {}, 0, [], []
+    signed, unsigned, batches, unreadable, trace, refused = {}, {}, 0, [], [], []
     for i in range(1, n + 1):
         try:
             e = get_json("%s/ledger/%d" % (LEDGER, i))
@@ -137,11 +188,13 @@ def ledger_witnesses(our, our_names=()):
         for r in b.get("records") or []:
             d = r.get("signed_domain")
             if d:
-                if not ours(d, our):
+                if shared_host(d):
+                    refused.append({"entry": i, "signed_domain": d.lower()})
+                elif not ours(d, our):
                     signed.setdefault(d.lower(), []).append(i)
             elif r.get("witness_name") and not ours(r["witness_name"], our) and not any(x in r["witness_name"].lower() for x in our_names):
                 unsigned.setdefault(r["witness_name"], []).append(i)
-    return {"ledger_n": n, "ledger_head": head.get("head"), "witness_batches": batches, "unreadable_entries": unreadable,
+    return {"ledger_n": n, "ledger_head": head.get("head"), "witness_batches": batches, "unreadable_entries": unreadable, "refused_shared_host": refused,
             "signed_domains": {k: sorted(set(v)) for k, v in sorted(signed.items())},
             "unsigned_names": {k: sorted(set(v)) for k, v in sorted(unsigned.items())}, "trace_pins_anchored": trace}
 
@@ -252,8 +305,12 @@ def recompute_settlement(row, contract_bytes, csha):
 
 
 def contracts(our, published=(), published_problems=()):
-    out, repo_refused = [], []
+    out, repo_refused, repo_skipped = [], [], 0
+    skip = tuple(os.path.join(MUSUBI, d) + os.sep for d in NOT_CONTRACT_RECORDS)
     for p in tracked(MUSUBI, True):
+        if p.startswith(skip):
+            repo_skipped += 1
+            continue
         try:
             d = json.load(io.open(p, encoding="utf-8"))
         except Exception:
@@ -276,6 +333,8 @@ def contracts(our, published=(), published_problems=()):
         except Exception as e:
             repo_refused.append({"file": os.path.relpath(p, ROOT), "why": "contract_v0 not importable: %s" % e}); continue
         domains = [str(x.get("domain") or "").lower() for x in d["parties"] if isinstance(x, dict)]
+        if any(reserved_name(x) for x in domains):
+            repo_refused.append({"file": os.path.relpath(p, ROOT), "why": "a party has a reserved test name"}); continue
         cid = d["contract_id"]
         if any(o["contract_id"] == cid for o in out):
             continue
@@ -289,7 +348,8 @@ def contracts(our, published=(), published_problems=()):
     settled = [c for c in with_outside if (c.get("settlement") or {}).get("recomputed_identical") and c["settlement"].get("status") == "final"]
     return {"signed_by_both": len(out), "with_an_outside_party": len(with_outside), "with_no_party_from_us": len(without_us),
             "settled_final_recomputed": len(settled),
-            "items": out, "published_not_counted": list(published_problems), "repo_not_counted": repo_refused}
+            "items": out, "published_not_counted": list(published_problems), "repo_not_counted": repo_refused,
+            "repo_test_material_skipped": {"dirs": ["workers/hs-ledger/nenrin/musubi-v0/" + d for d in NOT_CONTRACT_RECORDS], "json_files": repo_skipped}}
 
 
 def agreements(our):
@@ -417,6 +477,9 @@ def readme_block(d):
         "|---|---|---|",
         "| Independent implementations that reproduced our bytes or verdicts | %s rows by %s authors (%s) | [`tools/adoption/registry.json`](tools/adoption/registry.json), each row with its public link |"
         % (imp["count"], imp["distinct_authors"], ", ".join("%s %d" % kv for kv in imp["by_subject"].items())),
+        ("| Reproductions of our code and integrations of our vectors or records, counted apart from the row above | %s | [`tools/adoption/registry.json`](tools/adoption/registry.json), rows with kind `reproduction` or `integration` |"
+         % ", ".join("%s %d row%s by %d author%s" % (k, v["count"], "" if v["count"] == 1 else "s", v["distinct_authors"], "" if v["distinct_authors"] == 1 else "s")
+                     for k, v in imp["other_kinds"].items())) if imp.get("other_kinds") else None,
         "| Outside domains that signed a walk and filed it to the ledger | %s | every `nenrin-witness-batch-v1` entry on the ledger |"
         % (fmt(wit["count"]) if wit["count"] is None else "%d (%s)" % (wit["count"], doms)),
         ("| Re-verification pool | %d member(s) in %s control cluster(s), %d clusters needed for a quorum | `%s`, clusters from `%s` |" % (len(pool["admitted"]), pool["control_clusters"], pool["quorum_of_independent_controls_needed"], pool["file"], pool.get("diversity_file", ""))

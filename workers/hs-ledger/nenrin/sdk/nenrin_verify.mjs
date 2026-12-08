@@ -261,10 +261,21 @@ export function canonical(v) {
 // evidence_id = content hash over the preimage (the record minus derived/envelope fields).
 // Signatures are excluded so adding them never changes evidence_id, and the witness signs the same bytes.
 const DERIVED_FIELDS = ["evidence_id", "witness_sig", "edge_sig", "consent"];   // consent: record-privacy-v1, see task_ledger_v0.mjs
-export function preimage(obs) {
-  const b = Object.assign({}, obs);
-  for (const k of DERIVED_FIELDS) delete b[k];
+// withoutDerived(rec, derived): the record's own keys minus the derived ones, every other own key kept, "__proto__"
+// included. Object.assign({}, rec) does not copy an own "__proto__" key (it runs the __proto__ setter instead), so a
+// record carrying that field as an own wire key, which JSON.parse produces, hashed WITHOUT it and a post-signing
+// addition went unnoticed (pipavlo82, #29, 2026-10-15). VERIFIER.md section 2: every non-derived field, unknown
+// fields included, stays in the preimage. Object.defineProperty writes an own data property whatever the key is.
+export function withoutDerived(rec, derived) {
+  const b = {};
+  for (const k of Object.keys(rec)) {
+    if (derived.includes(k)) continue;
+    Object.defineProperty(b, k, { value: rec[k], enumerable: true, writable: true, configurable: true });
+  }
   return b;
+}
+export function preimage(obs) {
+  return withoutDerived(obs, DERIVED_FIELDS);
 }
 export function evidenceId(obs) {
   return sha256hex(canonical(preimage(obs)));
@@ -384,11 +395,8 @@ export function verifySigned(obs, resolve) {
 const GRANT_DERIVED = ["grant_ref", "caller_sig", "action_binding"];
 const RECEIPT_DERIVED = ["receipt_id", "provider_sig", "action_binding"];
 
-function stripped(rec, derived) {
-  const b = Object.assign({}, rec);
-  for (const k of derived) delete b[k];
-  return b;
-}
+// withoutDerived keeps every own key that is not derived, an own "__proto__" key included (bind.mjs, #29).
+const stripped = (rec, derived) => withoutDerived(rec, derived);
 export const grantPreimage = (g) => stripped(g, GRANT_DERIVED);
 export const receiptPreimage = (r) => stripped(r, RECEIPT_DERIVED);
 export const grantRef = (g) => sha256hex(canonical(grantPreimage(g)));
@@ -644,7 +652,7 @@ export function verifyEvidence(receipt, lookup) {
 // declared one thing and did another.
 
 const INTENT_DERIVED = ["intent_id", "intent_sig", "action_binding"]; // action_binding is derived, see bind_exec.mjs
-export const intentPreimage = (i) => { const b = Object.assign({}, i); for (const k of INTENT_DERIVED) delete b[k]; return b; };
+export const intentPreimage = (i) => withoutDerived(i, INTENT_DERIVED);   // every own key kept, "__proto__" included (bind.mjs, #29)
 export const intentId = (i) => sha256hex(canonical(intentPreimage(i)));
 export function intentRecomputeOk(i) { return typeof i.intent_id === "string" && i.intent_id === intentId(i); }
 export function intentBindsGrant(g, i) { return typeof i.grant_ref === "string" && i.grant_ref === grantRef(g); }
@@ -765,7 +773,14 @@ export function preflightReport(input) {
 // never collapsed into the favorable outcome. The wall that no signature can cross (no side-effect oracle) is
 // written into does_not_establish on every report, accepted or refused.
 
-export const VERIFIER_VERSION = "0.1.6";
+export const VERIFIER_VERSION = "0.1.8";
+// 0.1.8 (nenrin-verify npm 0.10.1, PyPI 0.11.1, Go 0.6.1): without signatures, step 2d still needs a named provider.
+// With require_signatures false, a grant whose provider_id is null or absent was reconciled by any receipt for its
+// grant_ref, and so was a receipt from another provider (fail-open). Now an open grant is no_authorized_provider and
+// only receipts whose provider_id equals the grant's reconcile, as VERIFIER.md section 2d says. Signed mode is unchanged.
+// 0.1.7 (nenrin-verify 0.5.3, #29): a record's own "__proto__" wire key is part of its preimage like any other
+// non-derived field (section 2). The preimage copies used Object.assign, which does not copy that one own key, so a
+// record with "__proto__" added after signing recomputed to its stored id and was accepted. Corpus: interop-v0.3/own-proto.
 export const LINK_PREFIX = "nenrin-exec://";
 
 // R3 generalized to a SET with possibly several witnesses per hop: seqs contiguous from 0, every root has a
@@ -886,7 +901,11 @@ export function verifyProvenance(input) {
       const vr = verifyExecution(grant, r);
       if (!vr.ok) refuse("execution_invalid", "a presented receipt failed recompute, binding, window or E1 against the grant", { reason: vr.reason, receipt_index: i, receipt_id: r && r.receipt_id });
     });
-    const rec = requireSigs ? reconcileSigned(receipts, grant.grant_ref, grant.provider_id, resolve) : reconcileOutcome(receipts, grant.grant_ref);
+    // 2026-12-07: without signatures the provider still has to be named and to match (VERIFIER.md step 2d); before, an
+    // open grant or a receipt from another provider reconciled when require_signatures was false (fail-open).
+    const rec = requireSigs ? reconcileSigned(receipts, grant.grant_ref, grant.provider_id, resolve)
+      : grant.provider_id == null ? { status: "no_authorized_provider" }
+      : reconcileOutcome(receipts.filter((r) => r.provider_id === grant.provider_id), grant.grant_ref);
     if (rec.status === "equivocation") refuse("execution_equivocation", "the authorized provider signed conflicting outcomes for one grant; no single outcome can be established (E2, fail-closed)", { receipt_ids: rec.receipt_ids });
     else if (rec.status !== "reconciled") refuse("execution_unreconciled", "no authentic receipt reconciles this grant", { status: rec.status });
     else reconciledReceipt = receipts.find((r) => r.receipt_id === rec.receipt_id) || primary;
@@ -1179,9 +1198,13 @@ export function publicKeyFromDidKey(did) {
 export const didKeyResolver = (id) => { try { return publicKeyFromDidKey(id); } catch (e) { return null; } };
 
 // ---- CLI: verify a bundle file offline and print the provenance report ----
-function nenrinMain() {
+async function nenrinMain() {
+  if (["furui-day", "resume-admission", "furui-vectors"].includes(process.argv[2])) {
+    const { furuiMain } = await import("./furui_day.mjs");
+    process.exit(await furuiMain(process.argv.slice(2)));
+  }
   const path = process.argv[2];
-  if (!path) { console.error("usage: node nenrin_verify.mjs <bundle.json>"); process.exit(2); }
+  if (!path) { console.error("usage: node nenrin_verify.mjs <bundle.json> | furui-day <YYYY-MM-DD> --leaf <i> | resume-admission <endpoint> <record_sha256>"); process.exit(2); }
   const bundle = JSON.parse(readFileSync(path, "utf8"));
   const input = Object.assign({}, bundle, { resolve: didKeyResolver });
   const report = verifyProvenance(input);

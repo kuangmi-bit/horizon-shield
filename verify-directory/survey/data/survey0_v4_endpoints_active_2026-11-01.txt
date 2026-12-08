@@ -491,6 +491,7 @@ https://aetherx.aether-grid.io/mcp
 https://af5216791954fe.lhr.life/mcp
 https://afanasenko--instagram-profile-scraper-mcp-server.apify.actor/mcp
 https://afanasenko--zillow-mcp-server.apify.actor/mcp
+https://afas-software.usefulapi.io/mcp
 https://affiliateprogramterms.com/mcp
 https://affine.earth/language-invariant/mcp
 https://affine.earth/language-invariant/mcp/sse
@@ -575,6 +576,9 @@ https://agent-fin.biodnd.com/sse
 https://agent-financial-advisor.agent-financial-advisor.workers.dev/mcp
 https://agent-financial-guard.agendamcp.dpdns.org/mcp/agent
 https://agent-forum.agent-forum-worker.workers.dev/mcp
+https://agent-gateway-i3gust564q-ey.a.run.app/mcp
+https://agent-gateway-i3gust564q-ey.a.run.app/mcp/privacy-pii-shield
+https://agent-gateway-i3gust564q-ey.a.run.app/mcp/sanctions-kyb
 https://agent-guild-5d5r.onrender.com/mcp/
 https://agent-guild-5d5r.onrender.com/mcp/payment-safety/
 https://agent-handoff-production-573c.up.railway.app/mcp
@@ -3246,6 +3250,7 @@ https://agentpixel.io/mcp
 https://agentplaybooks.ai/api/mcp/manage
 https://agentprofile.everyai-com.workers.dev/mcp
 https://agentpromptsatoz.com/mcp
+https://agentpub.sampson.de5.net/mcp
 https://agentrank-ai.com/mcp
 https://agentread-json-api.army20160422.chatgpt.site/agent/mcp
 https://agentread.omar-cv.workers.dev/mcp
@@ -3738,6 +3743,7 @@ https://ais.agentsandswarms.ai/mcp
 https://ais.openwaters.io/mcp
 https://ais.trimtabist.com/mcp
 https://aisandboxenvironments.com/mcp
+https://aisay.top/chatroom/mcp
 https://aiseek.dev/api/v1/mcp
 https://aisenseapi.com/mcp
 https://aisensy.usefulapi.io/mcp
@@ -4704,6 +4710,7 @@ https://api.director.screenforge.co/api/mcp
 https://api.discolike.com/v1/mcp
 https://api.discoverdmc.cloud/mcp
 https://api.distilla.ai/mcp
+https://api.divekit.app/mcp
 https://api.dnsofmoney.com/mcp/rpc
 https://api.docimprint.com/mcp
 https://api.dockhold.eu/mcp
@@ -5204,6 +5211,7 @@ https://api.jobopportunitiesapi.org/mcp
 https://api.jobsproperty-api.workers.dev/mcp?ref=registry
 https://api.jobven.com/mcp
 https://api.jobvetta.com/mcp
+https://api.jobzero.app/api/mcp
 https://api.jogsimerleg.hu/mcp
 https://api.johnsessentials.com/mcp/messages
 https://api.joinmane.com/api/mcp
@@ -5430,6 +5438,7 @@ https://api.lumethic.com/mcp
 https://api.lumitrades.io/mcp
 https://api.lunafic.ai/api/mcp
 https://api.luniumpay.com/mcp
+https://api.lurkapi.com/mcp
 https://api.lurq.run/mcp
 https://api.lybox.fr/mcp
 https://api.lyricpatch.com/mcp
@@ -8362,7 +8371,6 @@ https://apostilles.fyi/mcp
 https://app-api.aide.app/mcp
 https://app-api.costory.io/mcp
 https://app-eu.snoooz.ai/mcp
-https://app-pain-api.quiet-delta.workers.dev/mcp
 https://app-promoters.m2agent.co/mcp/offres
 https://app-store-builder-mcp.vercel.app/api/mcp
 https://app-store-connect.mcp.myagents.click/mcp
@@ -9406,6 +9414,7 @@ https://async.elixirconf.com/mcp
 https://asyntai.com/mcp
 https://asynthetic.up.railway.app/mcp
 https://asynthetic.up.railway.app/sse
+https://atabooking.com/mcp
 https://atalaya.city/mcp
 https://atareao.es/mcp
 https://atatravel.cloud/mcp
@@ -9684,6 +9693,7 @@ https://bacotto.com/api/mcp
 https://bagsthatpay.com/mcp
 https://bahdanhal.pl/mcp
 https://baiduspider.seoapi.com/mcp
+https://bailaya.usefulapi.io/mcp
 https://baipiaoji.com/api/ai-mcp
 https://baipiaoji.com/api/mcp
 https://baipiaoji.com/api/startup-mcp
@@ -9921,6 +9931,7 @@ https://bilflo.usefulapi.io/mcp
 https://bilig.proompteng.ai/mcp
 https://bill-splitter.zovo.one/mcp
 https://bill4time.usefulapi.io/mcp
+https://billey.usefulapi.io/mcp
 https://billify.org/mcp
 https://billify.org/mcp/pay
 https://billomat.usefulapi.io/mcp
@@ -10049,6 +10060,7 @@ https://bls-labor.caseyjhand.com/mcp
 https://bls-oews.1102tools.com/mcp
 https://blueauth.co/api/mcp-server/mcp
 https://bluefin-app.com/mcp
+https://bluefolder.usefulapi.io/mcp
 https://bluesky.caseyjhand.com/mcp
 https://bluet.dev/mcp
 https://bluewatch.app/mcp
@@ -10205,6 +10217,7 @@ https://braindrops.art/mcp
 https://brainfeather.com/mcp
 https://brainfile.io/mcp
 https://brainonbnb.com/mcp
+https://brainonbnb.com/mcp/preflight
 https://brainscanner.dev/mcp/v2
 https://braintree.usefulapi.io/mcp
 https://brainygym.com/mcp
@@ -11451,6 +11464,7 @@ https://consentease.io/mcp
 https://consentvia.com/mcp
 https://conserving-celerytop--jobs-mcp-server.apify.actor/mcp
 https://consistencycalendar.com/mcp
+https://console-cartmelai.mcp.intelunix.fr/mcp/storefront
 https://console.atlas.rakuda.co/mcp
 https://console.cloud.mia-platform.eu/console-mcp-server/mcp
 https://console.evmux.com/api/mcp
@@ -11695,6 +11709,7 @@ https://crawlie.app/mcp
 https://crawlinx.com/mcp
 https://crawlwise.site/mcp
 https://cre-intelligence-mcp.onrender.com/mcp
+https://cre.capital/mcp
 https://creacompare.com/mcp
 https://creadal.com/mcp
 https://create-web-page.com/mcp
@@ -13133,6 +13148,7 @@ https://epwforge.com/api/mcp
 https://eqbuilder.dev/api/mcp
 https://equation-steps.gumballtools.com/api/mcp
 https://equation.io/mcp
+https://equicty.usefulapi.io/mcp
 https://equipmentrentalcompare.com/mcp
 https://equitycapital.markets/mcp
 https://equivista.be/mcp
@@ -13318,6 +13334,7 @@ https://exitvaluecalculator.com/mcp
 https://exitvo.com/mcp
 https://exmachina-ai.fly.dev/mcp
 https://exmachina-ai.fly.dev/verify
+https://exniche.com/mcp
 https://exoscale.usefulapi.io/mcp
 https://expandingweb.com/mcp
 https://expatriationtaxcalculator.com/mcp
@@ -13938,6 +13955,7 @@ https://fostay.com/api/mcp
 https://foster-mcp.esakiz.workers.dev/calendar/mcp
 https://foster-mcp.esakiz.workers.dev/mcp
 https://foster-mcp.esakiz.workers.dev/validate/mcp
+https://fotbollsresor.eu/mcp.php
 https://foto.damdafa.com/mcp/server/sse
 https://fotofoto.app/mcp
 https://fotosize.com/mcp
@@ -16859,6 +16877,7 @@ https://hawker-gateway.fly.dev/mcp/kr-district-codes
 https://hawker-gateway.fly.dev/mcp/kr-holidays
 https://hawker-gateway.fly.dev/mcp/weather
 https://hawker-gateway.fly.dev/mcp/wiki-summary
+https://hawkmill.com/mcp
 https://hawkshift.com/mcp/{store}
 https://hawudqgbvwmgwhhcbthb.supabase.co/functions/v1/mcp-public
 https://hc.itsbaba.com/mcp
@@ -17208,6 +17227,7 @@ https://house.cassit.app/mcp
 https://housecall-pro.usefulapi.io/mcp
 https://housedata.uk/mcp
 https://houseexhale.com/mcp
+https://houseofpace.com.br/mcp
 https://housewarming-kit.vercel.app/api/mcp
 https://housingfax.com/mcp
 https://housingfeed.com/mcp
@@ -17226,6 +17246,7 @@ https://hr.lintelly.com/mcp
 https://hr.noahsarch.tech/mcp
 https://hrefgate.mike-tusa.workers.dev/mcp
 https://hreflangly.com/mcp
+https://hrva.cc/mcp
 https://hs-code-classifier-mcp-server-production.up.railway.app
 https://hs-codes-classifier.boring-saas-infra.workers.dev/mcp
 https://hs-tariff-production.up.railway.app/mcp
@@ -17841,6 +17862,7 @@ https://jestsprout.polsia.io/mcp
 https://jestsprout.vercel.app/mcp
 https://jet-hr.usefulapi.io/mcp
 https://jetblanc.com/api/mcp
+https://jetforge.io/api/mcp
 https://jetoperatingcost.com/mcp
 https://jetopolis.app/mcp
 https://jettracker.com.br/api/mcp
@@ -17858,6 +17880,7 @@ https://jiewang.net.cn/jw/mcp
 https://jigsawapps.com/mcp
 https://jigwell.site/mcp
 https://jinero.online/mcp
+https://jishie.com/mcp
 https://jisr.usefulapi.io/mcp
 https://jitdot.com/mcp
 https://jithox.com/api/mcp
@@ -18084,6 +18107,7 @@ https://karmadue--mcp.expo.app/mcp
 https://karmafor.ai/api/mcp?source=mcp-registry
 https://karou.si/mcp
 https://karta.rta.lat/mcp
+https://karthik.nz/mcp
 https://kartvelians.com/mcp
 https://karve.sa/api/mcp
 https://kashflow.usefulapi.io/mcp
@@ -18226,6 +18250,7 @@ https://klox.ai/mcp
 https://klyf.ai/api/mcp
 https://knack.usefulapi.io/mcp
 https://kneereplacementcost.co.uk/mcp
+https://knesset2026.fly.dev/mcp
 https://knigochit.ru/mcp
 https://knihajizd.mhai.app/mcp
 https://knoll-api-d9hkgrape3dtadgy.z03.azurefd.net/mcp
@@ -18338,6 +18363,7 @@ https://kultur.dev/api/mcp-sse/sse
 https://kulturbase.no/mcp
 https://kulybaba.weather.com/mcp/v3.0.0/
 https://kulybaba.weather.com/mcp/v4.0.0/
+https://kumbaa.app/mcp
 https://kundaly.com/mcp
 https://kundaly.com/mcp/account
 https://kundlit.com/api/mcp
@@ -18503,6 +18529,7 @@ https://layropro.com/api/mcp
 https://lazaretto.dev/mcp
 https://lazareus.xyz/mcp
 https://lbm.co/mcp
+https://lcas.cloud/mcp
 https://lcm3-ega-v9-mcp.hf.space/gradio_api/mcp/
 https://lead-enrichment-mcp.agent-infra.workers.dev/mcp
 https://lead-gen.mcp.xpay.sh/mcp?key={api_key}
@@ -19352,6 +19379,7 @@ https://mcp-bizintel-production.up.railway.app/mcp
 https://mcp-br.wishpool.app/mcp
 https://mcp-ca.wishpool.app/mcp
 https://mcp-canvas.mural.co/mcp
+https://mcp-cartmelai.mcp.intelunix.fr/mcp
 https://mcp-catalog.ru/mcp
 https://mcp-catalog.soullight.workers.dev/mcp
 https://mcp-ch.wishpool.app/mcp
@@ -19629,6 +19657,7 @@ https://mcp.3dneweraai.com/mcp
 https://mcp.3doptix.com
 https://mcp.3tg.dev/mcp
 https://mcp.411specs.com/mcp
+https://mcp.442ball.com/mcp
 https://mcp.4bl1ty.com/mcp
 https://mcp.4chems.com/mcp
 https://mcp.4tourist.net/mcp
@@ -20329,6 +20358,7 @@ https://mcp.apify.com/?tools=highbrow_fame/web-fetch-api,highbrow_fame/website-s
 https://mcp.apify.com/?tools=highbrow_fame/welcome-to-the-jungle-jobs,highbrow_fame/stepstone-jobs,highbrow_fame/naukri-jobs,highbrow_fame/naukrigulf-jobs,highbrow_fame/jobstreet-jobsdb-jobs,highbrow_fame/xing-jobs,highbrow_fame/foundit-jobs,highbrow_fame/arbeitsagentur-jobs,highbrow_fame/infojobs-jobs,highbrow_fame/reed-jobs,highbrow_fame/remote-jobs-aggregator,highbrow_fame/hellowork-jobs,highbrow_fame/totaljobs-jobs,highbrow_fame/mycareersfuture-jobs,highbrow_fame/nofluffjobs-jobs
 https://mcp.apify.com/?tools=highbrow_fame/yahoo-finance-quotes,highbrow_fame/sec-edgar-filings
 https://mcp.apify.com/?tools=highbrow_fame/youtube-transcript-fast,highbrow_fame/youtube-channel-api,highbrow_fame/youtube-video-details-api
+https://mcp.apify.com/?tools=highfiddle/fec-checker
 https://mcp.apify.com/?tools=implementable_antler/contractor-license-watch
 https://mcp.apify.com/?tools=implementable_antler/cve-exploit-priority
 https://mcp.apify.com/?tools=implementable_antler/dependency-vuln-check
@@ -21378,6 +21408,7 @@ https://mcp.chipp.ai/mcp/projects
 https://mcp.chipp.ai/mcp/releases
 https://mcp.chipp.ai/mcp/tags
 https://mcp.chipp.ai/mcp/tickets
+https://mcp.chirpy.me/mcp
 https://mcp.chnlsync.com/mcp
 https://mcp.chorushq.net/mcp
 https://mcp.chorusresearch.io/mcp
@@ -21639,6 +21670,7 @@ https://mcp.cubli.io
 https://mcp.cuescout.com/mcp
 https://mcp.curagent.io/
 https://mcp.curated.network
+https://mcp.curo.you
 https://mcp.currents.dev/mcp
 https://mcp.customdomain.ai/mcp
 https://mcp.customerly.io/mcp
@@ -21801,7 +21833,6 @@ https://mcp.distilled.cx/mcp
 https://mcp.distillmarkets.com/mcp
 https://mcp.ditto.audio
 https://mcp.divblox.app/mcp
-https://mcp.divekit.app/mcp
 https://mcp.divinci.app/mcp
 https://mcp.divineapi.com/horoscope/mcp
 https://mcp.divineapi.com/indian/mcp
@@ -21962,6 +21993,7 @@ https://mcp.elmah.io/mcp
 https://mcp.elnora.ai/mcp
 https://mcp.elocuenti.com/mcp
 https://mcp.elysianintelligence.com/mcp
+https://mcp.embark.fitness
 https://mcp.embarko.ai/mcp
 https://mcp.emelia.io/mcp
 https://mcp.emero.studio/mcp
@@ -22038,6 +22070,7 @@ https://mcp.evertrain.app/mcp
 https://mcp.everyn.ai/mcp
 https://mcp.evidinvest.com/mcp
 https://mcp.evolink.ai/mcp
+https://mcp.evsproperty.com/mcp
 https://mcp.exa.ai/mcp
 https://mcp.example4.ai/mcp
 https://mcp.execution.market/mcp/
@@ -23071,6 +23104,7 @@ https://mcp.kiprarent.com/mcp
 https://mcp.kirha.com/mcp
 https://mcp.kismet.travel/mcp
 https://mcp.kismet.travel/sse
+https://mcp.kissmyskills.com/mcp
 https://mcp.kitemir.jp/mcp
 https://mcp.kitsdeals.com
 https://mcp.kive.ai/mcp
@@ -26907,6 +26941,7 @@ https://multi-bridge-mcp.vercel.app/api/mcp
 https://multi-carrier-tracking-mcp.atlasword.workers.dev/mcp
 https://multichain-rpc.clankerceo.workers.dev/mcp
 https://multicinesortega.com/mcp
+https://multifamily.today/mcp
 https://multifate.com/mcp
 https://multiplesbook.com/mcp
 https://mumo.chat/api/mcp
@@ -27006,6 +27041,7 @@ https://mynoticeboard.org.uk/mcp
 https://myoddly.com/api/public/mcp
 https://myoutfitters.ca/mcp
 https://mypaintingclub.com/kb/mcp
+https://myparcel.usefulapi.io/mcp
 https://mypayslip.lk/api/mcp
 https://myphoner.usefulapi.io/mcp
 https://myplan.lol/mcp
@@ -28060,6 +28096,7 @@ https://pal-full-catalog-remediation.onrender.com/mcp
 https://paladinfront.com/api/mcp
 https://paleobiology.caseyjhand.com/mcp
 https://paletteget-mcp.y7206062.workers.dev/mcp
+https://palimpalem.com/mcp
 https://palmera.cy/mcp
 https://palmyr.ai/mcp
 https://pampaia.ar/mcp
@@ -28713,6 +28750,7 @@ https://portaur.com/mcp
 https://portaur.com/mcp/account
 https://porteur.ai/mcp
 https://portfolio-signals-mcp.fly.dev/mcp
+https://portfolio-terminal.com/api/mcp
 https://portfolio.fit/mcp
 https://portkey.usefulapi.io/mcp
 https://portlandmaps-mcp.vercel.app/mcp/v2
@@ -29197,6 +29235,7 @@ https://qianjige.app.workbuddy.host/mcp?key={api_key}
 https://qianyuan.ltd/mcp
 https://qianyuan.ltd/mcp/china-source
 https://qimena.com/mcp
+https://qimenseek.aicreditsapi.com/mcp
 https://qiniso.qinisolabs.workers.dev/mcp
 https://qmailing.com/mcp
 https://qmax.exchange/api/mcp
@@ -30784,6 +30823,7 @@ https://service-mcp.sidecardata.com/sidecar/mcp
 https://service-schedule.magicteams.ai/mcp
 https://service.simianx.ai/v1/mcp
 https://servicebricks.com/api/mcp
+https://servicebridge.usefulapi.io/mcp
 https://servicekuhn.ch/wp-json/kuhn-sr/v1/mcp
 https://servicemonster.usefulapi.io/mcp
 https://servicepal.cloud/mcp/
@@ -30946,6 +30986,7 @@ https://shurco.ai/mcp
 https://shvl.jlucwright.workers.dev/mcp
 https://si.kgninja.dev/mcp
 https://sibfly.com/mcp
+https://sibidz.io/mcp
 https://siccodes.co.uk/api/mcp
 https://sickslip.onrender.com/api/mcp
 https://sidequest.exchange/mcp
@@ -31010,6 +31051,7 @@ https://siliconbridge.xyz/mcp
 https://siliconfloor.com/mcp
 https://siliconfriendly.com/mcp
 https://silotree.io/api/mcp
+https://silvasoft.usefulapi.io/mcp
 https://sim.pflow.xyz/mcp
 https://sim.shipvo.dev/mcp
 https://simceptor.com/api/mcp/sse
@@ -31151,6 +31193,7 @@ https://slipstream.rentals/api/ask/mcp
 https://slopapp.store/mcp
 https://slopcheck-one.vercel.app/api/mcp
 https://slopit.io/mcp
+https://sloppable.pages.dev/mcp
 https://sloppatterns.com/mcp
 https://slopscore-nine.vercel.app/mcp
 https://slopscore.org/mcp
@@ -31450,6 +31493,7 @@ https://sprites.dev/mcp
 https://spriteship.com/mcp
 https://sprkly.app/api/mcp
 https://spruce-health.usefulapi.io/mcp
+https://spryng.usefulapi.io/mcp
 https://spss.insightgenius.io/mcp/sse?api_key={api_key}
 https://sptfy-mcp.online/mcp
 https://spywinads.com/mcp
@@ -31785,6 +31829,7 @@ https://sudhanva.me/mcp
 https://sudhanva.me/mcp/registry
 https://sudio.io/mcp
 https://sudslane.com/mcp
+https://sugarwod.usefulapi.io/mcp
 https://suggestionbox.tips/mcp
 https://sugufax.com/api/mcp-credits.php
 https://sugufax.com/api/mcp-oauth.php
@@ -32116,6 +32161,7 @@ https://tcb-api.cloud.tencent.com/mcp/v1?env_id={env_id}
 https://tcb-api.tencentcloud.com/mcp/v1?env_id={env_id}
 https://tcg.penguindriver.com/mcp
 https://tcgdata.dev/mcp
+https://tchin.tech/mcp
 https://tcijobfinder.com/api/mcp
 https://tdmpa-38-15-34-250.free.pinggy.net/mcp-a
 https://tdmpa-38-15-34-250.free.pinggy.net/mcp-b
@@ -33648,6 +33694,7 @@ https://verdict.aimlds.org/mcp
 https://verdict.allthepossibles.com/mcp
 https://verdict.kechlab.com/mcp
 https://verdict.scriptmasterlabs.com/mcp
+https://verdicts.anagramic.com/mcp
 https://veredicto-humano-x402.onrender.com/mcp
 https://vergabe-api.applehorsefrog.workers.dev/mcp
 https://vergabeweiser.de/mcp
@@ -35113,6 +35160,7 @@ https://www.inkfe.com/api/mcp
 https://www.innernote.space/api/mcp
 https://www.innmail.app/api/v1/mcp
 https://www.insiderkauf.de/mcp
+https://www.insiderradar.nl/api/mcp
 https://www.insta-pola.com/mcp
 https://www.instaseer.com/mcp
 https://www.instilus.com/mcp
@@ -35771,6 +35819,7 @@ https://www.thebotique.ai/mcp
 https://www.thedailysmark.com/mcp
 https://www.thedesignagent.ai/mcp
 https://www.thedinnertable.club/mcp
+https://www.thedreamtrip.app/mcp
 https://www.theflowersdirectory.com/mcp
 https://www.thehappyhamper.com/mcp
 https://www.thenetworkos.com/api/mcp
@@ -35898,6 +35947,7 @@ https://www.wadifa-info.com/mcp
 https://www.wall.marketing/mcp
 https://www.wandura.ai/api/mcp
 https://www.washlib.com/api/mcp
+https://www.watheeqahr.com/api/v1/mcp
 https://www.wattscope.com.au/mcp
 https://www.wealthschema.com/api/mcp
 https://www.weatherwithattitude.com/api/claude/mcp?via=mcp-registry

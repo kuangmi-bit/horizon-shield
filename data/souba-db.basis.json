@@ -1,0 +1,4474 @@
+{
+ "type": "horizon-shield.souba-basis.v0",
+ "souba_db": {
+  "url": "https://shield.the-horizons-innovation.com/data/souba-db.json",
+  "sha256": "7b16600e50ed73b844ff5b2718f04a6dd4d9ace0367982fb8d139db509d023fd",
+  "version": "2.3.0"
+ },
+ "previous_souba_db": {
+  "version": "2.2.0",
+  "sha256": "85418e4af9d3d727af2eb1c95566aa56f21d8ae1046601bc259baa302515680d",
+  "url": "https://shield.the-horizons-innovation.com/data/souba-db-2.2.0.json"
+ },
+ "kind": "corroboration",
+ "checked_on": "2026-10-18",
+ "reading": "Per row of souba-db: public pages found on the date above that state a price for comparable work, with the figure quoted as the page writes it, and whether the souba range agrees with it (consistent, partly, inconsistent, none). These are corroborating sources found afterwards, not the material the ranges were originally set from. A row with sources can be checked by anyone: open the page and compare. 'consistent': figures for the same work and unit fall within or match the range. 'partly': the figures overlap the range only in part, or are for a related or partial scope (another size, depth or tier, equipment without installation, or parts the note adds up); the note says which, and a partly row is not evidence that the range is right. 'inconsistent': figures for the same work and unit do not overlap the range. 'none': no comparable public figure was found, which is not a finding that the range is wrong.",
+ "counts": {
+  "consistent": 101,
+  "none": 11,
+  "partly": 77
+ },
+ "rows": [
+  {
+   "id": "gaiheki_silicon_sqm",
+   "work": "外壁塗装 シリコン塗料 単価",
+   "unit": "㎡",
+   "min": 2300,
+   "avg": 3000,
+   "max": 3500,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット (curama.jp)",
+     "url": "https://curama.jp/magazine/2063/",
+     "as_of": "2026-08-28",
+     "quoted": "シリコン塗料 約2,100～3,500円(㎡あたり相場)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/outdoor-wall-painting/media/91130",
+     "as_of": "2024-06-28",
+     "quoted": "シリコン 約2,500～2,800円/㎡",
+     "unit_matches": true
+    }
+   ],
+   "note": "金額帯は一致。ただし出典の㎡単価は塗装のみ(ミツモアは足場等を別計上)で、souba の「足場込み」表記とは範囲が異なる可能性"
+  },
+  {
+   "id": "gaiheki_radical_sqm",
+   "work": "外壁塗装 ラジカル塗料 単価",
+   "unit": "㎡",
+   "min": 2800,
+   "avg": 3400,
+   "max": 4000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット (curama.jp)",
+     "url": "https://curama.jp/magazine/2063/",
+     "as_of": "2026-08-28",
+     "quoted": "ラジカル塗料 約2,200～4,000円(㎡あたり相場)",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 2,800〜4,000 は出典帯の上半分に収まる"
+  },
+  {
+   "id": "gaiheki_fluorine_sqm",
+   "work": "外壁塗装 フッ素塗料 単価",
+   "unit": "㎡",
+   "min": 3800,
+   "avg": 4300,
+   "max": 5000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット (curama.jp)",
+     "url": "https://curama.jp/magazine/2063/",
+     "as_of": "2026-08-28",
+     "quoted": "フッ素塗料 約2,000～5,000円(㎡あたり相場)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/outdoor-wall-painting/media/91130",
+     "as_of": "2024-06-28",
+     "quoted": "フッ素 約4,000～5,000円/㎡",
+     "unit_matches": true
+    }
+   ],
+   "note": "ミツモアの帯とほぼ一致"
+  },
+  {
+   "id": "gaiheki_inorganic_sqm",
+   "work": "外壁塗装 無機塗料 単価",
+   "unit": "㎡",
+   "min": 4500,
+   "avg": 5500,
+   "max": 6500,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "くらしのマーケット (curama.jp)",
+     "url": "https://curama.jp/magazine/2063/",
+     "as_of": "2026-08-28",
+     "quoted": "無機塗料 約3,500～5,500円(㎡あたり相場)",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 4,500〜6,500 は出典より上にずれ、上限6,500は出典上限5,500を超える"
+  },
+  {
+   "id": "gaiheki_20tsubo",
+   "work": "外壁塗装 20坪 一式（シリコン）",
+   "unit": "一式",
+   "min": 500000,
+   "avg": 650000,
+   "max": 800000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット (curama.jp)",
+     "url": "https://curama.jp/magazine/2063/",
+     "as_of": "2026-08-28",
+     "quoted": "20坪: 40～90万円(外壁塗装の坪数別費用相場)",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典は塗料種別を問わない総額"
+  },
+  {
+   "id": "gaiheki_30tsubo",
+   "work": "外壁塗装 30坪 一式（シリコン）",
+   "unit": "一式",
+   "min": 700000,
+   "avg": 900000,
+   "max": 1150000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット (curama.jp)",
+     "url": "https://curama.jp/magazine/2063/",
+     "as_of": "2026-08-28",
+     "quoted": "30坪: 60～100万円",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/outdoor-wall-painting/media/91130",
+     "as_of": "2024-06-28",
+     "quoted": "「シリコン塗料で塗装した場合は90万円」(30坪・外壁120㎡の試算、付帯工事約60万円込み)",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 平均90万はミツモアのシリコン試算と一致"
+  },
+  {
+   "id": "gaiheki_40tsubo",
+   "work": "外壁塗装 40坪 一式（シリコン）",
+   "unit": "一式",
+   "min": 950000,
+   "avg": 1200000,
+   "max": 1400000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット (curama.jp)",
+     "url": "https://curama.jp/magazine/2063/",
+     "as_of": "2026-08-28",
+     "quoted": "40坪: 80～130万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 上限140万は出典上限をやや超えるが大半が重なる"
+  },
+  {
+   "id": "gaiheki_yane_set_30tsubo",
+   "work": "外壁＋屋根塗装セット 30坪",
+   "unit": "一式",
+   "min": 900000,
+   "avg": 1100000,
+   "max": 1300000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット (curama.jp)",
+     "url": "https://curama.jp/magazine/2711/",
+     "as_of": "2024-01-22",
+     "quoted": "30坪(約119㎡): 80～140万円(屋根塗装＋外壁塗装)",
+     "unit_matches": true
+    },
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/?p=1734",
+     "as_of": "2025-12-18",
+     "quoted": "屋根と外壁の塗装(30坪): 100万円 ～ 180万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "くらしのマーケットの帯に収まる。CREX はやや高め"
+  },
+  {
+   "id": "yane_tosou_30tsubo",
+   "work": "屋根塗装 30坪（シリコン）",
+   "unit": "一式",
+   "min": 250000,
+   "avg": 500000,
+   "max": 600000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/roof-painting/media/110945",
+     "as_of": "2024-12-17",
+     "quoted": "30坪: 40万〜80万円程度(本文) / 25万～65万円(比較表) / シリコン塗料 40～50万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "同一ページ内で本文と表の金額が食い違う。souba 25〜60万は表の帯と一致"
+  },
+  {
+   "id": "yane_cover_30tsubo",
+   "work": "屋根カバー工法 30坪（ガルバリウム）",
+   "unit": "一式",
+   "min": 700000,
+   "avg": 1100000,
+   "max": 1500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/roof-reform/roof-re-roofing-cost/",
+     "as_of": "2026-02-04",
+     "quoted": "カバー工法(30坪): 600,000〜1,400,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/roof-changing/media/246809",
+     "as_of": "2024-12-17",
+     "quoted": "カバー工法(30坪): 70〜100万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典は材料別でない総額"
+  },
+  {
+   "id": "yane_fukikae_slate",
+   "work": "屋根葺き替え スレート 30坪",
+   "unit": "一式",
+   "min": 900000,
+   "avg": 1400000,
+   "max": 1800000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/roof-reform/roof-re-roofing-cost/",
+     "as_of": "2026-02-04",
+     "quoted": "スレート 葺き替え(30坪): 800,000〜1,500,000円(㎡あたり4,500〜8,000円)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/roof-changing/media/246809",
+     "as_of": "2024-12-17",
+     "quoted": "スレート(葺き替え・30坪): 120〜180万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "2出典の帯にまたがって重なる"
+  },
+  {
+   "id": "yane_fukikae_galv",
+   "work": "屋根葺き替え ガルバリウム 30坪",
+   "unit": "一式",
+   "min": 1000000,
+   "avg": 1500000,
+   "max": 2000000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/roof-reform/roof-re-roofing-cost/",
+     "as_of": "2026-02-04",
+     "quoted": "ガルバリウム鋼板 葺き替え(30坪): 1,000,000〜1,800,000円(㎡あたり6,000〜12,000円)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/roof-changing/media/246809",
+     "as_of": "2024-12-17",
+     "quoted": "ガルバリウム鋼板(葺き替え・30坪): 100〜160万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 上限200万は出典上限をやや超える"
+  },
+  {
+   "id": "yane_munaiban",
+   "work": "棟板金交換・修理",
+   "unit": "一式",
+   "min": 50000,
+   "avg": 200000,
+   "max": 450000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/roof-changing/media/246809",
+     "as_of": "2024-12-17",
+     "quoted": "棟板金の補修・交換: 20〜35万円(単価: 棟板金の交換 7,000〜12,000円/㎡、釘打ちコーキング 15,000〜30,000円/1軒、足場は別途)",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典帯は souba 5〜45万の内側。足場別途の点に注意"
+  },
+  {
+   "id": "yane_amamori_buzai",
+   "work": "雨漏り修理 部分補修",
+   "unit": "一式",
+   "min": 30000,
+   "avg": 120000,
+   "max": 300000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "iタウンページ くらしのコラム (itp.ne.jp)",
+     "url": "https://itp.ne.jp/kurashi-column/reform/article093/",
+     "as_of": "2026-01-13",
+     "quoted": "屋根の部分修理「1万円以下で収まる場合もあります」/ 外壁「ひび割れ・コーキングの補修 2万〜20万円」/ 天井「2万〜20万円が相場」/ ベランダ「3万〜25万円が相場」",
+     "unit_matches": true
+    }
+   ],
+   "note": "部位別の部分補修の帯が souba 3〜30万と重なる"
+  },
+  {
+   "id": "shiroari_kujo_sqm",
+   "work": "シロアリ駆除 バリア工法 ㎡単価",
+   "unit": "㎡",
+   "min": 1500,
+   "avg": 1867,
+   "max": 2500,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "スムタノ (sunrefre.jp)",
+     "url": "https://www.sunrefre.jp/sumutano/?p=11119",
+     "as_of": "2024-10-03",
+     "quoted": "バリア工法 1平方メートルあたり 約1,000円〜2,500円",
+     "unit_matches": true
+    },
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/renovation/underfloor-renovation-type-cost-average/",
+     "as_of": "2026-02-04",
+     "quoted": "バリア工法 10万円～25万円（1坪あたり約6,000円～10,000円）",
+     "unit_matches": false
+    }
+   ],
+   "note": "souba 1,500〜2,500 はスムタノの㎡帯に収まる。CREX は坪単価で単位違い"
+  },
+  {
+   "id": "shiroari_kujo_20tsubo",
+   "work": "シロアリ駆除 20坪 一式",
+   "unit": "一式",
+   "min": 99000,
+   "avg": 150000,
+   "max": 200000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/termite-control/media/126686",
+     "as_of": "2025-07-23",
+     "quoted": "20坪: 44,000円～110,000円(ミツモア 駆除費用・税込)",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 9.9〜20万はミツモアの帯より上にずれ、重なりは9.9〜11万のみ。ミツモアの20坪が1階床面積かは不明"
+  },
+  {
+   "id": "shiroari_kujo_30tsubo",
+   "work": "シロアリ駆除 30坪 一式",
+   "unit": "一式",
+   "min": 150000,
+   "avg": 220000,
+   "max": 300000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "スムタノ (sunrefre.jp)",
+     "url": "https://www.sunrefre.jp/sumutano/?p=11126",
+     "as_of": "2026-03-17",
+     "quoted": "30坪（約99㎡）: 約9万円〜30万円",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/termite-control/media/126686",
+     "as_of": "2025-07-23",
+     "quoted": "30坪: 66,000円～165,000円(ミツモア 駆除費用・税込)",
+     "unit_matches": true
+    }
+   ],
+   "note": "スムタノの帯と一致。ミツモアは低め"
+  },
+  {
+   "id": "shiroari_tenkenguchi",
+   "work": "床下点検口設置 1箇所",
+   "unit": "1箇所",
+   "min": 20000,
+   "avg": 35000,
+   "max": 50000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/?p=1824",
+     "as_of": "2025-12-18",
+     "quoted": "点検口がない場合、設置費用として3万円～5万円程度かかります。",
+     "unit_matches": true
+    },
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/renovation/underfloor-renovation-type-cost-average/",
+     "as_of": "2026-02-04",
+     "quoted": "床下点検口 費用は3万円〜5万円程度が追加でかかります",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典帯は souba 2〜5万の内側"
+  },
+  {
+   "id": "shiroari_kankiouji",
+   "work": "床下換気扇設置 1台",
+   "unit": "1台",
+   "min": 30000,
+   "avg": 60000,
+   "max": 100000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "東急リバブル L-note",
+     "url": "https://www.livable.co.jp/l-note/?p=17263",
+     "as_of": "2023-11",
+     "quoted": "本体価格と取付工事費を合わせて1台あたり約5万円 / ～30坪 3台 約15万円",
+     "unit_matches": true
+    },
+    {
+     "source": "CREX GROUP 床下リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/underfloor-renovation-type-cost-average/",
+     "as_of": "2026-02-04",
+     "quoted": "床下換気扇の設置 15万円～35万円（2～4台設置）",
+     "unit_matches": false
+    },
+    {
+     "source": "リフォらん",
+     "url": "https://refolean.com/%E5%BA%8A%E4%B8%8B%E6%8F%9B%E6%B0%97%E6%89%87%E3%81%AE%E8%B2%BB%E7%94%A8%E3%81%A8%E4%BE%A1%E6%A0%BC%E3%81%AE%E7%9B%B8%E5%A0%B4%E3%81%AF%EF%BC%9F/",
+     "as_of": "2024-11-12",
+     "quoted": "本体価格＋施工費用＝30,000円〜80,000円/台 / 後付け設置 1台あたりおよそ50,000円～80,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "コマリフォーム",
+     "url": "https://koma-reform.com/other/yukashitakanki/",
+     "as_of": "2026-06-10",
+     "quoted": "一般的な住宅での交換費用は1台あたり約5万〜10万円（本体約1万5,000円〜4万円＋工賃約3万円〜5万円）",
+     "unit_matches": true
+    },
+    {
+     "source": "DENKI110",
+     "url": "https://denki110.net/ventilator/article0043/",
+     "as_of": "2026-10-18",
+     "quoted": "本体と取り付け工事を合わせて1台あたり約50,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "サンキョークリーンサービス 湿気対策料金",
+     "url": "https://www.sankyo64.com/price/humid/",
+     "as_of": "2026-10-18",
+     "quoted": "基礎型・追加取付（標準取付工事1台）¥45,000（税込¥49,500） / 新規取付3台セット ¥150,000（税込¥165,000）",
+     "unit_matches": true
+    },
+    {
+     "source": "くらしのマーケット 床下換気扇(広島)",
+     "url": "https://curama.jp/underfloor-ventilation-fan/hiroshima/1/4/",
+     "as_of": "2026-10-18",
+     "quoted": "取り付け 1箇所 ¥15,000〜¥20,000（本体はご自身で用意）",
+     "unit_matches": false
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. 1台の本体込み設置費は独立した5件(L-note 約5万、DENKI110 約5万、リフォらん 3〜8万、コマリフォーム 5〜10万、サンキョー 追加1台 4.95万 税込)が一致して 3万〜10万円に収まる。CREX の 15〜35万/2〜4台も1台あたり約4〜9万円。souba の 8〜25万円(平均15万)は下限ですら公開値の中央を上回り、上限25万は最も高い公開値の2.5倍。提案値: min 30,000 = リフォらんの下限、avg 60,000 = 5件の中央付近(5万、5万、5.5万、6.5万、7.5万)、max 100,000 = コマリフォームの上限。danger 500,000(1台50万)は公開値の5倍超で、悪質訪問販売の3台セット総額に近い額を1台に当てており意味をなさない。データセット内の danger/max 比(約1.5)に合わせ 150,000 を提案。",
+   "changed_in": "2.3.0",
+   "previous": {
+    "version": "2.2.0",
+    "min": 80000,
+    "avg": 150000,
+    "max": 250000
+   }
+  },
+  {
+   "id": "yukashita_chouyu_tsubo",
+   "work": "床下調湿剤散布 坪単価",
+   "unit": "坪",
+   "min": 4000,
+   "avg": 6500,
+   "max": 8000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/renovation/underfloor-renovation-type-cost-average/",
+     "as_of": "2026-02-04",
+     "quoted": "5万円～15万円（1坪あたり約5,000円～15,000円）",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは5,000〜8,000円。出典の帯は souba より上に広い"
+  },
+  {
+   "id": "yukashita_bouhuboukabi",
+   "work": "床下防腐・防カビ処理 坪単価",
+   "unit": "坪",
+   "min": 3500,
+   "avg": 5000,
+   "max": 7000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア シロアリ駆除",
+     "url": "https://meetsmore.com/services/termite-control",
+     "as_of": "2026-10-17",
+     "quoted": "シロアリ駆除の有料オプションの例: 床下防腐防カビ処理 1坪2,000円",
+     "unit_matches": false
+    },
+    {
+     "source": "CREX GROUP 床下リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/underfloor-renovation-type-cost-average/",
+     "as_of": "2026-02-04",
+     "quoted": "床下調湿剤の散布 5万円～15万円（1坪あたり約5,000円～15,000円）。防腐・防カビの記載なし",
+     "unit_matches": false
+    },
+    {
+     "source": "ミツモア 安田ハウス総合サービス",
+     "url": "https://meetsmore.com/p/YpmrTkSQUAAcS44l/termite-control",
+     "as_of": "2026-10-18",
+     "quoted": "オプション作業 床下防腐防カビ処理 2,000円/坪",
+     "unit_matches": false
+    },
+    {
+     "source": "ミツモア 株式会社マルックス",
+     "url": "https://meetsmore.com/p/XOOUVw2u9FAViDvX/termite-control",
+     "as_of": "2026-10-18",
+     "quoted": "オプション作業 床下防腐防カビ処理 1,600円/坪",
+     "unit_matches": false
+    },
+    {
+     "source": "ミツモア 事業者(X-qAM)",
+     "url": "https://meetsmore.com/p/X-qAM-YyLykIPeBR/termite-control",
+     "as_of": "2026-10-18",
+     "quoted": "オプション作業 床下防腐防カビ処理 2,200円/坪",
+     "unit_matches": false
+    },
+    {
+     "source": "サンキョークリーンサービス",
+     "url": "https://www.sankyo64.com/price/humid/",
+     "as_of": "2026-10-18",
+     "quoted": "床下防腐防カビ殺菌消毒 ¥7,000/1坪（税込¥7,700） / シロアリ防除同時施工 ¥3,500/1坪（税込¥3,850）",
+     "unit_matches": true
+    },
+    {
+     "source": "テコラ",
+     "url": "https://tecola.jp/contents/yukashita_boukabi.php",
+     "as_of": "2026-10-18",
+     "quoted": "防カビ処理のみ単体 10坪まで33,000円（税込）、10坪超は1坪あたり3,300円（税込）。シロアリ予防とセットなら無料",
+     "unit_matches": true
+    },
+    {
+     "source": "ハウスキーパー 料金表",
+     "url": "https://house--keeper.jp/termite-control_cost/",
+     "as_of": "2023-05-23",
+     "quoted": "床下防腐・防カビ殺菌消毒 ¥13,068/坪 ¥3,960/㎡（税込）",
+     "unit_matches": true
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. 第一パスが根拠にしたミツモアの 2,000円/坪(他2社も 1,600円、2,200円)は、いずれもシロアリ駆除に付けるオプション単価で、単独施工の坪単価ではない。単独施工の公開価格は テコラ 3,300円/坪、サンキョー 7,000円/坪(税抜)、ハウスキーパー 13,068円/坪(税込)で、souba の 3,500〜7,000円(平均5,000円)はこの単独施工の範囲の下側に収まる。サンキョーの同時施工 3,500円/坪も souba の下限と一致。よって KEEP。ただし改善提案として、note に『単独施工の坪単価。シロアリ駆除と同時なら 1,600〜3,500円/坪、セット無料の業者もある』と明記すると誤判定を防げる。danger 12,000円は、ハウスキーパーの表示価格 13,068円(税込)が超えている。高めの正規価格表が1件あるので、danger は意味を保つが余裕が小さい。上げるなら 14,000円程度。CREX の値は調湿剤散布で別作業(既存の yukashita_chouyu_tsubo 行の範囲)。"
+  },
+  {
+   "id": "kitchen_low",
+   "work": "キッチン交換 ローグレード",
+   "unit": "一式",
+   "min": 500000,
+   "avg": 650000,
+   "max": 800000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/renovation/kitchen-reform-cost-examples/",
+     "as_of": "2026-02-04",
+     "quoted": "50万円～100万円: 既存のキッチンと同じ場所、同じサイズで新しいシステムキッチンに交換 / I型 工事費込みで50万円～120万円程度",
+     "unit_matches": true
+    }
+   ],
+   "note": "同位置交換・I型の帯と一致"
+  },
+  {
+   "id": "kitchen_mid",
+   "work": "キッチン交換 ミドルグレード",
+   "unit": "一式",
+   "min": 800000,
+   "avg": 1200000,
+   "max": 1500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/renovation/kitchen-reform-cost-examples/",
+     "as_of": "2026-02-04",
+     "quoted": "ペニンシュラ(対面式) 工事費込みで80万円～180万円程度 / 100万円～150万円の価格帯",
+     "unit_matches": true
+    }
+   ],
+   "note": "対面型の帯に収まる"
+  },
+  {
+   "id": "kitchen_high",
+   "work": "キッチン交換 ハイグレード",
+   "unit": "一式",
+   "min": 1800000,
+   "avg": 2500000,
+   "max": 3500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/renovation/kitchen-reform-cost-examples/",
+     "as_of": "2026-02-04",
+     "quoted": "アイランド 工事費込みで120万円～250万円以上 / 150万円以上: セラミックトップ等の最高級",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なるが souba 180〜350万は出典より上にずれる(出典上限は「以上」で開いている)"
+  },
+  {
+   "id": "kitchen_idou",
+   "work": "キッチン位置移動を伴う工事",
+   "unit": "一式",
+   "min": 1500000,
+   "avg": 2200000,
+   "max": 3000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/renovation/kitchen-relocation-reform-cost/",
+     "as_of": "2026-02-04",
+     "quoted": "壁付けから対面式: 50万円～100万円(キッチン本体費用を除く、給排水管・ガス管・電気配線の移設) / 本体 スタンダード50万円～100万円程度、ミドル80万円～150万円程度",
+     "unit_matches": false
+    },
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/renovation/kitchen-reform-cost-examples/",
+     "as_of": "2026-02-04",
+     "quoted": "壁付けI型からアイランド 150万円～ / ペニンシュラ 120万円～",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典は移設費と本体を分けて示す。合算すると概ね130〜250万で souba と重なるが範囲の取り方が違う"
+  },
+  {
+   "id": "bath_unit_replace_low",
+   "work": "ユニットバス交換 ロー（1216）",
+   "unit": "一式",
+   "min": 600000,
+   "avg": 850000,
+   "max": 1100000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/bath-reform/unit-bath-reform-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "スタンダードグレード: 50万～80万円(工事費込み)",
+     "unit_matches": true
+    },
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/bath-reform/house-bathroom-reform-cost/",
+     "as_of": "2025-10-27",
+     "quoted": "ユニットバス→ユニットバス: おおよそ60万円～120万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典はサイズ別でなくグレード別"
+  },
+  {
+   "id": "bath_unit_replace_mid",
+   "work": "ユニットバス交換 ミドル（1616）",
+   "unit": "一式",
+   "min": 900000,
+   "avg": 1200000,
+   "max": 1500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/bath-reform/unit-bath-reform-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "ミドルグレード: 70万～120万円(工事費込み)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/bathroom-remodel/media/100064",
+     "as_of": "2024-06-28",
+     "quoted": "1616(1.0坪) 本体代 73万円~",
+     "unit_matches": false
+    }
+   ],
+   "note": "重なりは90〜120万。ミツモアは本体代のみで工事費別"
+  },
+  {
+   "id": "bath_unit_replace_high",
+   "work": "ユニットバス交換 ハイ（1620）",
+   "unit": "一式",
+   "min": 1400000,
+   "avg": 1800000,
+   "max": 2200000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/bath-reform/unit-bath-reform-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "ハイグレード: 100万～150万円以上(工事費込み)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア (meetsmore.com)",
+     "url": "https://meetsmore.com/services/bathroom-remodel/media/100064",
+     "as_of": "2024-06-28",
+     "quoted": "1618(1.25坪) 本体代 86万円~ (1620は記載なし)",
+     "unit_matches": false
+    }
+   ],
+   "note": "souba 140〜220万は出典のハイグレード帯より上にずれる(出典上限は「以上」)"
+  },
+  {
+   "id": "bath_zairai_to_unit",
+   "work": "在来工法→ユニットバス変更",
+   "unit": "一式",
+   "min": 1000000,
+   "avg": 1400000,
+   "max": 1800000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/bath-reform/house-bathroom-reform-cost/",
+     "as_of": "2025-10-27",
+     "quoted": "在来浴室→ユニットバス: 80万円～150万円程度",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは100〜150万。souba 上限180万は出典より高い"
+  },
+  {
+   "id": "toilet_replace_basic",
+   "work": "トイレ交換 組み合わせ便器",
+   "unit": "一式",
+   "min": 70000,
+   "avg": 150000,
+   "max": 220000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット (curama.jp)",
+     "url": "https://curama.jp/magazine/767/",
+     "as_of": "2024-05-14",
+     "quoted": "組み合わせトイレ 4〜7万円(まとめ表) / 7万～20万円(交換工事込みの別表)",
+     "unit_matches": true
+    }
+   ],
+   "note": "同一ページ内で2つの帯が食い違う。souba 7〜22万は別表の帯とほぼ一致"
+  },
+  {
+   "id": "toilet_replace_tankless",
+   "work": "トイレ交換 タンクレス",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 280000,
+   "max": 400000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット (curama.jp)",
+     "url": "https://curama.jp/magazine/767/",
+     "as_of": "2024-05-14",
+     "quoted": "タンクレストイレ 12〜23万円(まとめ表) / 15万～40万円(交換工事込みの別表)",
+     "unit_matches": true
+    },
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/toilet-reform/toilet-construction-cost-patterns/",
+     "as_of": "2026-02-04",
+     "quoted": "本体価格の相場は15万円〜40万円程度 / 手洗い器 10万円～30万円（手洗い器本体＋工事費）",
+     "unit_matches": false
+    }
+   ],
+   "note": "souba 20〜40万は別表の帯に収まる"
+  },
+  {
+   "id": "toilet_full_renov",
+   "work": "トイレ交換＋内装フルリフォーム",
+   "unit": "一式",
+   "min": 250000,
+   "avg": 400000,
+   "max": 550000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX リフォーム (crexgroup.com)",
+     "url": "https://crexgroup.com/ja/reform/toilet-reform/toilet-construction-cost-patterns/",
+     "as_of": "2026-02-04",
+     "quoted": "便器交換＋内装リフォーム: 20万円～50万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 25〜55万とほぼ一致"
+  },
+  {
+   "id": "toilet_washiki_to_youshiki",
+   "work": "和式→洋式トイレ変更",
+   "unit": "一式",
+   "min": 300000,
+   "avg": 450000,
+   "max": 600000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/magazine/1189/",
+     "as_of": "2024-05-14",
+     "quoted": "和式トイレ→洋式トイレ（トイレと工事一式）30万～40万円",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/toilet-remodel/media/102137",
+     "as_of": "2024-06-28",
+     "quoted": "10万～30万円（床や壁の張り替えを含めると総額およそ30万円）",
+     "unit_matches": true
+    }
+   ],
+   "note": "くらしのマーケットの30万～40万円は souba 下半分と一致。ミツモアは低め(上限30万で接する)"
+  },
+  {
+   "id": "floor_harikae_sqm",
+   "work": "フローリング張り替え 単価",
+   "unit": "㎡",
+   "min": 8000,
+   "avg": 11000,
+   "max": 15000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/floor-exchange/media/91229",
+     "as_of": "2025-04-22",
+     "quoted": "複合フローリング（張り替え）1㎡あたり平均単価 10,897円",
+     "unit_matches": true
+    }
+   ],
+   "note": "平均単価が souba 8,000～15,000 の内側"
+  },
+  {
+   "id": "floor_harikae_6jo",
+   "work": "フローリング張り替え 6畳（10㎡）",
+   "unit": "一式",
+   "min": 90000,
+   "avg": 140000,
+   "max": 200000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/floor-exchange/media/91229",
+     "as_of": "2025-04-22",
+     "quoted": "複合フローリング 6畳 張り替え 115,000～165,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/magazine/734/",
+     "as_of": "2026-09-18",
+     "quoted": "フローリング（張替え）6畳（10㎡）14.6万円〜19.5万円程度",
+     "unit_matches": true
+    }
+   ],
+   "note": "両出典とも souba 9万～20万の内側"
+  },
+  {
+   "id": "floor_kasanebari_6jo",
+   "work": "フローリング重ね張り 6畳",
+   "unit": "一式",
+   "min": 80000,
+   "avg": 130000,
+   "max": 200000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/floor-exchange/media/91229",
+     "as_of": "2025-04-22",
+     "quoted": "複合フローリング 6畳 上張り 70,000～120,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/magazine/734/",
+     "as_of": "2026-09-18",
+     "quoted": "フローリング（上張り）6畳 4.9万〜9.72万円程度",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは8万～12万。souba の上限20万は出典上限より高い側にずれる"
+  },
+  {
+   "id": "floor_mugen_6jo",
+   "work": "無垢フローリング張り替え 6畳",
+   "unit": "一式",
+   "min": 150000,
+   "avg": 250000,
+   "max": 350000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/floor-exchange/media/91229",
+     "as_of": "2025-04-22",
+     "quoted": "無垢フローリング 6畳 張り替え 150,000～220,000円（6畳あたり平均費用 123,785円）",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは15万～22万。souba 平均25万・上限35万は出典上限より高い"
+  },
+  {
+   "id": "cloth_sqm",
+   "work": "クロス張り替え 単価",
+   "unit": "㎡",
+   "min": 900,
+   "avg": 1200,
+   "max": 1600,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/wall-paper-exchange/media/101268",
+     "as_of": "2025-07-23",
+     "quoted": "量産タイプ 1㎡あたり 1,000～1,200円",
+     "unit_matches": true
+    },
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/magazine/732/",
+     "as_of": "2026-09-09",
+     "quoted": "スタンダードクロス：1,000円／㎡",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典値が souba 900～1,600 の内側"
+  },
+  {
+   "id": "cloth_6jo",
+   "work": "クロス張り替え 6畳（全壁＋天井）",
+   "unit": "一式",
+   "min": 45000,
+   "avg": 60000,
+   "max": 80000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/wall-paper-exchange/media/101268",
+     "as_of": "2025-07-23",
+     "quoted": "6畳 施工面積40㎡程度 量産タイプ 40,000～48,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/magazine/732/",
+     "as_of": "2026-09-09",
+     "quoted": "6畳 スタンダード（量産）クロス 4万〜4.9万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは4.5万～4.9万のみ。souba 平均6万・上限8万は量産の出典上限より高い(出典の標準タイプ帯に近い)"
+  },
+  {
+   "id": "cloth_12jo",
+   "work": "クロス張り替え 12畳（全壁＋天井）",
+   "unit": "一式",
+   "min": 75000,
+   "avg": 95000,
+   "max": 115000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア 壁紙張り替えの費用相場",
+     "url": "https://meetsmore.com/services/wall-paper-exchange/media/101268",
+     "as_of": "2025-07-23",
+     "quoted": "12畳 60㎡程度 量産型 60,000～72,000円（天井を含むか明記なし）",
+     "unit_matches": true
+    },
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/magazine/732/",
+     "as_of": "2026-09-09",
+     "quoted": "12畳 スタンダードグレード 5.7万円〜6.8万円。天井の張替えや養生・下地補修などの諸経費は含まれていない、剥がし処分は別途1〜3万円程度",
+     "unit_matches": false
+    },
+    {
+     "source": "ミツモア 12畳の壁紙クロスを張り替える費用",
+     "url": "https://meetsmore.com/services/wall-paper-exchange/media/257916",
+     "as_of": "2025-07-23",
+     "quoted": "量産型 60,000～84,000円 / 壁と天井を張り替える場合 61.58㎡",
+     "unit_matches": true
+    },
+    {
+     "source": "ダイヤモンド不動産研究所",
+     "url": "https://diamond-fudosan.jp/articles/-/1111433",
+     "as_of": "2024-02-21",
+     "quoted": "量産品 1,300円〜/㎡ / 10畳（56㎡）7万円〜",
+     "unit_matches": true
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. くらしのマーケットの 5.7〜6.8万円は天井と剥がし処分を含まないので、全壁+天井の souba とは範囲が違う(天井と諸経費を足すと約8〜11万円になる)。ミツモアの2記事(同じ発行元なので独立は1件)は 12畳 壁+天井 61.58㎡で量産 6〜8.4万円。ダイヤモンド不動産の 1,300円/㎡〜で 61.58㎡を掛けると約8万円〜。souba の 7.5〜11.5万円(平均9.5万)は公開値の上半分に乗るが、同じ範囲の独立した2つの出典がそろって外れと言っているわけではないので KEEP。直すなら note の『12畳=約75㎡』で、ミツモアの面積 61.58㎡に合わせて『約60㎡』にすべき(75㎡は過大)。下限を 65,000円に下げる余地はある。danger 170,000円は量産の上限 8.4万の約2倍で、ミツモアの高級型の上限 18万に近く妥当。"
+  },
+  {
+   "id": "mansion_renov_sqm",
+   "work": "マンション全面リノベ 平米単価",
+   "unit": "㎡",
+   "min": 150000,
+   "avg": 180000,
+   "max": 200000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX GROUP リフォームガイド",
+     "url": "https://crexgroup.com/ja/reform/renovation/full-renovation-cost-4/",
+     "as_of": "2026-02-04",
+     "quoted": "単価は1㎡あたり10万円〜20万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 15万～20万が出典幅の上半分に収まる"
+  },
+  {
+   "id": "mansion_renov_70",
+   "work": "マンション全面リノベ 70㎡",
+   "unit": "一式",
+   "min": 10500000,
+   "avg": 12500000,
+   "max": 14000000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX GROUP リフォームガイド",
+     "url": "https://crexgroup.com/ja/reform/renovation/full-renovation-cost-4/",
+     "as_of": "2026-02-04",
+     "quoted": "マンション 70㎡（3LDK）700万円〜1,400万円程度",
+     "unit_matches": true
+    },
+    {
+     "source": "SUUMO",
+     "url": "https://suumo.jp/remodel/soba/rm_skeleton/",
+     "as_of": "2022-11-29",
+     "quoted": "スケルトンリフォーム 60～70平米 約600万円～1000万円 / 70～80平米 約800万円～2000万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 1,050万～1,400万は出典幅の上半分。SUUMO は2019年調査で古い"
+  },
+  {
+   "id": "mansion_renov_skeleton_70",
+   "work": "マンションスケルトンリノベ 70㎡",
+   "unit": "一式",
+   "min": 12500000,
+   "avg": 13000000,
+   "max": 13500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "SUUMO",
+     "url": "https://suumo.jp/remodel/soba/rm_skeleton/",
+     "as_of": "2022-11-29",
+     "quoted": "70～80平米 約800万円～2000万円、マンションの場合900～1200万円（中心費用帯）",
+     "unit_matches": true
+    }
+   ],
+   "note": "広さ別の幅には入るが中心費用帯900万～1,200万より上。出典は2019年調査で古い"
+  },
+  {
+   "id": "kodate_renov_sqm",
+   "work": "戸建て全面リノベ 平米単価",
+   "unit": "㎡",
+   "min": 100000,
+   "avg": 160000,
+   "max": 220000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX GROUP リフォームガイド",
+     "url": "https://crexgroup.com/ja/reform/renovation/full-renovation-cost-4/",
+     "as_of": "2026-02-04",
+     "quoted": "単価は1㎡あたり10万円〜20万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "ほぼ同幅。ただし出典の単価が戸建て専用かは明記なし"
+  },
+  {
+   "id": "kodate_renov_100",
+   "work": "戸建て全面リノベ 100㎡",
+   "unit": "一式",
+   "min": 10000000,
+   "avg": 15000000,
+   "max": 22000000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "SUUMO",
+     "url": "https://suumo.jp/remodel/soba/rm_skeleton/",
+     "as_of": "2022-11-29",
+     "quoted": "一戸建て スケルトンリフォーム 80～100平米 約800万円～2000万円 / 100～120平米 約1500万円～3000万円",
+     "unit_matches": true
+    },
+    {
+     "source": "CREX GROUP リフォームガイド",
+     "url": "https://crexgroup.com/ja/reform/renovation/full-renovation-cost-4/",
+     "as_of": "2026-02-04",
+     "quoted": "戸建て：一般的に1,000万円〜2,500万円以上",
+     "unit_matches": false
+    }
+   ],
+   "note": "souba 1,000万～2,200万は SUUMO の100平米前後の幅と重なる"
+  },
+  {
+   "id": "shinchiku_wood_tsubo",
+   "work": "木造住宅新築 坪単価",
+   "unit": "坪",
+   "min": 650000,
+   "avg": 750000,
+   "max": 900000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "オリコン顧客満足度 ハウスメーカー",
+     "url": "https://life.oricon.co.jp/rank-house-maker/special/cost/calculate-tsubo-price/",
+     "as_of": "2025-11",
+     "quoted": "木造 坪単価 72.6万円（2024年度建築着工統計調査）",
+     "unit_matches": true
+    },
+    {
+     "source": "アットホーム",
+     "url": "https://www.athome.co.jp/contents/custom/build-cost/price-per-tsubo/",
+     "as_of": "2024-08-22",
+     "quoted": "木造 約67.49万円（坪単価、令和5年計分）",
+     "unit_matches": true
+    }
+   ],
+   "note": "両出典とも souba 65万～90万の内側"
+  },
+  {
+   "id": "shinchiku_wood_lowcost_tsubo",
+   "work": "木造住宅 ローコスト 坪単価",
+   "unit": "坪",
+   "min": 400000,
+   "avg": 500000,
+   "max": 650000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "オリコン顧客満足度 ハウスメーカー",
+     "url": "https://life.oricon.co.jp/rank-house-maker/special/cost/calculate-tsubo-price/",
+     "as_of": "2025-11",
+     "quoted": "ローコスト住宅メーカー 30万円〜50万円",
+     "unit_matches": true
+    },
+    {
+     "source": "アットホーム",
+     "url": "https://www.athome.co.jp/contents/custom/build-cost/price-per-tsubo/",
+     "as_of": "2024-08-22",
+     "quoted": "ローコスト住宅の建築が得意なハウスメーカー 坪単価30万～50万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは40万～50万。souba 上限65万は出典より高い側にずれる"
+  },
+  {
+   "id": "shinchiku_steel_tsubo",
+   "work": "鉄骨造住宅新築 坪単価",
+   "unit": "坪",
+   "min": 850000,
+   "avg": 1100000,
+   "max": 1250000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "アットホーム",
+     "url": "https://www.athome.co.jp/contents/custom/build-cost/price-per-tsubo/",
+     "as_of": "2024-08-22",
+     "quoted": "鉄骨造 約92.93万円（坪単価、令和5年計分）",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典値が souba 85万～125万の内側(出典は2023年の統計)"
+  },
+  {
+   "id": "shinchiku_rc_tsubo",
+   "work": "RC造住宅新築 坪単価",
+   "unit": "坪",
+   "min": 1100000,
+   "avg": 1350000,
+   "max": 1500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "オリコン顧客満足度 ハウスメーカー",
+     "url": "https://life.oricon.co.jp/rank-house-maker/special/cost/calculate-tsubo-price/",
+     "as_of": "2025-11",
+     "quoted": "鉄筋コンクリート造 坪単価 128.7万円（2024年度建築着工統計調査）",
+     "unit_matches": true
+    },
+    {
+     "source": "アットホーム",
+     "url": "https://www.athome.co.jp/contents/custom/build-cost/price-per-tsubo/",
+     "as_of": "2024-08-22",
+     "quoted": "RC造 約103.91万円（坪単価、令和5年計分）",
+     "unit_matches": true
+    }
+   ],
+   "note": "2024年度値128.7万は内側。2023年値103.91万は souba 下限より低い"
+  },
+  {
+   "id": "tenpo_izakaya_tsubo",
+   "work": "居酒屋・バー内装 坪単価（スケルトン）",
+   "unit": "坪",
+   "min": 300000,
+   "avg": 500000,
+   "max": 700000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "マネーフォワード クラウド",
+     "url": "https://biz.moneyforward.com/restaurant/basic/?p=2974",
+     "as_of": "2026-04-01",
+     "quoted": "飲食店 坪単価 30万円～70万円（スケルトン物件 30万円～80万円）",
+     "unit_matches": true
+    },
+    {
+     "source": "アイミツ",
+     "url": "https://imitsu.jp/cost/office-relocation/article/interior-work",
+     "as_of": "2025-01-08",
+     "quoted": "レストラン・居酒屋 30万～50万円／坪",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 30万～70万と同幅"
+  },
+  {
+   "id": "tenpo_cafe_tsubo",
+   "work": "カフェ・レストラン内装 坪単価",
+   "unit": "坪",
+   "min": 300000,
+   "avg": 550000,
+   "max": 800000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "マネーフォワード クラウド",
+     "url": "https://biz.moneyforward.com/restaurant/basic/?p=2974",
+     "as_of": "2026-04-01",
+     "quoted": "飲食店 坪単価 30万円～70万円",
+     "unit_matches": true
+    },
+    {
+     "source": "飲食店.COM",
+     "url": "https://www.inshokuten.com/foodist/article/4795",
+     "as_of": "2026-10-18",
+     "quoted": "1坪あたりの工事費は30~60万円程度",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 30万～80万に出典幅が収まる。アイミツはカフェ・喫茶店15万～40万円／坪と低め"
+  },
+  {
+   "id": "tenpo_cafe_10tsubo",
+   "work": "カフェ・レストラン 10坪スケルトン",
+   "unit": "一式",
+   "min": 3500000,
+   "avg": 6000000,
+   "max": 8000000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "飲食店.COM",
+     "url": "https://www.inshokuten.com/foodist/article/4795",
+     "as_of": "2026-10-18",
+     "quoted": "10坪の店だと300~600万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは350万～600万。souba 上限800万は出典より高い"
+  },
+  {
+   "id": "tenpo_salon_tsubo",
+   "work": "美容室・サロン内装 坪単価",
+   "unit": "坪",
+   "min": 200000,
+   "avg": 400000,
+   "max": 700000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "マネーフォワード クラウド",
+     "url": "https://biz.moneyforward.com/restaurant/basic/?p=2974",
+     "as_of": "2026-04-01",
+     "quoted": "美容室・サロン 坪単価 25万円～60万円",
+     "unit_matches": true
+    },
+    {
+     "source": "アイミツ",
+     "url": "https://imitsu.jp/cost/office-relocation/article/interior-work",
+     "as_of": "2025-01-08",
+     "quoted": "美容院・サロン 20万～50万円／坪",
+     "unit_matches": true
+    }
+   ],
+   "note": "両出典とも souba 20万～70万の内側"
+  },
+  {
+   "id": "tenpo_clinic_tsubo",
+   "work": "クリニック・医療内装 坪単価",
+   "unit": "坪",
+   "min": 400000,
+   "avg": 600000,
+   "max": 900000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "2nd Labo",
+     "url": "https://2ndlabo.com/article/354/",
+     "as_of": "2023-08-25",
+     "quoted": "クリニック内装工事の坪単価は約40万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典値は souba 下限40万に一致。souba 平均60万は出典より高い側"
+  },
+  {
+   "id": "tenpo_apparel_tsubo",
+   "work": "物販・アパレル内装 坪単価",
+   "unit": "坪",
+   "min": 150000,
+   "avg": 250000,
+   "max": 400000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "マネーフォワード クラウド",
+     "url": "https://biz.moneyforward.com/restaurant/basic/?p=2974",
+     "as_of": "2026-04-01",
+     "quoted": "物販店 坪単価 20万円～50万円",
+     "unit_matches": true
+    },
+    {
+     "source": "アイミツ",
+     "url": "https://imitsu.jp/cost/office-relocation/article/interior-work",
+     "as_of": "2025-01-08",
+     "quoted": "アパレルショップ 15万円／坪",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 15万～40万と物販店の幅が大きく重なる"
+  },
+  {
+   "id": "kyutoki_16",
+   "work": "給湯器交換 16号",
+   "unit": "一式",
+   "min": 130000,
+   "avg": 180000,
+   "max": 250000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/water-heater-exchange/media/106467",
+     "as_of": "2025-05-29",
+     "quoted": "16号 ガス給湯器 給湯専用 5万円～11万円 / オート 10万円～18万円 / フルオート 12万円～19万円（工事費込み）",
+     "unit_matches": true
+    },
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/magazine/1054/",
+     "as_of": "2025-01",
+     "quoted": "16号 ガス給湯専用 5.2万円〜 / ガス給湯＋追い焚き 10.2万円〜（本体＋工事費込み）",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは13万～19万。souba 上限25万は出典上限より高い側"
+  },
+  {
+   "id": "kyutoki_20",
+   "work": "給湯器交換 20号",
+   "unit": "一式",
+   "min": 150000,
+   "avg": 220000,
+   "max": 300000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/water-heater-exchange/media/106467",
+     "as_of": "2025-05-29",
+     "quoted": "20号 ガス給湯器 給湯専用 6万円～12万円 / オート 11万円～18万円 / フルオート 13万円～20万円（工事費込み）",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは15万～20万。souba 平均22万・上限30万は出典上限より高い"
+  },
+  {
+   "id": "kyutoki_24",
+   "work": "給湯器交換 24号",
+   "unit": "一式",
+   "min": 180000,
+   "avg": 270000,
+   "max": 380000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/water-heater-exchange/media/106467",
+     "as_of": "2025-05-29",
+     "quoted": "24号 ガス給湯器 給湯専用 6万円～15万円 / オート 11万円～22万円 / フルオート 13万円～25万円（工事費込み）",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは18万～25万。souba 平均27万・上限38万は出典上限より高い"
+  },
+  {
+   "id": "kyutoki_ecojozu_20",
+   "work": "エコジョーズ交換 20号",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 280000,
+   "max": 380000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/water-heater-exchange/media/106467",
+     "as_of": "2025-05-29",
+     "quoted": "20号 エコジョーズ 給湯専用 13万円～17万円 / オート 15万円～21万円 / フルオート 18万円～24万円（工事費込み）",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは20万～24万。souba 平均28万・上限38万は出典上限より高い"
+  },
+  {
+   "id": "kyutoki_ecojozu_24",
+   "work": "エコジョーズ交換 24号",
+   "unit": "一式",
+   "min": 250000,
+   "avg": 350000,
+   "max": 450000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/water-heater-exchange/media/106467",
+     "as_of": "2025-05-29",
+     "quoted": "24号 エコジョーズ 給湯専用 14万円～18万円 / オート 16万円～23万円 / フルオート 19万円～26万円（工事費込み）",
+     "unit_matches": true
+    }
+   ],
+   "note": "重なりは25万～26万のみで境界的。souba 平均35万は出典上限26万より大きく高い"
+  },
+  {
+   "id": "bousui_veranda_10sqm",
+   "work": "ベランダ防水 10㎡（FRP）",
+   "unit": "一式",
+   "min": 60000,
+   "avg": 90000,
+   "max": 120000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/rooftop-waterproofing/magazine/2540/",
+     "as_of": "2024-09-06",
+     "quoted": "FRP防水の費用相場は10平米で40,000〜97,000円程度",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/water-proofing-work/media/76157",
+     "as_of": "2024-06-28",
+     "quoted": "4～10㎡程度のベランダ 4～10万円程度",
+     "unit_matches": false
+    }
+   ],
+   "note": "重なりは6万～9.7万。souba 上限12万はやや高い"
+  },
+  {
+   "id": "bousui_okujo_frp_sqm",
+   "work": "屋上防水 FRP ㎡単価",
+   "unit": "㎡",
+   "min": 4500,
+   "avg": 6500,
+   "max": 8000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/water-proofing-work/media/76157",
+     "as_of": "2024-06-28",
+     "quoted": "FRP防水 4,000～8,000円/㎡（施工単価・トップコート含む）",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 4,500～8,000 とほぼ同幅"
+  },
+  {
+   "id": "bousui_urethane_sqm",
+   "work": "屋上防水 ウレタン ㎡単価",
+   "unit": "㎡",
+   "min": 3500,
+   "avg": 5500,
+   "max": 7500,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/water-proofing-work/media/76157",
+     "as_of": "2024-06-28",
+     "quoted": "ウレタン防水 3,000～7,500円/㎡（施工単価・トップコート含む）",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 3,500～7,500 とほぼ同幅"
+  },
+  {
+   "id": "ashiba_sqm",
+   "work": "足場設置 ㎡単価",
+   "unit": "㎡",
+   "min": 700,
+   "avg": 900,
+   "max": 1200,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "マネーフォワード クラウド",
+     "url": "https://biz.moneyforward.com/construction/basic/70098/",
+     "as_of": "2026-04-01",
+     "quoted": "枠組足場 800円/㎡～1,500円/㎡程度 / 単管足場 700円/㎡～1,300円/㎡程度",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 700～1,200 が出典幅の内側。メッシュシート込みかは出典に明記なし"
+  },
+  {
+   "id": "ashiba_30tsubo",
+   "work": "足場設置 30坪住宅一式",
+   "unit": "一式",
+   "min": 150000,
+   "avg": 200000,
+   "max": 250000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/outdoor-wall-painting/media/73725",
+     "as_of": "2025-05-28",
+     "quoted": "30坪前後の目安（2階建て）: 16〜22万円前後 / 25〜30坪は15〜20万円、30〜35坪は18〜23万円 / 1㎡あたり600〜1,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "くらしのマーケット マガジン",
+     "url": "https://curama.jp/magazine/2063/",
+     "as_of": "2026-08-28",
+     "quoted": "足場 800～1,200円/㎡ 166㎡（30坪） 132,800～199,200円",
+     "unit_matches": true
+    }
+   ],
+   "note": "30坪一式 16〜22万が souba 15〜25万の内側"
+  },
+  {
+   "id": "kousetsu_cleaning_sqm",
+   "work": "高圧洗浄 ㎡単価",
+   "unit": "㎡",
+   "min": 100,
+   "avg": 180,
+   "max": 250,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "くらしのマーケット マガジン",
+     "url": "https://curama.jp/magazine/2063/",
+     "as_of": "2026-08-28",
+     "quoted": "高圧洗浄 250円〜450円/㎡",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/outdoor-wall-painting/media/93293",
+     "as_of": "2025-05-28",
+     "quoted": "150～300円/㎡",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 100〜250円は下寄り。ミツモアとは150〜250で重なるが、くらしのマーケットとは250の一点のみ"
+  },
+  {
+   "id": "cauking_m",
+   "work": "コーキング打ち替え m単価",
+   "unit": "m",
+   "min": 800,
+   "avg": 1200,
+   "max": 1500,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット マガジン",
+     "url": "https://curama.jp/magazine/2063/",
+     "as_of": "2026-08-28",
+     "quoted": "シーリング（打ち換え） 700～1,500円/m",
+     "unit_matches": true
+    },
+    {
+     "source": "ビズトップ",
+     "url": "https://www.biz.ne.jp/matome/2002795/",
+     "as_of": "2025-01-17",
+     "quoted": "打ち替え工事の単価相場は、1mあたり900円〜1,200円です。",
+     "unit_matches": true
+    }
+   ],
+   "note": "ほぼ一致"
+  },
+  {
+   "id": "exterior_carport",
+   "work": "カーポート設置 1台",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 350000,
+   "max": 500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/carport-garage-reform/carport-reform-cost-examples/",
+     "as_of": "2026-02-04",
+     "quoted": "費用相場（1台用の場合）: カーポート全体交換 20万円～60万円、新設・後付け 15万円～50万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 20〜50万は出典の範囲内"
+  },
+  {
+   "id": "exterior_fence_m",
+   "work": "フェンス設置 m単価",
+   "unit": "m",
+   "min": 15000,
+   "avg": 25000,
+   "max": 35000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/fence-reform/fence-reform-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "スチールフェンス（メッシュタイプ） 1mあたり8,000～25,000円 ※上記の費用は、基礎工事費を含んだ目安です。",
+     "unit_matches": true
+    },
+    {
+     "source": "CREX（クレックス）家づくり",
+     "url": "https://crexgroup.com/ja/home-building/cost/new-house-exterior-cost-tips/",
+     "as_of": "2025-11-17",
+     "quoted": "塀・フェンス：5,000～30,000円/m",
+     "unit_matches": true
+    }
+   ],
+   "note": "15,000〜25,000(30,000)で重なる。souba はやや上寄り"
+  },
+  {
+   "id": "exterior_kanto_full",
+   "work": "外構フルセット 関東",
+   "unit": "一式",
+   "min": 1000000,
+   "avg": 1400000,
+   "max": 1800000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/t/exterior/media/127834",
+     "as_of": "2024-06-28",
+     "quoted": "新築外構（全体）: 100万~300万円程度 / オープン外構 50万~150万円程度 / クローズ外構 150万~300万円程度",
+     "unit_matches": true
+    },
+    {
+     "source": "CREX（クレックス）家づくり",
+     "url": "https://crexgroup.com/ja/home-building/cost/new-house-exterior-cost-tips/",
+     "as_of": "2025-11-17",
+     "quoted": "外構工事にかかる費用は100万円から300万円の範囲に収まるのが一般的",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 100〜180万は出典範囲の下半分。出典に地域(関東)の区分はない"
+  },
+  {
+   "id": "denki_haisen",
+   "work": "電気配線工事 分電盤交換含む",
+   "unit": "一式",
+   "min": 100000,
+   "avg": 200000,
+   "max": 300000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/?p=11388",
+     "as_of": "2026-02-04",
+     "quoted": "分電盤交換 40,000円～100,000円 / 回路増設 15,000円～30,000円",
+     "unit_matches": false
+    },
+    {
+     "source": "エネチェンジ",
+     "url": "https://enechange.jp/articles/breaker-exchange-cost",
+     "as_of": "2024-11-27",
+     "quoted": "分電盤の交換費用の目安は2万円〜です。",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は分電盤単体。回路追加を数口足すと souba 10〜30万の下側に届くが、同一範囲の一式相場は見つからず"
+  },
+  {
+   "id": "denki_aircon",
+   "work": "エアコン取付工事 1台",
+   "unit": "1台",
+   "min": 15000,
+   "avg": 22000,
+   "max": 30000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット マガジン",
+     "url": "https://curama.jp/magazine/594/",
+     "as_of": "2026-09-18",
+     "quoted": "主に6畳〜14畳（冷房能力2.2〜4.0kW）：13,000円〜20,000円 / 主に16畳以上（冷房能力5kW以上）：18,000円〜33,000円",
+     "unit_matches": true
+    }
+   ],
+   "note": "標準工事の範囲が一致、souba 1.5〜3万は出典内"
+  },
+  {
+   "id": "suidou_kyuhaisui",
+   "work": "給排水管交換 戸建て",
+   "unit": "一式",
+   "min": 300000,
+   "avg": 500000,
+   "max": 800000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "シェアリングテクノロジー 水道修理",
+     "url": "https://www.sharing-tech.co.jp/mizu/?p=25611",
+     "as_of": "2024-09-11",
+     "quoted": "室内配管工事（メーターから蛇口まで）: 3,000円～500,000円 / 壁や地中に埋まった配管の交換（リフォーム扱い）: 350,000～50,000円前後（原文表記のまま）",
+     "unit_matches": false
+    },
+    {
+     "source": "All About 水道引込管",
+     "url": "https://allabout.co.jp/gm/gc/403478/2/",
+     "as_of": "2017-10-29",
+     "quoted": "100万円を超えるような負担となる場合もあるでしょう",
+     "unit_matches": false
+    }
+   ],
+   "note": "戸建て全体の給排水管交換を一式で示す公開相場は見つからなかった。室内配管工事の上限 50万円は souba の 30〜80万円と重なるが、作業範囲が違う。"
+  },
+  {
+   "id": "dannetsu_yuka_30tsubo",
+   "work": "床断熱材施工 30坪",
+   "unit": "一式",
+   "min": 300000,
+   "avg": 450000,
+   "max": 600000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/underfloor-insulation-renovation-cost-effect/",
+     "as_of": "2026-02-04",
+     "quoted": "30坪（約99㎡） 30万円 ～ 60万円（床を剥がさない工法）",
+     "unit_matches": true
+    }
+   ],
+   "note": "30坪 30〜60万で完全一致"
+  },
+  {
+   "id": "dannetsu_uchimado",
+   "work": "窓断熱 内窓設置 1箇所",
+   "unit": "1箇所",
+   "min": 30000,
+   "avg": 60000,
+   "max": 80000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/inner-window-reform-cost-effect/",
+     "as_of": "2025-12-18",
+     "quoted": "小窓 約4万円 〜 8万円 / 腰高窓 約6万円 〜 12万円 / 掃き出し窓 約10万円 〜 20万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 3〜8万は小窓相当。腰高窓・掃き出し窓では出典が上(souba は下寄り)"
+  },
+  {
+   "id": "kaitai_wood_tsubo",
+   "work": "木造住宅解体 坪単価",
+   "unit": "坪",
+   "min": 30000,
+   "avg": 45000,
+   "max": 60000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/house-demolition/media/92772",
+     "as_of": "2024-06-28",
+     "quoted": "木造：40,000〜50,000円／坪",
+     "unit_matches": true
+    },
+    {
+     "source": "野村不動産ソリューションズ ノムコム",
+     "url": "https://www.nomu.com/seller/column/20240610.html",
+     "as_of": "2024-06-10",
+     "quoted": "木造：4～5万円/坪",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典 4〜5万が souba 3〜6万の内側"
+  },
+  {
+   "id": "kiso_hosyu",
+   "work": "基礎補修 ひび割れ",
+   "unit": "一式",
+   "min": 100000,
+   "avg": 300000,
+   "max": 500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "アシストオール",
+     "url": "https://lifestyle.assist-all.co.jp/?p=52517",
+     "as_of": "2025-10-03",
+     "quoted": "基礎のひび割れ（専門業者依頼）：15,000円/m～ / 低圧注入工法（エポキシ樹脂で注入）：1ヶ所2万円前後 / 業者に依頼した場合のひび割れ補修：30,000円～100,000円程度",
+     "unit_matches": false
+    },
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/outdoor-wall-painting/media/88475",
+     "as_of": "2025-05-28",
+     "quoted": "エポキシ樹脂の注入 4,000円～/1m",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は m・箇所単価が中心で、一式の目安 3〜10万は souba 10〜50万の下端。規模次第で範囲が届く"
+  },
+  {
+   "id": "asbestos_removal_ume",
+   "work": "レベル3：成形板（ケイカル板等）部分撤去",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 380000,
+   "max": 600000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/reform-asbestos-inspection-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "レベル3（成形板など） 3,000円～20,000円（1㎡あたり）※足場、廃棄物処理、現場管理費などの諸経費は別途",
+     "unit_matches": false
+    }
+   ],
+   "note": "㎡単価。souba の想定10〜30㎡で換算すると3〜60万(諸経費別)で souba 20〜60万を含む"
+  },
+  {
+   "id": "asbestos_removal",
+   "work": "レベル3：戸建30坪 解体時の全面撤去",
+   "unit": "一式",
+   "min": 600000,
+   "avg": 1000000,
+   "max": 1500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/reform-asbestos-inspection-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "戸建てのレベル3建材（スレート屋根や外壁など）の除去は「数十万円単位の費用がかかるのが一般的」 / レベル3 3,000円～20,000円（1㎡あたり）",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典の総額は定性的(数十万円単位)。souba 60〜150万はその上側で、一式の数値根拠は見つからず"
+  },
+  {
+   "id": "asbestos_removal_matsu",
+   "work": "レベル1：吹付アスベスト除去（最高難度）",
+   "unit": "一式",
+   "min": 3000000,
+   "avg": 5000000,
+   "max": 8000000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/reform-asbestos-inspection-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "レベル1（吹付け石綿など） 20,000円～85,000円（1㎡あたり）",
+     "unit_matches": false
+    }
+   ],
+   "note": "㎡単価。souba の想定100㎡で換算すると200〜850万で souba 300〜800万を含む"
+  },
+  {
+   "id": "bouon_shaon_ume",
+   "work": "壁1面の部分防音（吸音+遮音）",
+   "unit": "一式",
+   "min": 150000,
+   "avg": 280000,
+   "max": 400000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/house-soundproofing-cost/",
+     "as_of": "2026-02-04",
+     "quoted": "遮音シート＋吸音材の施工 15万円～50万円（6畳の壁一面）",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 15〜40万は出典内"
+  },
+  {
+   "id": "bouon_shaon_work",
+   "work": "床防音（浮き床工法）",
+   "unit": "一式",
+   "min": 300000,
+   "avg": 500000,
+   "max": 700000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/soundproof-room-remodel-cost/",
+     "as_of": "2025-11-04",
+     "quoted": "床の浮き床工法 費用相場は約20万円～80万円（6畳の場合）",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は6畳、souba は10畳。souba 30〜70万は出典の範囲内だが広さの差で souba はやや安め側"
+  },
+  {
+   "id": "bouon_shaon_matsu",
+   "work": "ドラム・大音量楽器対応防音室",
+   "unit": "一式",
+   "min": 4000000,
+   "avg": 6000000,
+   "max": 8000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/house-soundproofing-cost/",
+     "as_of": "2026-02-04",
+     "quoted": "グランドピアノ、ドラム、サックスなど 250万円～500万円以上（6畳～8畳の部屋）",
+     "unit_matches": false
+    },
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/soundproof-room-remodel-cost/",
+     "as_of": "2025-11-04",
+     "quoted": "6畳以上: 約250万円～600万円以上（オーダーメイドは300万円～600万円以上）",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は6〜8畳。10畳・D-75の souba 400〜800万は重なるが上寄り"
+  },
+  {
+   "id": "builtin_dishwasher_ume",
+   "work": "Panasonic 45cm深型・既設食洗機交換",
+   "unit": "一式",
+   "min": 180000,
+   "avg": 230000,
+   "max": 280000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "交換できるくん",
+     "url": "https://www.sunrefre.jp/kitchen/built_in/panasonic/NP-45MD9S/",
+     "as_of": "2026-10-18",
+     "quoted": "工事費込み価格 168,928円（税込）（本体128,128円＋まるごとサービスパック40,800円）、メーカー希望小売価格 246,400円（税込）※取扱い終了",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/dishwasher-installation/media/118066",
+     "as_of": "2025-07-31",
+     "quoted": "ビルトイン全体 本体5～15万円 合計 約10～25万円 / 既存品の交換 工事費 約3～8万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "深型の工事費込み実売 約17万は souba 18〜28万の下。ミツモア総額とは18〜25万で重なる。souba は上寄り"
+  },
+  {
+   "id": "builtin_dishwasher",
+   "work": "リンナイ フロントオープン",
+   "unit": "一式",
+   "min": 180000,
+   "avg": 250000,
+   "max": 350000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア ビルトイン食洗機",
+     "url": "https://meetsmore.com/services/dishwasher-installation/media/118066",
+     "as_of": "2025-07-31",
+     "quoted": "リンナイ RSW-F402C-SV 設置工事を含めた費用 170,000円から230,000円 / 分岐工事とコンセント工事の両方で追加約3～5万円 / キャビネット加工だけなら約2～4万円 / キャビネット丸ごと交換は約10～30万円",
+     "unit_matches": true
+    },
+    {
+     "source": "T-COSNAVI 後付けビルトイン食洗機の総額",
+     "url": "https://www.t-cosnavi.com/dishwasher/plan2/",
+     "as_of": "2026-04-24",
+     "quoted": "新規設置（既存収納を加工して新たに組み込むケース） フロントオープン 18〜26万円前後 / 代替えキャビネット本体と入れ替え 10万円前後",
+     "unit_matches": true
+    },
+    {
+     "source": "交換できるくん 後付け・新規設置",
+     "url": "https://www.sunrefre.jp/kitchen/built_in/new/",
+     "as_of": "2026-10-18",
+     "quoted": "RSW-F403C-SV フロントオープン工事費込みセット 合計161,184円（税込） / 戸建て 合計目安 102,400円（基本工事＋給排水＋専用回路＋アース）",
+     "unit_matches": true
+    },
+    {
+     "source": "リフォトル(TOPPAN) ビルトイン食洗機の後付け費用",
+     "url": "https://forest.toppan.com/refotoru/column/part/kitchen/article_2024_11_15_172/",
+     "as_of": "2026-06-08",
+     "quoted": "ビルトイン食洗機の後付け費用は、10～35万円が相場",
+     "unit_matches": true
+    },
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/magazine/1862",
+     "as_of": "2025-11-04",
+     "quoted": "ビルトインタイプ食洗機本体＋工事費 新規取り付け 15万5,000円〜（2022年3月時点）",
+     "unit_matches": true
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. リンナイのフロントオープンを新規後付けする総額は、ミツモア 17〜23万+後付け追加 3〜5万+キャビネット加工 2〜4万 = 約22〜32万円、T-COSNAVI 新規設置 18〜26万円、交換できるくん 本体120,384円+戸建て工事一式102,400円 = 約22.3万円、リフォトル 後付け 10〜35万円で、4つの独立した出典が 18〜35万円に収まる。souba の 35〜55万円(平均43万)は公開値の上限が souba の下限になっている。キャビネット丸ごと交換(10〜30万)を足した場合だけ souba の範囲に届くが、それは別の範囲。提案値: min 180,000 = T-COSNAVI 下限、avg 250,000 = ミツモア後付け込み中央(約24万)と T-COSNAVI 中央(22万)にキャビネット加工(2〜4万)を加味、max 350,000 = リフォトル上限(ミツモア 23+5+4=32万とも整合)。danger 825,000 は公開上限の2倍超で、提案 max の約1.5倍の 500,000 を提案。付記: note の型番『RSW-D401系』はリンナイの深型(スライドオープン)の型番とみられ、フロントオープンは RSW-F402C/F403C 系なので要確認。note の『国産45cmで¥28-45万』も同じ理由で高い。",
+   "changed_in": "2.3.0",
+   "previous": {
+    "version": "2.2.0",
+    "min": 350000,
+    "avg": 430000,
+    "max": 550000
+   }
+  },
+  {
+   "id": "builtin_dishwasher_matsu",
+   "work": "Miele 60cm 大容量",
+   "unit": "一式",
+   "min": 1000000,
+   "avg": 1300000,
+   "max": 1600000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "Pricey ミーレ食洗機価格",
+     "url": "https://www.pricey.jp/web/articles/3118",
+     "as_of": "2026-04-14",
+     "quoted": "工事費込みの総額は45cmモデルで約49〜57万円、60cmモデルで約54〜62万円 / G 7934 C SCi ¥830,500 / 新規設置工事費（給排水・電気工事込）¥118,200 / SCiはドア面材の費用が別途",
+     "unit_matches": false
+    },
+    {
+     "source": "ミーレ・ジャパン公式 G 7964 C SCVi AutoDos",
+     "url": "https://www.miele.co.jp/domestic/dishwashers-2510.htm?mat=11286070&name=G_7964_C_SCVi_AutoDos",
+     "as_of": "2026-10-18",
+     "quoted": "価格： ¥ 858,000（消費税(10%)込） / 食器洗い機 (オールドア材取付専用タイプ)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミーレブログ 全モデル比較",
+     "url": "https://miele-blog.com/model-introduction/",
+     "as_of": "2026-06-02",
+     "quoted": "G 7964 C SCVi AutoDos ¥ 858,000 / G 7364 C SCVi AutoDos ¥ 528,000 / G 7104 C SCU ¥ 352,000",
+     "unit_matches": true
+    },
+    {
+     "source": "リフォトル(TOPPAN)",
+     "url": "https://forest.toppan.com/refotoru/column/part/kitchen/article_2024_11_15_172/",
+     "as_of": "2026-06-08",
+     "quoted": "海外製 本体価格は30～60万円、キッチン交換が必要なケースが多い / ドアパネル・面材製作費 10,000～30,000円",
+     "unit_matches": false
+    },
+    {
+     "source": "T-COSNAVI",
+     "url": "https://www.t-cosnavi.com/dishwasher/plan2/",
+     "as_of": "2026-04-24",
+     "quoted": "外国製（BOSCH・Mieleなど）新規設置 35〜50万円前後 / 代替えキャビネット本体と入れ替え 10万円前後",
+     "unit_matches": false
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. 第一パスの『60cm機 工事込み 54〜62万円』は入門〜中位機の目安で、souba が指定する G 7964 SCVi(全面ドア材取付の最上位級)とは範囲が違う。メーカー公式価格は 858,000円(税込)。これに Pricey の新規設置工事 118,200円を足すと 976,200円、ドア面材 1〜3万円とキャビネット加工 2〜4万円で約100〜105万円、キャビネット入れ替え(10〜30万円)まで含めると約110〜135万円。souba の下限100万円は妥当、平均130万円は上寄り、上限160万円はやや余裕がある程度。同じ範囲の独立した2つの出典が外れを示していないので KEEP。直すなら avg を 1,150,000 程度に下げる余地がある。danger 2,400,000 は積み上げ上限(約135万)の約1.8倍で意味は保つ。"
+  },
+  {
+   "id": "carpoort_single_ume",
+   "work": "LIXIL ネスカR・1台用（標準）",
+   "unit": "一式",
+   "min": 250000,
+   "avg": 350000,
+   "max": 450000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/carport-garage-reform/carport-reform-cost-examples/",
+     "as_of": "2026-02-04",
+     "quoted": "費用相場（1台用の場合）: 新設・後付け 15万円～50万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "機種別(ネスカR)の工事費込み価格は取得できず、1台用一般相場との比較"
+  },
+  {
+   "id": "carpoort_single",
+   "work": "三協 セルフィ・2台用（標準）",
+   "unit": "一式",
+   "min": 450000,
+   "avg": 580000,
+   "max": 750000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX（クレックス）リフォーム",
+     "url": "https://crexgroup.com/ja/reform/carport-garage-reform/carport-reform-cost-examples/",
+     "as_of": "2026-02-04",
+     "quoted": "2台用 全体交換 総額で30万円～80万円程度が相場 / 本体価格のみでは25万円～70万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 45〜75万は出典内。機種別(セルフィ)の価格は未取得"
+  },
+  {
+   "id": "carpoort_single_matsu",
+   "work": "積雪地仕様・折板屋根（2台用）",
+   "unit": "一式",
+   "min": 800000,
+   "avg": 1100000,
+   "max": 1500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "コメリ リフォーム",
+     "url": "https://www.komeri.com/contents/reform/details/carport_06.html",
+     "as_of": "2026-10-18",
+     "quoted": "YKKAP ジーポートPro 積雪200cm 2台用 本体価格（税込）638,000円〜909,000円 / 組立工事費（税込・最低額） 2台用 6本柱 120,000円～／8本柱 140,000円～",
+     "unit_matches": false
+    }
+   ],
+   "note": "本体と工事費が別記。合算で約76〜105万円〜となり souba 80〜150万と重なる(出典は積雪200cm)"
+  },
+  {
+   "id": "chikyu_chunetsu_ume",
+   "work": "井戸利用空調（簡易型）",
+   "unit": "一式",
+   "min": 800000,
+   "avg": 1400000,
+   "max": 2500000,
+   "verdict": "none",
+   "sources": [],
+   "note": "検索4回（関連3行で共用）。井戸水を使う簡易型空調の公開価格は見つからなかった。環境省・神奈川県・コロナの資料には定性的な記述しかない。"
+  },
+  {
+   "id": "chikyu_chunetsu",
+   "work": "戸建40坪・地中熱フル（上位）",
+   "unit": "一式",
+   "min": 5500000,
+   "avg": 8000000,
+   "max": 11000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "jisaku.com 地中熱ヒートポンプ",
+     "url": "https://jisaku.com/posts/energy-renewable-geothermal-heat-pump",
+     "as_of": "2026-09-28",
+     "quoted": "深さ50mの掘削を1本行うだけで、150万円〜250万円程度の費用が発生します。 / ボーリング工事 深度50-100m: 150 〜 350万円 / ヒートポンプ本体・設置工事: 80 〜 180万円",
+     "unit_matches": false
+    }
+   ],
+   "note": "ボーリングとヒートポンプを足すと 230〜530万円で、深さは最大100m。souba は 150m ボーリング込みで 550〜1100万円とこれより高く、範囲は重ならない。ただし深さが違うので比べ方は大まかで、出典のページも IT 機器の冷却と混ざっていて質が低い。"
+  },
+  {
+   "id": "chikyu_chunetsu_matsu",
+   "work": "オフィス・商業施設地中熱",
+   "unit": "一式",
+   "min": 8000000,
+   "avg": 12000000,
+   "max": 18000000,
+   "verdict": "none",
+   "sources": [],
+   "note": "検索4回（共用）。オフィス・商業施設の地中熱導入費を示す公開値は見つからなかった。"
+  },
+  {
+   "id": "erebata_shuzen_ume",
+   "work": "制御盤一部更新（リレー基盤等）",
+   "unit": "一式",
+   "min": 500000,
+   "avg": 1000000,
+   "max": 1500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ファイナンシャルフィールド",
+     "url": "https://financial-field.com/living/entry-514982",
+     "as_of": "2026-08-14",
+     "quoted": "部分更新（制御盤、巻き上げ機、操作盤などの交換）：1基当たり500万円程度から",
+     "unit_matches": false
+    },
+    {
+     "source": "横浜市 マンション管理コラム",
+     "url": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/jutaku/manportal/info/column20260721.html",
+     "as_of": "2026-09-09",
+     "quoted": "制御リニューアル（制御盤・モーター等の交換）：約400～700万円/基",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は制御盤一式の更新で範囲が違う。souba の部品単位の一部更新(50〜150万)を直接裏づける数値はなし"
+  },
+  {
+   "id": "erebata_shuzen",
+   "work": "耐震強化（地震時管制運転装置設置）",
+   "unit": "一式",
+   "min": 1500000,
+   "avg": 2500000,
+   "max": 4000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "港区 昇降機防災対策 計算例（マンション）",
+     "url": "https://www.city.minato.tokyo.jp/documents/59094/keisanrei_mansyon.pdf",
+     "as_of": "2026-10-18",
+     "quoted": "地震時等管制運転装置 80 万円 / 地震時等管制運転装置 200 万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "自治体の計算例 80万・200万。souba 150〜400万とは150〜200で重なるが souba は上寄り"
+  },
+  {
+   "id": "erebata_shuzen_matsu",
+   "work": "完全リニューアル（フル撤去・新設）",
+   "unit": "一式",
+   "min": 12000000,
+   "avg": 18000000,
+   "max": 25000000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "横浜市 マンション管理コラム",
+     "url": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/jutaku/manportal/info/column20260721.html",
+     "as_of": "2026-09-09",
+     "quoted": "全撤去新設リニューアル：約1,200～1,500万円/基",
+     "unit_matches": true
+    },
+    {
+     "source": "ファイナンシャルフィールド",
+     "url": "https://financial-field.com/living/entry-514982",
+     "as_of": "2026-08-14",
+     "quoted": "全面更新：1基当たり1500万～2500万円程度かかることがあります",
+     "unit_matches": true
+    }
+   ],
+   "note": "両出典を合わせると1,200〜2,500万で souba と一致"
+  },
+  {
+   "id": "gyomu_chubo_ume",
+   "work": "業務用冷凍冷蔵庫 単体交換",
+   "unit": "一式",
+   "min": 600000,
+   "avg": 880000,
+   "max": 1200000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "価格.com 検索 HRF-150BF3",
+     "url": "https://search.kakaku.com/HRF-150BF3/",
+     "as_of": "2026-10-18",
+     "quoted": "最安 ¥443,432（HRF-150BF3）/ 最高 ¥688,275（HRF-150BF3-6D-VB）/ ¥458,280（HRF-150BF3-6D）",
+     "unit_matches": false
+    }
+   ],
+   "note": "ホシザキの幅1500 冷凍冷蔵庫の後継機の本体価格は 44〜69万円（車上渡しで、搬入・撤去・設置は含まない）。souba の 60〜120万円（交換工事込み）とは上の方で重なる。範囲が違い、型式も HRF-150A ではない。"
+  },
+  {
+   "id": "gyomu_chubo",
+   "work": "居酒屋・標準厨房（30席）",
+   "unit": "一式",
+   "min": 4500000,
+   "avg": 6500000,
+   "max": 9000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "飲食店ドットコム",
+     "url": "https://www.inshokuten.com/kitchen/magazine/17",
+     "as_of": "2020-09-15",
+     "quoted": "10~15坪の店舗なら100~200万円程度の費用が掛かると言われています。(厨房機器)",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は厨房機器のみ・坪基準・業態区別なしで souba の下限より低い。souba はグリストラップ・排気フード等の工事込みで範囲が別。直接の居酒屋30席の公開相場は見つからず"
+  },
+  {
+   "id": "gyomu_chubo_matsu",
+   "work": "焼肉店・無煙ロースター・強力排気",
+   "unit": "一式",
+   "min": 8000000,
+   "avg": 12500000,
+   "max": 18000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "マネーフォワード クラウド",
+     "url": "https://biz.moneyforward.com/restaurant/basic/2068/",
+     "as_of": "2025-06-30",
+     "quoted": "焼肉 厨房設備費の目安としては、270万円〜1,300万円程度とされています。",
+     "unit_matches": true
+    },
+    {
+     "source": "アイミツ",
+     "url": "https://imitsu.jp/cost/office-relocation/article/yakiniku-duct-construction",
+     "as_of": "2025-01-08",
+     "quoted": "屋上排気工事 100万〜300万円(ダクト工事全体 3万円～300万円)",
+     "unit_matches": false
+    }
+   ],
+   "note": "厨房設備費 270-1,300万の上半分と重なる。排気は出典では内装工事費側の扱いで範囲が違う"
+  },
+  {
+   "id": "hikkoshi_renkei_ume",
+   "work": "単身・引越し+新居軽リフォーム",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 350000,
+   "max": 500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "引越し侍 単身料金相場",
+     "url": "https://hikkoshizamurai.jp/price/single-rate/",
+     "as_of": "2026-03-31",
+     "quoted": "～15km未満（同市区町村程度）通常期 荷物少ない 27,000円 / 荷物多い 32,400円、繁忙期 35,640円 / 44,000円",
+     "unit_matches": false
+    },
+    {
+     "source": "iタウンページ 壁紙リフォーム",
+     "url": "https://itp.ne.jp/kurashi-column/reform/article027/",
+     "as_of": "2024-10-09",
+     "quoted": "6畳：3〜4万円/4万4,000〜6万5,000円",
+     "unit_matches": false
+    },
+    {
+     "source": "ファイナンシャルフィールド 生前整理",
+     "url": "https://financial-field.com/inheritance/entry-416269",
+     "as_of": "2025-07-02",
+     "quoted": "1R・1K 3万円～8万円程度",
+     "unit_matches": false
+    }
+   ],
+   "note": "引越しと新居のリフォームを組にした価格の公開値はない。部品を足すと（単身の引越し、6畳の壁紙、1R の処分）約9〜17万円で、souba の 20〜50万円より低い。これは番人が部品を足した値で、出典に載っている範囲ではない。"
+  },
+  {
+   "id": "hikkoshi_renkei",
+   "work": "高齢者・住み替え（生前整理連動）",
+   "unit": "一式",
+   "min": 800000,
+   "avg": 1500000,
+   "max": 2500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ファイナンシャルフィールド 生前整理",
+     "url": "https://financial-field.com/inheritance/entry-416269",
+     "as_of": "2025-07-02",
+     "quoted": "2LDK 12万円～30万円程度 / 3LDK 17万円～50万円程度 / 4LDK～ 22万円～60万円程度",
+     "unit_matches": false
+    },
+    {
+     "source": "日本FP協会 住まい",
+     "url": "https://www.jafp.or.jp/personal_finance/senior/book_senior/files/house.pdf",
+     "as_of": "2026-10-18",
+     "quoted": "手すりなどの取り付けで、予算は10万円前後 / 浴室の改修で、100万〜200万円が目安です",
+     "unit_matches": false
+    },
+    {
+     "source": "引越し侍 料金相場",
+     "url": "https://hikkoshizamurai.jp/prices/",
+     "as_of": "2026-10-18",
+     "quoted": "200km以上(遠距離) 2人暮らし 通常期 約15万円 / 繁忙期 約24万9,000円",
+     "unit_matches": false
+    }
+   ],
+   "note": "組にした価格はない。部品（生前整理、手すりから浴室までのバリアフリー化、引越し）を足すと 30万円前後から 280万円程度になり、souba の 80〜250万円と重なる。部品を足した値で、範囲も違う。"
+  },
+  {
+   "id": "hikkoshi_renkei_matsu",
+   "work": "長距離引越し+新居全面リフォーム",
+   "unit": "一式",
+   "min": 2500000,
+   "avg": 3800000,
+   "max": 6000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "引越し侍 料金相場",
+     "url": "https://hikkoshizamurai.jp/prices/",
+     "as_of": "2026-10-18",
+     "quoted": "200km以上(遠距離) 4人家族以上 通常期 約16万9,000円 / 繁忙期 約33万9,000円",
+     "unit_matches": false
+    },
+    {
+     "source": "CREX GROUP フルリフォーム",
+     "url": "https://crexgroup.com/ja/reform/renovation/full-reform-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "マンション 50〜60㎡: 300万円～800万円 / 戸建て 20〜30坪: 500万円～1,500万円",
+     "unit_matches": false
+    }
+   ],
+   "note": "組にした価格はない。長距離の引越しにマンションの全面リフォームを足すと約 315〜830万円で、souba の 250〜600万円と重なる。戸建ての全面リフォームを足すと souba より高い。引越し侍の一番長い区分は 200km以上で、500km超はない。"
+  },
+  {
+   "id": "idoseichi_ume",
+   "work": "既存井戸ポンプ交換",
+   "unit": "一式",
+   "min": 100000,
+   "avg": 200000,
+   "max": 400000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ビズトリー(biz.ne.jp)",
+     "url": "https://www.biz.ne.jp/matome/2003037/",
+     "as_of": "2024-05-02",
+     "quoted": "電動ポンプ 100,000円程度〜（消費電力による）／ポンプ おおよそ6万円から15万円程度",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典はポンプ本体の目安で交換工事費の明示なし。souba 下限10万は重なるが上限40万は出典より高い"
+  },
+  {
+   "id": "idoseichi",
+   "work": "古井戸再生（清掃・改修）",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 450000,
+   "max": 800000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ビズトーク 井戸工事",
+     "url": "https://www.biz.ne.jp/matome/2003037/",
+     "as_of": "2024-05-02",
+     "quoted": "井戸掘り工事事業者にメンテナンスを依頼した場合の費用相場は、おおよそ6万円前後からとなります。 / 電動ポンプ: 100,000円程度〜（消費電力による）",
+     "unit_matches": false
+    }
+   ],
+   "note": "清掃とポンプの下限を足すと約16万円からで上限は示されていない。souba の 20〜80万円とは重なり得るが、出典は下限しか示していない。古井戸の再生費用の記載はない。"
+  },
+  {
+   "id": "idoseichi_matsu",
+   "work": "深井戸（80m・飲料水）",
+   "unit": "一式",
+   "min": 1500000,
+   "avg": 2500000,
+   "max": 4000000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ビズトリー 井戸掘りの料金",
+     "url": "https://www.biz.ne.jp/matome/2003037/",
+     "as_of": "2024-05-02",
+     "quoted": "50m以上：約60〜100万円程度 / 50m以上 1mあたり15,000円〜 / 基本料金20万円〜50万円程度 / 水質調査 1回約5万円",
+     "unit_matches": false
+    },
+    {
+     "source": "水ログ 井戸を掘る費用",
+     "url": "https://ido-pro.net/well-drilling-cost/",
+     "as_of": "2026-06-13",
+     "quoted": "直径100mm 50m 150〜200万円程度 / 100m 300〜400万円程度 / 1mあたり3〜4万円程度 / 深井戸のポンプ費用 60万〜200万円以上",
+     "unit_matches": true
+    },
+    {
+     "source": "水落住建 二代目ブログ",
+     "url": "https://mizuochi-jyuuken.jp/nidaime_blog/2025/02/09/13834/",
+     "as_of": "2025-02-09",
+     "quoted": "100mの井戸を掘ればおおよそ300万円～400万円 / 1mあたり3万円～4万円程度",
+     "unit_matches": true
+    },
+    {
+     "source": "ニワート 井戸掘削の費用相場",
+     "url": "https://niwart.com/blog/%E4%BA%95%E6%88%B8%E6%8E%98%E5%89%8A%E3%81%AE%E8%B2%BB%E7%94%A8%E7%9B%B8%E5%A0%B4%E3%81%AF%EF%BC%9F%E6%B7%B1%E4%BA%95%E6%88%B8%E3%83%BB%E6%B5%85%E4%BA%95%E6%88%B8%E3%81%AE%E9%81%95%E3%81%84%E3%82%84/",
+     "as_of": "2022-09-02",
+     "quoted": "深井戸 費用相場は100万円から300万円以上 / 飲料用は保健所の基準を満たす詳細な検査が必須",
+     "unit_matches": true
+    },
+    {
+     "source": "八女テクノ 井戸工事の相場",
+     "url": "https://yame-techno.com/column/55d1a25d-94a0-41fb-950a-f3d9a7f29539",
+     "as_of": "2026-07-20",
+     "quoted": "50メートルを超える井戸は費用は100万円以上 / 水質検査 1回あたり約1万円から3万円程度",
+     "unit_matches": false
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. 第一パスが根拠にしたビズトリーの『50m以上 60〜100万円』は深さの上限が示されておらず、同じページの 1m 15,000円〜と基本料金 20〜50万円で 80m を積むと 140〜170万円になるので、ページ内で整合していない。80m の掘削は、m単価 3〜4万円の独立した2件(水ログ、水落住建)で 240〜320万円、水ログの表で 50m 150〜200万円 / 100m 300〜400万円の間なので 80m は約240〜320万円、これに深井戸用の水中ポンプ(60万円〜)と水質検査が乗る。ニワートの深井戸 100〜300万円以上とも整合する。souba の 150〜400万円(平均250万)は公開値の範囲内なので KEEP。danger 600万円は 150mm 口径の 80m(約360〜480万円)+ポンプでも届きにくい線で意味を保つ。"
+  },
+  {
+   "id": "ih_gas_conversion_ume",
+   "work": "ガス→ガス 同等品交換",
+   "unit": "一式",
+   "min": 100000,
+   "avg": 150000,
+   "max": 200000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/magazine/489/",
+     "as_of": "2025-01-22",
+     "quoted": "工事費込みの費用 5万円〜19万円(ビルトインガスコンロ)",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 10-20万は出典 5-19万の中上位と重なる"
+  },
+  {
+   "id": "ih_gas_conversion",
+   "work": "ガス→IH変更（フル工事）",
+   "unit": "一式",
+   "min": 220000,
+   "avg": 310000,
+   "max": 400000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "交換できるくん すむたす",
+     "url": "https://www.sunrefre.jp/sumutano/?p=11942",
+     "as_of": "2025-03-23",
+     "quoted": "合計 13万円〜40万円前後が相場です(IH本体 約6〜30万円、200V工事 約5〜7万円、ガス栓処理 約1万円前後)",
+     "unit_matches": true
+    },
+    {
+     "source": "交換できるくん",
+     "url": "https://www.sunrefre.jp/ih/guide/cost/",
+     "as_of": "2026-10-18",
+     "quoted": "工事費合計(税込) 23,100 / 60,900 / 78,500(ガスからIH、本体別)",
+     "unit_matches": false
+    }
+   ],
+   "note": "souba 22-40万は出典 13-40万の中に収まる"
+  },
+  {
+   "id": "ih_gas_conversion_matsu",
+   "work": "上位IH（オーブン機能付）",
+   "unit": "一式",
+   "min": 320000,
+   "avg": 430000,
+   "max": 550000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "交換できるくん すむたす",
+     "url": "https://www.sunrefre.jp/sumutano/?p=11942",
+     "as_of": "2025-03-23",
+     "quoted": "合計 13万円〜40万円前後が相場です(IH本体 約6〜30万円)",
+     "unit_matches": true
+    }
+   ],
+   "note": "オーブン付き上位機の個別相場は見つからず。souba 32-55万は出典上限40万と一部重なるが上にずれる"
+  },
+  {
+   "id": "ihinseiri_seizen_ume",
+   "work": "遺品整理・1R/1K（標準）",
+   "unit": "一式",
+   "min": 50000,
+   "avg": 100000,
+   "max": 150000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ファイナンシャルフィールド",
+     "url": "https://financial-field.com/living/entry-488815",
+     "as_of": "2026-02-11",
+     "quoted": "1K・1DK：3～10万円",
+     "unit_matches": true
+    },
+    {
+     "source": "日本郵便",
+     "url": "https://www.post.japanpost.jp/life/inheriting/column7/",
+     "as_of": "2026-10-18",
+     "quoted": "1R・1K 費用相場: 10万円~15万円程度",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 5-15万は2出典の範囲にまたがる"
+  },
+  {
+   "id": "ihinseiri_seizen",
+   "work": "遺品整理・2DK（標準）",
+   "unit": "一式",
+   "min": 150000,
+   "avg": 220000,
+   "max": 300000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ファイナンシャルフィールド",
+     "url": "https://financial-field.com/living/entry-488815",
+     "as_of": "2026-02-11",
+     "quoted": "2LDK・3DK：10～30万円",
+     "unit_matches": false
+    },
+    {
+     "source": "日本郵便",
+     "url": "https://www.post.japanpost.jp/life/inheriting/column7/",
+     "as_of": "2026-10-18",
+     "quoted": "1LDK/2DK・3K 費用相場: 30万円~50万円程度",
+     "unit_matches": true
+    }
+   ],
+   "note": "FF の 10-30万と重なり、日本郵便の 30-50万よりは低め。出典間で幅が大きい"
+  },
+  {
+   "id": "ihinseiri_seizen_matsu",
+   "work": "遺品整理・5LDK戸建+蔵（上位）",
+   "unit": "一式",
+   "min": 600000,
+   "avg": 950000,
+   "max": 1500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "日本郵便",
+     "url": "https://www.post.japanpost.jp/life/inheriting/column7/",
+     "as_of": "2026-10-18",
+     "quoted": "一軒家/3LDK以上 費用相場: 50万円~100万円以上",
+     "unit_matches": true
+    },
+    {
+     "source": "ファイナンシャルフィールド",
+     "url": "https://financial-field.com/living/entry-488815",
+     "as_of": "2026-02-11",
+     "quoted": "4LDK以上：25～60万円以上",
+     "unit_matches": true
+    }
+   ],
+   "note": "日本郵便の一軒家 50-100万以上と重なる。蔵・骨董査定込みの区分は出典になし"
+  },
+  {
+   "id": "iwa_ishigumi_ume",
+   "work": "飛び石・延段（5m）",
+   "unit": "一式",
+   "min": 80000,
+   "avg": 150000,
+   "max": 250000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "CREX GROUP 庭リフォーム",
+     "url": "https://crexgroup.com/ja/reform/garden-reform/garden-reform-cost-examples/",
+     "as_of": "2025-12-18",
+     "quoted": "アプローチ（石貼り・タイル貼りなど）：15,000円～30,000円/㎡ / アプローチの整備（約20万円～60万円）",
+     "unit_matches": false
+    }
+   ],
+   "note": "飛び石・延段の公開単価はない。石貼りのアプローチは ㎡ 単価で、5m × 幅1m なら 7.5〜15万円、整備一式なら 20〜60万円。どちらも souba の 8〜25万円と重なるが、作業も単位も違う。"
+  },
+  {
+   "id": "iwa_ishigumi",
+   "work": "石組み（小規模・3-5石）",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 380000,
+   "max": 600000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "クレックス(CREX)",
+     "url": "https://crexgroup.com/ja/reform/garden-reform/garden-reform-cost-guide/",
+     "as_of": "2026-02-04",
+     "quoted": "景石(中庭・坪庭) 費用は20万～80万円程度。(石・白砂・苔の組み合わせ一式)",
+     "unit_matches": false
+    }
+   ],
+   "note": "範囲は重なるが出典は坪庭一式で石組み単独ではない"
+  },
+  {
+   "id": "iwa_ishigumi_matsu",
+   "work": "和風庭園・石組みフル（中規模）",
+   "unit": "一式",
+   "min": 1500000,
+   "avg": 2800000,
+   "max": 4500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "クレックス(CREX)",
+     "url": "https://crexgroup.com/ja/reform/garden-reform/garden-reform-cost-guide/",
+     "as_of": "2026-02-04",
+     "quoted": "費用相場：50万円～300万円以上(庭全体のデザイン・水景含む)",
+     "unit_matches": false
+    }
+   ],
+   "note": "和風庭園石組みフルの個別相場はなく、庭全体の相場と上側で重なるのみ"
+  },
+  {
+   "id": "jutaku_kaitai_partial_ume",
+   "work": "内部間仕切り壁撤去（非耐力壁）",
+   "unit": "一式",
+   "min": 50000,
+   "avg": 95000,
+   "max": 150000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "クレックス(CREX)",
+     "url": "https://crexgroup.com/ja/reform/?p=1642",
+     "as_of": "2025-12-18",
+     "quoted": "非耐力壁 解体のみ 3万円～8万円(3.6m壁)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/removing-wall/osaka",
+     "as_of": "2026-10-18",
+     "quoted": "ドア約2枚分（1.8m）の壁撤去で12,000～15,000円／3.6m 19,000〜23,000円",
+     "unit_matches": false
+    }
+   ],
+   "note": "souba 5-15万は出典より上にずれる(CREX 3-8万と一部重なる、ミツモアは2万前後)"
+  },
+  {
+   "id": "jutaku_kaitai_partial",
+   "work": "浴室解体・撤去のみ",
+   "unit": "一式",
+   "min": 150000,
+   "avg": 270000,
+   "max": 400000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "クレックス(CREX)",
+     "url": "https://crexgroup.com/ja/reform/bath-reform/tile-bathroom-reform-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "解体・撤去・下地工事の費用 費用相場は約20万円～40万円",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は下地工事込みだが範囲はほぼ一致"
+  },
+  {
+   "id": "jutaku_kaitai_partial_matsu",
+   "work": "増築準備の部分解体（外壁開口）",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 380000,
+   "max": 600000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "CREX GROUP 壁の撤去",
+     "url": "https://crexgroup.com/ja/reform/renovation/wall-removal-reform-cost-points/",
+     "as_of": "2025-12-18",
+     "quoted": "単純な間仕切り壁の撤去: 10万円～30万円程度 / 耐力壁 費用相場（補強工事込み）: 50万円～200万円以上",
+     "unit_matches": false
+    }
+   ],
+   "note": "増築のために外壁を開口する費用の公開値はない（CREX の増築記事も金額なし）。室内の壁の撤去費は souba の 20〜60万円と両側で重なるが、作業が違う。"
+  },
+  {
+   "id": "kaki_seko_ume",
+   "work": "小型池（2×1m・観賞用）",
+   "unit": "一式",
+   "min": 250000,
+   "avg": 400000,
+   "max": 600000,
+   "verdict": "none",
+   "sources": [],
+   "note": "検索4回（池3行で共用）。日本語の庭池の施工費の公開値は見つからなかった（結果は米国サイトか砂利・芝の単価だけ）。"
+  },
+  {
+   "id": "kaki_seko",
+   "work": "噴水・水景オブジェ",
+   "unit": "一式",
+   "min": 500000,
+   "avg": 1100000,
+   "max": 2000000,
+   "verdict": "none",
+   "sources": [],
+   "note": "検索4回（共用）。庭の噴水・水景の施工費の公開値は見つからなかった。"
+  },
+  {
+   "id": "kaki_seko_matsu",
+   "work": "錦鯉池（本格・5×3m+滝）",
+   "unit": "一式",
+   "min": 2500000,
+   "avg": 3800000,
+   "max": 6000000,
+   "verdict": "none",
+   "sources": [],
+   "note": "検索4回（共用）。錦鯉池の施工費の公開値は見つからなかった。"
+  },
+  {
+   "id": "kanban_sign_ume",
+   "work": "立て看板（A型・スタンド）",
+   "unit": "一式",
+   "min": 15000,
+   "avg": 40000,
+   "max": 80000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "アイミツ",
+     "url": "https://imitsu.jp/cost/billboard-design/article/storesign",
+     "as_of": "2025-01-08",
+     "quoted": "スタンドA型看板は、3万～4万円程度／スタンド看板 5,000円～10万円",
+     "unit_matches": true
+    },
+    {
+     "source": "@SOHO",
+     "url": "https://atsoho.com/blog/signboard-production-cost",
+     "as_of": "2026-08-26",
+     "quoted": "A型看板（スタンド看板） 5,000円〜10万円(製作費)",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 1.5-8万は出典範囲内"
+  },
+  {
+   "id": "kanban_sign_work",
+   "work": "ファサード・カルプ切文字",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 350000,
+   "max": 500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "@SOHO",
+     "url": "https://atsoho.com/blog/signboard-production-cost",
+     "as_of": "2026-08-26",
+     "quoted": "カルプ文字 5万円〜15万円／切り文字（ステンレス） 10万円〜30万円(製作費のみ、デザイン費・設置費別)",
+     "unit_matches": false
+    },
+    {
+     "source": "アイミツ",
+     "url": "https://imitsu.jp/list/billboard-design/culp-character/",
+     "as_of": "2026-07-22",
+     "quoted": "大きさ100mm・厚さ10mmの英数字で1文字1,000〜1,500円ほど",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は LED なし製作費のみで souba 20-50万より低い。LED内蔵・設置込みの相場は見つからず"
+  },
+  {
+   "id": "kanban_sign_matsu",
+   "work": "屋上ポール看板",
+   "unit": "一式",
+   "min": 800000,
+   "avg": 1500000,
+   "max": 2500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "アイミツ 店舗看板",
+     "url": "https://imitsu.jp/cost/billboard-design/article/storesign",
+     "as_of": "2025-01-08",
+     "quoted": "屋上広告看板の費用相場は20万～50万円程度 / ポール看板の費用相場は20万円程度～（制作か設置込みか明記なし、LEDの記載なし）",
+     "unit_matches": false
+    },
+    {
+     "source": "クラウドワークス 看板デザイン料金",
+     "url": "https://crowdworks.jp/times/know-how/11838/",
+     "as_of": "2025-01-03",
+     "quoted": "屋上看板 制作費用相場は20～50万円（表は 20～50万円以上）",
+     "unit_matches": false
+    },
+    {
+     "source": "ハニー 広告看板の費用",
+     "url": "https://hunny-inc.jp/contents/advertising-billboard/",
+     "as_of": "2023-11-15",
+     "quoted": "屋上看板は大型サイズとなり、設置費用の相場は20万円～50万円程度（照明・構造の記載なし）",
+     "unit_matches": false
+    },
+    {
+     "source": "看板いつき 自立看板の費用",
+     "url": "https://www.kanbanitsuki.com/blog/8565/",
+     "as_of": "2026-06-02",
+     "quoted": "高さ2.5〜3m、幅1mの両面表示 LED外照式 トータル50万〜80万円程度 / 内照式はさらに10〜20万円 / 高さ3.9m 幅1.2m 照明付き 80万〜150万円程度",
+     "unit_matches": false
+    },
+    {
+     "source": "カードローナ 看板製作の費用相場",
+     "url": "https://www.cardrona.co.jp/column/sign-prices",
+     "as_of": "2026-06-12",
+     "quoted": "大型看板・自立看板（野立看板） 30万～200万円程度",
+     "unit_matches": false
+    },
+    {
+     "source": "すぐメシくん 看板設置費用",
+     "url": "https://column.sugumeshikun.bpsinc.jp/2026/04/28/signboard-price/",
+     "as_of": "2026-04-28",
+     "quoted": "野立て看板 20万円〜150万円程度（支柱の本数やサイズ、両面か片面かで変わる） / 大型の内照式看板は100万円を超えることも",
+     "unit_matches": false
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. 第一パスの『屋上看板 20〜50万円』の3件は大きさ・照明・構造・設置費の有無が書かれておらず、文言もほぼ同じで独立性が低い(看板面の制作費と読める)。ビル屋上に鉄骨で自立させる両面LED看板(高さ4m超は工作物確認申請、クレーン・高所作業を伴う)と同じ範囲の公開値は見つからなかった。近い範囲として、地上の両面照明付き自立看板が 50〜150万円(看板いつき)、大型自立看板が 30〜200万円(カードローナ)、内照式大型は 100万円超(すぐメシくん)。屋上は構造・揚重・申請が加わるので、souba の 80〜250万円(平均150万)は否定できない。同じ範囲の2つの出典が外れを示していないので KEEP、ただし根拠は薄い(要追加データ)。danger 375万円は地上大型の上限200万の約1.9倍で、意味は保つ。"
+  },
+  {
+   "id": "karinosumai_ume",
+   "work": "単身者・1ヶ月（小規模リフォーム）",
+   "unit": "一式",
+   "min": 250000,
+   "avg": 350000,
+   "max": 500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX GROUP リフォーム中の仮住まい",
+     "url": "https://crexgroup.com/ja/reform/renovation/how-to-spend-during-reform-guide/",
+     "as_of": "2025-12-18",
+     "quoted": "ウィークリー・マンスリーマンション 費用相場（1ヶ月/首都圏）: 15万円～30万円 / 引越し費用: 往復で10万円〜30万円程度が目安です",
+     "unit_matches": true
+    }
+   ],
+   "note": "同じページの1ヶ月分と引越し往復を足すと 25〜60万円で、souba の 25〜50万円はその中に入る。単身向けの区分ではない。"
+  },
+  {
+   "id": "karinosumai",
+   "work": "夫婦・2ヶ月（中規模リフォーム）",
+   "unit": "一式",
+   "min": 500000,
+   "avg": 750000,
+   "max": 1100000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "クレックス(CREX)",
+     "url": "https://crexgroup.com/ja/reform/renovation/reform-temporary-housing-guide/",
+     "as_of": "2025-12-18",
+     "quoted": "短期賃貸では月額18万円〜22万円程度(3LDK)／1回あたりの引っ越し費用は5万円〜15万円程度(3〜4人家族)",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は3LDK・家族向けの部品単価のみで夫婦2ヶ月の総額ではない。積むと souba 範囲内には入る"
+  },
+  {
+   "id": "karinosumai_matsu",
+   "work": "ファミリー・6ヶ月（建替え/フルリノベ）",
+   "unit": "一式",
+   "min": 2000000,
+   "avg": 3000000,
+   "max": 5000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "クレックス(CREX)",
+     "url": "https://crexgroup.com/ja/reform/renovation/reform-temporary-housing-guide/",
+     "as_of": "2025-12-18",
+     "quoted": "家族3人、リフォーム期間3ヶ月、家賃20万円の短期賃貸物件 合計：178万円",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は3ヶ月の例で souba は6ヶ月。期間を倍にすると souba 200-500万と重なる見込み"
+  },
+  {
+   "id": "mado_glass_ume",
+   "work": "フロートガラス小窓交換（0.5㎡以下）",
+   "unit": "一式",
+   "min": 12000,
+   "avg": 18000,
+   "max": 25000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/window-exchange/media/254234",
+     "as_of": "2025-05-09",
+     "quoted": "透明ガラス（フロートガラス） 90cm×90cm 13,600円～19,900円",
+     "unit_matches": false
+    },
+    {
+     "source": "ビズトリー(biz.ne.jp)",
+     "url": "https://www.biz.ne.jp/matome/2003339/",
+     "as_of": "2025-03-04",
+     "quoted": "フロートガラス 90×90cm 6,000円〜9,000円",
+     "unit_matches": false
+    }
+   ],
+   "note": "0.81㎡ の出典でもミツモア値は souba 1.2-2.5万に入る。ビズトリーは低め"
+  },
+  {
+   "id": "mado_glass_work",
+   "work": "浴室強化ガラス交換",
+   "unit": "一式",
+   "min": 35000,
+   "avg": 55000,
+   "max": 80000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/window-exchange/media/254234",
+     "as_of": "2025-05-09",
+     "quoted": "強化ガラス 90cm×90cm 24,600円～39,900円／190cm×90cm 37,400円～57,000円",
+     "unit_matches": false
+    },
+    {
+     "source": "ビズトリー(biz.ne.jp)",
+     "url": "https://www.biz.ne.jp/matome/2003339/",
+     "as_of": "2025-03-04",
+     "quoted": "強化ガラス 90×90cm 1万5,000円〜2万3,000円／90×180cm 1万6,000円〜2万4,000円",
+     "unit_matches": false
+    }
+   ],
+   "note": "ミツモアの大判とは重なるが、souba 上限8万は両出典より高く、ビズトリーとは重ならない"
+  },
+  {
+   "id": "mado_glass_matsu",
+   "work": "真空ガラス交換（最高断熱）",
+   "unit": "一式",
+   "min": 100000,
+   "avg": 150000,
+   "max": 200000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "クレックス(CREX)",
+     "url": "https://crexgroup.com/ja/reform/?p=12068",
+     "as_of": "2026-02-04",
+     "quoted": "真空ガラス: 約8万円～15万円(ガラスのみ交換)",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 10-20万は出典 8-15万と重なる(やや上寄り)。なおスペーシアは日本板硝子(NSG)の製品で AGC ではない"
+  },
+  {
+   "id": "manshion_kyoyou_shuzen_ume",
+   "work": "外壁タイル部分補修",
+   "unit": "一式",
+   "min": 800000,
+   "avg": 1600000,
+   "max": 2500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "リフォーム比較なび(CREX)",
+     "url": "https://crexgroup.com/ja/reform/exterior-wall-reform/exterior-wall-tile-reform-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "タイルの部分張り替え 1㎡あたり 約15,000円～25,000円 / 部分補修 約5万円～30万円程度 / 浮き補修(エポキシ樹脂注入)1箇所あたり 約2,000円～5,000円 / 足場が必要な場合 別途15万～30万円程度",
+     "unit_matches": false
+    }
+   ],
+   "note": "30㎡なら張替え45万〜75万円+足場15万〜30万円で約60万〜105万円。souba 80万〜250万円は上寄り、重なりは下端のみ。出典は戸建前提"
+  },
+  {
+   "id": "manshion_kyoyou_shuzen",
+   "work": "屋上防水改修（ウレタン or シート）",
+   "unit": "一式",
+   "min": 5000000,
+   "avg": 9000000,
+   "max": 15000000,
+   "verdict": "none",
+   "sources": [
+    {
+     "source": "ミツモアメディア",
+     "url": "https://meetsmore.com/services/water-proofing-work/media/69971",
+     "as_of": "2024-06-28",
+     "quoted": "ウレタン防水 3,000〜8,000円/㎡、シート防水 4,000〜8,000円/㎡(冒頭の表)",
+     "unit_matches": false
+    },
+    {
+     "source": "ハウスケアラボ",
+     "url": "https://lifestyle.assist-all.co.jp/?p=4948",
+     "as_of": "2025-06-08",
+     "quoted": "100㎡の屋上・改修ケース 初回施工費 シート防水60万円、ウレタン防水70万円(シート5,000～7,000円/㎡、ウレタン5,500～8,000円/㎡)",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は㎡単価か100㎡の例のみ。souba は面積不明の一式で比較できない"
+  },
+  {
+   "id": "manshion_kyoyou_shuzen_matsu",
+   "work": "給排水縦管更新（築30年以上）",
+   "unit": "一式",
+   "min": 30000000,
+   "avg": 50000000,
+   "max": 80000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "現代ビジネス(講談社)",
+     "url": "https://gendai.media/articles/-/125751",
+     "as_of": "2024-07-22",
+     "quoted": "戸あたり40～80万円 / 築30年・50戸で2000万円かかるそうです",
+     "unit_matches": false
+    }
+   ],
+   "note": "40戸換算で1,600万〜3,200万円。souba 3,000万〜8,000万円は上寄りで重なりは下端のみ"
+  },
+  {
+   "id": "monoki_setchi_ume",
+   "work": "小型物置（イナバ シンプリー級・ブロック基礎）",
+   "unit": "一式",
+   "min": 80000,
+   "avg": 130000,
+   "max": 180000,
+   "verdict": "none",
+   "sources": [
+    {
+     "source": "ミツモア(石川県 物置設置)",
+     "url": "https://meetsmore.com/services/storage-room-remodel/ishikawa",
+     "as_of": "2026-10-18",
+     "quoted": "小(〜400cm) 10,650〜12,000円 ※本体代は含みません / 基礎ブロック・傾斜調整・転倒防止工事込み 30,600円〜58,000円(業者例)",
+     "unit_matches": false
+    },
+    {
+     "source": "くらしのマーケット(物置設置 出品)",
+     "url": "https://curama.jp/storage/installation/SER829353677/",
+     "as_of": "2026-10-18",
+     "quoted": "小(〜400cm) 15,000円(本体・ブロックは依頼者支給)",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は設置工賃のみで本体代を含まず、本体込み総額と比べられない"
+  },
+  {
+   "id": "monoki_setchi",
+   "work": "中型物置（イナバナイソー級・コンクリート基礎）",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 290000,
+   "max": 400000,
+   "verdict": "none",
+   "sources": [
+    {
+     "source": "ミツモア(石川県 物置設置)",
+     "url": "https://meetsmore.com/services/storage-room-remodel/ishikawa",
+     "as_of": "2026-10-18",
+     "quoted": "大(501〜600cm) 12,000〜26,000円 ※本体代は含みません / 転倒防止工事(コンクリート) 5,400〜9,000円",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は設置工賃のみ(本体・コンクリート基礎の総額なし)"
+  },
+  {
+   "id": "monoki_setchi_matsu",
+   "work": "収納庫（住宅型・1坪以上）",
+   "unit": "一式",
+   "min": 700000,
+   "avg": 1000000,
+   "max": 1500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "家づくり比較なび (CREX GROUP) 工務店に小屋の建築を頼む費用は？6畳などのサイズ別相場を解説",
+     "url": "https://crexgroup.com/ja/home-building/cost/builder-shed-cost/",
+     "as_of": "2025-11-16",
+     "quoted": "4.5畳（約7.4㎡）：70万円～150万円 / 6畳（約9.9㎡）：100万円～250万円 / 50万～100万円：シンプルな物置・作業小屋 / 電気工事 10万円～30万円 / 独立基礎（束石基礎）5万円～15万円、布基礎 15万円～30万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "Souba 70万..150万 equals the source's smallest band (4.5畳 70万～150万円) and overlaps its 50万～100万円 simple shed band. Caveat: 1坪 is about 2畳, smaller than the source's 4.5畳 band; souba says 1坪以上 with insulation and wiring, so scope is close. Source covers 工務店-built 小屋, not a steel 収納庫 product."
+  },
+  {
+   "id": "ofuro_kanso_oidaki_ume",
+   "work": "浴室乾燥機 同等品交換",
+   "unit": "一式",
+   "min": 80000,
+   "avg": 110000,
+   "max": 150000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモアメディア",
+     "url": "https://meetsmore.com/services/bathroom-dryer-installation/media/115346",
+     "as_of": "2025-03-24",
+     "quoted": "本体交換 電気式 80,000〜100,000円、ガス式 100,000〜150,000円(工事込みで電気式100,000円以下、ガス式100,000円以上)",
+     "unit_matches": true
+    },
+    {
+     "source": "東京ガス すむたす",
+     "url": "https://www.sunrefre.jp/sumutano/?p=17346",
+     "as_of": "2026-07-24",
+     "quoted": "既存からの交換 基本工事費(税込) 電気式30,800円、温水式(ガス式)37,400円",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典の8万〜15万円は souba 8万〜15万円とほぼ一致"
+  },
+  {
+   "id": "ofuro_kanso_oidaki",
+   "work": "給湯器交換（追い焚き対応へ）",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 290000,
+   "max": 400000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/magazine/1054/",
+     "as_of": "2026-09-18",
+     "quoted": "ガス給湯＋追い焚き(24号) 10.3万円〜(本体+工事、2025年1月時点) / オート・フルオート 9.7万円〜19.5万円(2026年9月時点)",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は同型の交換で9.7万〜19.5万円、souba 20万〜40万円は上。給湯専用からの追い焚き配管新設を含む分だけ範囲が違う"
+  },
+  {
+   "id": "ofuro_kanso_oidaki_matsu",
+   "work": "ガス温水式浴室乾燥機 後付け（高出力）",
+   "unit": "一式",
+   "min": 350000,
+   "avg": 480000,
+   "max": 650000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモアメディア",
+     "url": "https://meetsmore.com/services/bathroom-dryer-installation/media/105791",
+     "as_of": "2025-07-31",
+     "quoted": "後付け(本体+工事) ガス式 壁掛け 約9万円～20万円、天井埋め込み 約9.8万円～20万円。熱源機との接続工事が別途必要になることがあります",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は熱源機の交換・連携を含まない。souba 35万〜65万円は熱源機込みの範囲で数値の重なりなし"
+  },
+  {
+   "id": "sec_camera_total_ume",
+   "work": "戸建・防犯カメラ1台（自社運用）",
+   "unit": "一式",
+   "min": 80000,
+   "avg": 130000,
+   "max": 200000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "アイミツ",
+     "url": "https://imitsu.jp/cost/electrical_work/article/trader-surveillancecamera",
+     "as_of": "2026-10-05",
+     "quoted": "屋内用は10万〜20万円、屋外用は15万〜30万円が1台あたりの設置費用相場(周辺機器と工事費込み)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモアメディア",
+     "url": "https://meetsmore.com/services/security-camera-installation/media/215351",
+     "as_of": "2024-06-28",
+     "quoted": "防犯カメラの設置にかかる費用の相場は、1台当たり15万～40万円です",
+     "unit_matches": true
+    }
+   ],
+   "note": "屋外1台の出典は15万〜40万円で souba 8万〜20万円は下寄り、重なりは15万〜20万円"
+  },
+  {
+   "id": "sec_camera_total",
+   "work": "戸建・防犯カメラ4台（自社運用）",
+   "unit": "一式",
+   "min": 250000,
+   "avg": 400000,
+   "max": 600000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "アイミツ",
+     "url": "https://imitsu.jp/cost/electrical_work/article/trader-surveillancecamera",
+     "as_of": "2026-10-05",
+     "quoted": "B社 コンビニ設置 19万円(税込)(カメラ4台、録画機、工事費など) / 台数が少ないほど1台あたりの設置単価は高額になる傾向",
+     "unit_matches": true
+    }
+   ],
+   "note": "4台の総額は事例1件(19万円)のみで souba 25万〜60万円の下。範囲として示す出典なし"
+  },
+  {
+   "id": "sec_camera_total_matsu",
+   "work": "店舗・8台フル防犯（飲食/小売）",
+   "unit": "一式",
+   "min": 600000,
+   "avg": 950000,
+   "max": 1500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "アイミツ",
+     "url": "https://imitsu.jp/matome/electrical_work/4459511169322293",
+     "as_of": "2026-08-28",
+     "quoted": "業務用本体 1台あたり2万～10万円程度 / 録画機器 2万〜20万円 / 屋内作業費用 10万~50万円程度、屋外工事 50万～70万円程度",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は項目別のみ。8台で足すと概ね28万〜150万円(当方の計算)で souba 60万〜150万円と重なるが総額の記載はない"
+  },
+  {
+   "id": "shisetsu_pool_ume",
+   "work": "ジャグジー・室内スパ（小型）",
+   "unit": "一式",
+   "min": 1500000,
+   "avg": 2500000,
+   "max": 4000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "現代ビジネス(講談社)",
+     "url": "https://gendai.media/articles/-/129349",
+     "as_of": "2024-05-24",
+     "quoted": "ジャグジーの浴槽そのものと、周囲の囲み、そして浴槽に上がっていくステップなどを含めてだいたい100万円くらいです",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典の約100万円は souba 150万〜400万円の下限より下"
+  },
+  {
+   "id": "shisetsu_pool",
+   "work": "屋外プール（コンパクト・5×3m）",
+   "unit": "一式",
+   "min": 4000000,
+   "avg": 6500000,
+   "max": 9000000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "家づくりのとびら(CREX)",
+     "url": "https://crexgroup.com/ja/home-building/planning/custom-home-pool-cost-pros-cons/",
+     "as_of": "2025-11-17",
+     "quoted": "初期費用の合計(一般的な家庭用サイズ 3m×7m程度) 350万円～1,500万円以上 / FRP製本体 200万円～500万円程度",
+     "unit_matches": true
+    },
+    {
+     "source": "家づくりのとびら(CREX)",
+     "url": "https://crexgroup.com/ja/home-building/planning/my-home-pool-regret-cost/",
+     "as_of": "2025-11-16",
+     "quoted": "置き型(ユニット)プール 150万円～500万円(工事費込み) / 埋め込み式 300万円～1,000万円以上",
+     "unit_matches": true
+    }
+   ],
+   "note": "souba 400万〜900万円は出典の範囲内"
+  },
+  {
+   "id": "shisetsu_pool_matsu",
+   "work": "室内プール（建屋込み）",
+   "unit": "一式",
+   "min": 25000000,
+   "avg": 40000000,
+   "max": 60000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "Fixr, How much does it cost to install an indoor swimming pool?",
+     "url": "https://fixr.com/costs/indoor-swimming-pool-installation",
+     "as_of": "2025-01-31",
+     "quoted": "Indoor pool costs range from $40,000 to $200,000, with a national average of $95,000. (12' x 24' pool with an existing structure; higher-end projects with a new structure can reach about $350,000)",
+     "unit_matches": true
+    },
+    {
+     "source": "家づくり比較なび (CREX GROUP) 注文住宅のプール費用",
+     "url": "https://crexgroup.com/ja/home-building/planning/custom-home-pool-cost-pros-cons/",
+     "as_of": "2025-11-17",
+     "quoted": "初期費用(合計): 350万円～1,500万円以上 / プール本体: 200万円～1,000万円以上 / 施工費用: 150万円～500万円以上 / 年間維持費: 15万円～40万円以上（3m×7m程度の家庭用プール）",
+     "unit_matches": false
+    }
+   ],
+   "note": "No Japanese source with an indoor pool including its building was found. The US source is in USD: souba ¥2,500万..¥6,000万 is roughly $165k..$400k at about 150 JPY/USD (conversion is ours, not on the page), which overlaps only the top of Fixr's $40k..$200k and its about $350,000 new-structure case. The Japanese source covers an outdoor 3m×7m pool without building (350万～1,500万円以上), a different scope; its 年間維持費 15万～40万円以上 sits inside the note's ¥30-150万 only at the low end."
+  },
+  {
+   "id": "shoji_fusuma_ume",
+   "work": "障子・強化紙張替え（標準4枚）",
+   "unit": "一式",
+   "min": 12000,
+   "avg": 18000,
+   "max": 24000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモアメディア",
+     "url": "https://meetsmore.com/services/shoji-exchange/media/258623",
+     "as_of": "2025-05-21",
+     "quoted": "専門業者 障子1枚あたり2,700円～9,400円 / ホームセンター 強力紙 中・腰高 6,000円前後、大・掃き出し 6,500円前後",
+     "unit_matches": false
+    }
+   ],
+   "note": "4枚換算で約1.1万〜3.8万円、souba 1.2万〜2.4万円は内側"
+  },
+  {
+   "id": "shoji_fusuma_work",
+   "work": "ふすま・上等紙張替え（標準4枚）",
+   "unit": "一式",
+   "min": 24000,
+   "avg": 36000,
+   "max": 48000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモアメディア",
+     "url": "https://meetsmore.com/services/fusuma-exchange/media/133861",
+     "as_of": "2025-07-31",
+     "quoted": "上新鳥の子 2,000～3,000円/枚、鳥の子 2,000～4,000円/枚、中級織物 4,500円～6,000円/枚、上級織物 15,000～25,000円/枚",
+     "unit_matches": false
+    }
+   ],
+   "note": "souba 1枚6,000〜12,000円相当。中級は出典4,500〜6,000円で souba は上寄り。上等紙の区分が出典にない"
+  },
+  {
+   "id": "shoji_fusuma_matsu",
+   "work": "ふすま・鳥の子紙張替え（4枚・高級）",
+   "unit": "一式",
+   "min": 60000,
+   "avg": 90000,
+   "max": 120000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモアメディア",
+     "url": "https://meetsmore.com/services/fusuma-exchange/media/133861",
+     "as_of": "2025-07-31",
+     "quoted": "本鳥の子 10,000～25,000円/枚",
+     "unit_matches": false
+    }
+   ],
+   "note": "4枚換算4万〜10万円、souba 6万〜12万円(1枚1.5万〜3万円)と大きく重なる"
+  },
+  {
+   "id": "shokusai_zoen_ume",
+   "work": "庭木剪定・1本単位",
+   "unit": "一式",
+   "min": 5000,
+   "avg": 12000,
+   "max": 25000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケットマガジン",
+     "url": "https://curama.jp/gardener/magazine/281/",
+     "as_of": "2026-08-19",
+     "quoted": "中木(3〜5m) 5,000〜9,000円(1本あたり、2024年9月時点)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア(横浜市磯子区 庭の手入れ)",
+     "url": "https://meetsmore.com/t/gardening/kanagawa/yokohama/isogo",
+     "as_of": "2026-10-18",
+     "quoted": "中木(3〜5m) 5,000〜10,000円、高木(5m以上) 10,000〜25,000円",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典の5,000〜10,000円は souba 5,000〜25,000円の内側(souba 上限は高木寄り)"
+  },
+  {
+   "id": "shokusai_zoen",
+   "work": "年間管理契約・標準（年4回剪定）",
+   "unit": "一式",
+   "min": 80000,
+   "avg": 150000,
+   "max": 250000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケットマガジン 庭木の剪定料金",
+     "url": "https://curama.jp/magazine/281/",
+     "as_of": "2026-08-19",
+     "quoted": "中木（高さ3～5m未満） 5,000円～9,000円 / 高木（高さ5～7m未満） 1.3万円～2万円（2024年9月時点） / ホームセンター 中木 8,000円/本 高木 20,000円/本 / マツは別途見積もり / 年間管理の記載なし",
+     "unit_matches": false
+    },
+    {
+     "source": "ミツモア 庭木の剪定料金相場レポート",
+     "url": "https://meetsmore.com/services/tree-trimming/media/271251",
+     "as_of": "2026-08-25",
+     "quoted": "立ち木 3〜4m 4,473円 / 4〜5m 5,979円 / 5〜6m 8,774円 / 6〜7m 12,758円；マツ 2〜3m 16,944円 / 3〜4m 27,182円 / 4〜5m 41,646円（目安幅上限 54,591円）（2025年4月〜2026年3月成約5,748件）",
+     "unit_matches": false
+    },
+    {
+     "source": "植木屋あきば 定期管理契約費用",
+     "url": "https://uekiya-akiba.com/archives/1850",
+     "as_of": "2026-05-26",
+     "quoted": "戸建てで年5万〜15万円 / 標準的な庭 庭木10本前後・30㎡前後 年2〜3回 8〜12万円 / 緑多めの庭 庭木15本以上・40㎡以上 年3〜4回 12〜15万円 / 高木4本・松1本・年3回剪定＋消毒＋草刈り 12〜15万円",
+     "unit_matches": true
+    },
+    {
+     "source": "にわくら 庭の手入れの年間費用",
+     "url": "https://niwakura.com/blog/garden-maintenance-annual-cost-guide",
+     "as_of": "2026-10-08",
+     "quoted": "全てを業者に依頼すると、年間で10万〜40万円程度（庭50〜100平米、庭木5〜10本） / 全て業者に依頼すると約15万円/年の例",
+     "unit_matches": true
+    },
+    {
+     "source": "セーフリー 造園費用の相場",
+     "url": "https://safely.co.jp/gp/gardening-category/recommend/landscaping-market-price/",
+     "as_of": "2025-11-08",
+     "quoted": "アフターメンテナンス 年間5万〜10万円 / 中木（3〜5m未満）4,500〜9,000円 / 高木（5〜7m未満）9,000〜1万7,000円",
+     "unit_matches": true
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. 行本体(年間管理 30坪庭・年4回・剪定+施肥+消毒+草取り)は、年間管理の公開値 植木屋あきば 年3〜4回 12〜15万円、にわくら 全部業者で 10〜40万円(例 約15万円)、セーフリー 5〜10万円と比べて、souba の 8〜25万円(平均15万)は範囲内なので KEEP。30坪(約100㎡)はにわくらの前提 50〜100㎡と同等。danger 37.5万円はにわくら上限 40万にほぼ並び、意味は保つ。前回の『note の1本あたり単価が公開値の約2倍』という指摘は確認できた。note の 中木 ¥1〜2.5万 に対し公開値は 4,473〜9,000円(ミツモア 3〜5m 平均、くらしのマーケット、セーフリー、ホームセンター 8,000円)で約2〜3倍。高木 ¥3〜10万 に対し 0.88〜2万円(ミツモア 5〜7m 平均 8,774〜12,758円、くらしのマーケット 1.3〜2万、セーフリー 0.9〜1.7万)で 2〜5倍以上。松 ¥5〜20万 に対しミツモアのマツ平均 9,559〜41,646円(上限 54,591円)で、下限からして約2倍以上。note は『中木 0.5〜1万、高木 1〜2万、松 1〜5万(2〜5m)』程度に直すべき。範囲外の付記: 兄弟行 shokusai_zoen_ume(中木1本 3m級 5,000〜25,000円、平均12,000円)も、上限と平均が同じ公開値(3〜4m 平均 4,473円、目安幅上限 6,529円、くらしのマーケット 5,000〜9,000円)を上回る。別途点検を勧める。"
+  },
+  {
+   "id": "shokusai_zoen_matsu",
+   "work": "和風庭園（茶庭・坪庭）",
+   "unit": "一式",
+   "min": 1500000,
+   "avg": 3000000,
+   "max": 5000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "リフォーム比較なび(CREX)",
+     "url": "https://crexgroup.com/ja/reform/garden-reform/garden-reform-cost-guide/",
+     "as_of": "2026-02-04",
+     "quoted": "庭をおしゃれにデザイン(和風庭園を含む) 50万円～300万円以上 / 中庭・坪庭 20万円～100万円程度、和風の坪庭 20万～80万円程度、水盤・蹲 30万円～",
+     "unit_matches": true
+    }
+   ],
+   "note": "坪庭は出典20万〜100万円で souba 150万〜500万円は上。和風庭園の50万〜300万円以上とは150万〜300万円で重なる"
+  },
+  {
+   "id": "shomei_design_ume",
+   "work": "ダウンライト配列（リビング）",
+   "unit": "一式",
+   "min": 150000,
+   "avg": 270000,
+   "max": 400000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "リフォーム比較なび(CREX)",
+     "url": "https://crexgroup.com/ja/reform/renovation/downlight-reform-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "12畳リビングに8箇所増設し調光スイッチも設置 約191,000円～ / 1箇所増設 約15,000円～30,000円程度",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典の約19.1万円〜は souba 15万〜40万円の内側"
+  },
+  {
+   "id": "shomei_design",
+   "work": "コーブ照明（建築化照明）",
+   "unit": "一式",
+   "min": 400000,
+   "avg": 750000,
+   "max": 1200000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "at home(アットホーム)",
+     "url": "https://www.athome.co.jp/contents/custom/build-design/light/",
+     "as_of": "2025-07-21",
+     "quoted": "ライン照明(建築化照明) 一般的には10万円～30万円程度、60万円以上になることも",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典10万〜30万円(〜60万円超)に対し souba 40万〜120万円は上寄り。souba は天井造作込み"
+  },
+  {
+   "id": "shomei_design_matsu",
+   "work": "戸建全室の照明デザイン（建築設計連動）",
+   "unit": "一式",
+   "min": 1500000,
+   "avg": 2800000,
+   "max": 5000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "比較ビズ まとめ 照明デザインの費用相場",
+     "url": "https://www.biz.ne.jp/matome/2008523/",
+     "as_of": "2025-05-13",
+     "quoted": "小規模プロジェクト：10万円〜50万円 / 中規模プロジェクト：50万円〜200万円（レストランやギャラリー） / 大規模プロジェクト：200万円以上（大型商業施設や高級住宅）",
+     "unit_matches": true
+    },
+    {
+     "source": "リフォーム比較プロ (CREX GROUP) ダウンライトリフォームの費用",
+     "url": "https://crexgroup.com/ja/reform/renovation/downlight-reform-cost/",
+     "as_of": "2025-12-18",
+     "quoted": "増設（1箇所）約15,000円～30,000円 / 12畳に8箇所増設＋調光スイッチ設置：約191,000円～",
+     "unit_matches": false
+    }
+   ],
+   "note": "Souba ¥150万..¥500万 overlaps the source's 大規模 200万円以上 band, the only band naming 高級住宅, and the top of 中規模 50万～200万円; but the bands are for lighting design projects in general, not a whole-house residential scope, and give no upper bound. No fetched page states a whole-house residential lighting total. Downlight per-spot costs are context only."
+  },
+  {
+   "id": "smart_home_iot_ume",
+   "work": "スマートロック追加（玄関）",
+   "unit": "一式",
+   "min": 20000,
+   "avg": 40000,
+   "max": 60000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモアメディア 鍵交換",
+     "url": "https://meetsmore.com/services/lock-exchange/media/84690",
+     "as_of": "2024-06-28",
+     "quoted": "商品本体の価格帯は幅広く、10,000〜50,000円くらい / シリンダーや穴あけなどの工事が必要となる場合は、およそ3,000〜5,000円が相場",
+     "unit_matches": true
+    },
+    {
+     "source": "くらしのマーケットマガジン スマートロック",
+     "url": "https://curama.jp/locksmith/magazine/2991/",
+     "as_of": "2026-08-27",
+     "quoted": "SwitchBot ¥11,980 / SwitchBot ロック Pro ¥22,980 / AEGIS GATE ¥36,980 / Flassa 5D ¥58,880 / Flassa 1J ¥64,680（本体価格）",
+     "unit_matches": false
+    },
+    {
+     "source": "くらしのマーケット スマートロック設置(事業者A)",
+     "url": "https://curama.jp/locksmith/SER609984517/",
+     "as_of": "2026-10-18",
+     "quoted": "ドアの補助鍵の取り付け ¥8,000 / 箇所（鍵などの防犯機器はお客様が用意）",
+     "unit_matches": false
+    },
+    {
+     "source": "くらしのマーケット スマートロック設置(事業者B)",
+     "url": "https://curama.jp/locksmith/SER410408928/",
+     "as_of": "2026-10-18",
+     "quoted": "ドアの補助鍵の取り付け ¥14,000 / 箇所（本体は別途商品代）",
+     "unit_matches": false
+    },
+    {
+     "source": "くらしのマーケット スマートキー取り付け(事業者C)",
+     "url": "https://curama.jp/locksmith/SER218880524/",
+     "as_of": "2026-10-18",
+     "quoted": "1箇所 ¥13,000（機器はお客様ご自身でご用意）",
+     "unit_matches": false
+    },
+    {
+     "source": "みんなの楽々",
+     "url": "https://minnano-rakuraku.com/contents/smartlock-2250/",
+     "as_of": "2023-04-17",
+     "quoted": "スマートロックの相場は1万〜5万円前後と製品によって幅があり、取り付け方法によっては工事費用が別途",
+     "unit_matches": false
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. souba の範囲は『Sesame/Qrio等 + 既存錠への後付け』で、本体+業者による取り付けの総額を意味する。本体は 1.2〜3.7万円(SwitchBot 11,980円〜AEGIS GATE 36,980円、ミツモア 1〜5万円)、取り付け作業は くらしのマーケットの3事業者で 8,000〜14,000円/箇所、穴あけ等の工事は 3,000〜5,000円(ミツモア)。足し上げると約2万〜5.6万円。本格工事型の Flassa(5.9〜6.5万円)を業者取り付けしても約8万円で、souba の 6〜20万円(平均11万)は、後付け型では下限ですら公開の積み上げ上限を超える。提案値: min 20,000 = SwitchBot 11,980 + 取り付け 8,000、avg 40,000 = ロック Pro 22,980 + 取り付け 13,000〜14,000、max 60,000 = AEGIS GATE 36,980 + 14,000 + 穴あけ 5,000(約5.6万)。danger 300,000 は根拠のない水準で、提案 max の約1.7倍の 100,000(本格工事型 Flassa の業者取り付け約8万円をも上回る線)を提案。note の『ロック¥6-20万』も同じ理由で直すべき。",
+   "changed_in": "2.3.0",
+   "previous": {
+    "version": "2.2.0",
+    "min": 60000,
+    "avg": 110000,
+    "max": 200000
+   }
+  },
+  {
+   "id": "smart_home_iot",
+   "work": "全室スマートエアコン化",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 380000,
+   "max": 600000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "家づくり比較なび (CREX GROUP) 注文住宅でスマートホームを実現",
+     "url": "https://crexgroup.com/ja/home-building/planning/custom-home-smart-home-guide/",
+     "as_of": "2025-12-18",
+     "quoted": "防犯・省エネなど目的を絞った導入：10万円～50万円程度 / スマートリモコンは1万円前後",
+     "unit_matches": true
+    },
+    {
+     "source": "ハウスケアラボ エアコンをスマホで操作する最新アプリ＆主要メーカー対応徹底比較ガイド",
+     "url": "https://lifestyle.assist-all.co.jp/aircon-smartphone-apps-comparison-guide/",
+     "as_of": "2026-04-27",
+     "quoted": "Wi-Fi内蔵エアコン（本体）: 約10万～25万円程度 / スマートリモコンの後付け: 約5,000～13,000円前後 / 後付けスマートリモコンの設置（機器取付とアプリ初期設定）: 8,000～25,000円（税込） / Wi-Fi対応エアコンの新設（既設撤去と新規設置）: 20,000～50,000円（税込）",
+     "unit_matches": false
+    }
+   ],
+   "note": "Souba ¥20万..¥60万 overlaps the source's purpose-limited band 10万～50万円. Per-unit figures bracket the row depending on scope: four smart remotes with install would be roughly 5万..15万 (below souba), four Wi-Fi aircon replacements roughly 48万..120万 (above); these products are our arithmetic, not on the page. Souba scope (remotes only vs new units) is not stated, so partly."
+  },
+  {
+   "id": "smart_home_iot_matsu",
+   "work": "戸建全室スマートホーム化",
+   "unit": "一式",
+   "min": 1000000,
+   "avg": 1900000,
+   "max": 3500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "家づくり比較なび (CREX GROUP) 注文住宅でスマートホームを実現",
+     "url": "https://crexgroup.com/ja/home-building/planning/custom-home-smart-home-guide/",
+     "as_of": "2025-12-18",
+     "quoted": "家全体のフルスマートホーム化：100万円以上、場合により300万円～500万円以上 / スタンダードプラン：80万円 ～ 200万円 / プレミアムプラン：200万円 ～ 500万円以上",
+     "unit_matches": true
+    }
+   ],
+   "note": "Souba ¥100万..¥350万 (avg ¥190万) sits inside the source's 100万円以上 full-home figure and spans its スタンダード 80万～200万円 and lower プレミアム 200万～500万円以上 bands. Source is a new-build guide; retrofit may cost more."
+  },
+  {
+   "id": "toko_shuri_ume",
+   "work": "床鳴り部分注入補修",
+   "unit": "一式",
+   "min": 30000,
+   "avg": 55000,
+   "max": 80000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "くらしのマーケット(床鳴り補修)",
+     "url": "https://curama.jp/floor-noise-repair/",
+     "as_of": "2026-08",
+     "quoted": "床鳴り補修 8,000円〜25,000円程度、最高35,000円(単位の記載なし)",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は掲載1件あたり0.8万〜2.5万円。1〜3箇所でも souba 3万〜8万円は上寄り"
+  },
+  {
+   "id": "toko_shuri",
+   "work": "フローリング部屋全体張替（重ね張り）",
+   "unit": "一式",
+   "min": 120000,
+   "avg": 200000,
+   "max": 280000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモアメディア",
+     "url": "https://meetsmore.com/services/floor-exchange/media/91229",
+     "as_of": "2025-04-22",
+     "quoted": "6畳 上張り(重ね張り) 複合 70,000〜120,000円、無垢 105,000〜175,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "リフォーム比較なび(CREX)",
+     "url": "https://crexgroup.com/ja/reform/livingroom-reform/floor-renovation-cost-average/",
+     "as_of": "2026-02-04",
+     "quoted": "6畳 重ね張り 約6万円～20万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典6万〜20万円に対し souba 12万〜28万円は上寄り、重なりは12万〜20万円"
+  },
+  {
+   "id": "toko_shuri_matsu",
+   "work": "フローリング全面張替（既存撤去・床下対応）",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 350000,
+   "max": 500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモアメディア",
+     "url": "https://meetsmore.com/services/floor-exchange/media/91229",
+     "as_of": "2025-04-22",
+     "quoted": "6畳 張り替え 複合 115,000〜165,000円、無垢 150,000〜220,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "リフォーム比較なび(CREX)",
+     "url": "https://crexgroup.com/ja/reform/livingroom-reform/floor-renovation-cost-average/",
+     "as_of": "2026-02-04",
+     "quoted": "6畳 張り替え 約8万円～25万円(下地の補修が必要な場合は別途)",
+     "unit_matches": true
+    }
+   ],
+   "note": "出典8万〜25万円は下地補修別。souba 20万〜50万円は下地込みで上寄り、重なりは20万〜25万円"
+  },
+  {
+   "id": "tokushuseiso_ume",
+   "work": "消臭のみ（オゾン処理）",
+   "unit": "一式",
+   "min": 50000,
+   "avg": 90000,
+   "max": 150000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモアメディア",
+     "url": "https://meetsmore.com/services/special-cleaning/media/185863",
+     "as_of": "2024-06-28",
+     "quoted": "オゾン脱臭 1日3万円～ / 消臭・除菌処理 1万円～",
+     "unit_matches": false
+    }
+   ],
+   "note": "出典は日額。数日で souba 5万〜15万円に届くが1部屋一式の範囲ではない"
+  },
+  {
+   "id": "tokushuseiso",
+   "work": "ゴミ屋敷清掃（1K・腰高ゴミ）",
+   "unit": "一式",
+   "min": 50000,
+   "avg": 150000,
+   "max": 300000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケットマガジン ゴミ屋敷",
+     "url": "https://curama.jp/hoarding-cleanup/magazine/373/",
+     "as_of": "2024-09-30",
+     "quoted": "1R、1K 3万円〜5万円（床から約50cm(ひざ)まで） / ワンルームマンションの天井まで埋まっている 5～20万円",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア ゴミ屋敷",
+     "url": "https://meetsmore.com/services/hoarding-cleanup/media/113297",
+     "as_of": "2025-07-16",
+     "quoted": "1Rの事例 料金7万円 / 10～20㎡（2tトラック約2台分）80,000～100,000円 / 20㎡～（2tトラック約3台分以上）117,000～150,000円 / ハウスクリーニング 1R/1K 27,500～35,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "片付け堂 ゴミ屋敷の片付け費用",
+     "url": "https://www.katazukedou.com/lab/hoarding_house/18",
+     "as_of": "2021-06-10",
+     "quoted": "ワンルーム・膝ぐらいまで 3～5万円～ / ワンルーム・天井近くまで 5～10万円～ / 1K・1R 3万5,000円～",
+     "unit_matches": true
+    },
+    {
+     "source": "まごのて 部屋の片付け・ゴミ屋敷の費用",
+     "url": "https://www.osoujiyasan.jp/gomiyashiki/service/",
+     "as_of": "2026-10",
+     "quoted": "単身用（1R・1K・1DK・1LDK）多いのは税別20万円前後、次に多いのは税別25万～30万円前後 / 1K軽度 税別58,000円 / 1K選別＋清掃 税別267,000円 / 1K 税別340,000円 / 1R重度 税別1,010,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "ゴミ屋敷ハンター 料金表",
+     "url": "https://g03-hunter.com/price/",
+     "as_of": "2026-10-18",
+     "quoted": "1R/1K 基本料金 33,000円～（税込）",
+     "unit_matches": true
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. 1K の腰高ゴミの片付けは、ひざまで 3〜5万円と天井まで 5〜20万円(くらしのマーケット)、5〜10万円〜(片付け堂)の間にあたる。ミツモアの物量別では 10〜20㎡で 8〜10万円、20㎡以上で 11.7〜15万円、ハウスクリーニング 1K 2.75〜3.5万円を足すと約11〜18.5万円。分別と清掃まで含む実務会社のまごのては 単身用で多いのは20万円前後、25〜30万円、1K 選別＋清掃 26.7万円。souba の 20〜80万円(平均45万)は、独立した3件(くらしのマーケット、ミツモア、片付け堂)が上限としている 15〜20万円を下限に置いており、平均・上限とも高い。まごのても上限は 34万円(重度の 1R 101万は別格)。提案値: min 50,000 = 天井までの下限 5万(くらしのマーケット、片付け堂)とまごのて 1K軽度 5.8万、avg 150,000 = ミツモア積み上げ 11〜18.5万の中央付近、max 300,000 = まごのて 単身 25〜30万、1K 選別＋清掃 26.7万。danger 1,200,000 は重度 1R の実例(101万)すら超える水準で、腰高 1K の過大請求の線としては高すぎる。まごのての 1K 最高例 34万を明確に超える 500,000 を提案。",
+   "changed_in": "2.3.0",
+   "previous": {
+    "version": "2.2.0",
+    "min": 200000,
+    "avg": 450000,
+    "max": 800000
+   }
+  },
+  {
+   "id": "tokushuseiso_matsu",
+   "work": "事件現場清掃（警察検証後）",
+   "unit": "一式",
+   "min": 300000,
+   "avg": 700000,
+   "max": 1500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "アシストライフスタイル",
+     "url": "https://lifestyle.assist-all.co.jp/?p=9722",
+     "as_of": "2025-06-25",
+     "quoted": "事故物件 約80,000～300,000円(血液・体液の除去・消毒)",
+     "unit_matches": true
+    },
+    {
+     "source": "いえーる(e-estate)",
+     "url": "https://e-estate.jp/media/?p=7623",
+     "as_of": "2026-09-11",
+     "quoted": "費用の目安は5万〜60万円(特殊清掃全般、事件現場の区分なし)",
+     "unit_matches": true
+    }
+   ],
+   "note": "公開相場は事故物件で8〜30万、特殊清掃全般で5〜60万。soubaは30〜150万と上振れ、重なりは30〜60万のみ。事件現場に限った公開相場は見つからず"
+  },
+  {
+   "id": "uri_riyo_ume",
+   "work": "簡易雨水タンク（200L・庭散水用）",
+   "unit": "一式",
+   "min": 50000,
+   "avg": 90000,
+   "max": 150000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "調布市 雨水浸透ます・雨水タンク設置助成 概要",
+     "url": "https://www.city.chofu.lg.jp/documents/12075/gaiyou.pdf",
+     "as_of": "2026-10-18",
+     "quoted": "例2 タンク・接続部品・架台を購入、業者が設置 購入・設置費用83,000円(税抜)",
+     "unit_matches": true
+    },
+    {
+     "source": "杉並区 雨水タンク案内",
+     "url": "https://www.city.suginami.tokyo.jp/_res/projects/default_project/_page_/001/093/677/r060401_usuitank.pdf",
+     "as_of": "2026-10-18",
+     "quoted": "価格は１万円～１０万円ほどです。(本体、設置費の記載なし)",
+     "unit_matches": false
+    }
+   ],
+   "note": "業者設置例8.3万円がsouba 5〜15万(平均9万)の中。調布例は容量の明記なし"
+  },
+  {
+   "id": "uri_riyo",
+   "work": "災害時用備蓄雨水タンク",
+   "unit": "一式",
+   "min": 250000,
+   "avg": 450000,
+   "max": 700000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "三栄(SANEI) 雨水利用ガイド",
+     "url": "https://www.sanei.ltd/library/products/usui/usui-guide-bcf.pdf",
+     "as_of": "2023-05",
+     "quoted": "EC2011S-1000L(水道水補給なし) 1000L ¥680,000(税別、別途工事費・送料が必要)",
+     "unit_matches": false
+    }
+   ],
+   "note": "メーカー1000L地上型は本体定価だけで68万円とsouba上限70万に近い。工事込みならsoubaは低め。安価な汎用タンク構成の公開相場は見つからず"
+  },
+  {
+   "id": "uri_riyo_matsu",
+   "work": "大型雨水タンク（1500L・地中埋設）",
+   "unit": "一式",
+   "min": 500000,
+   "avg": 900000,
+   "max": 1500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "三栄(SANEI) 雨水利用ガイド",
+     "url": "https://www.sanei.ltd/library/products/usui/usui-guide-bcf.pdf",
+     "as_of": "2023-05",
+     "quoted": "EC2101HS-1200L 1200L 雨水タンク ¥1,500,000(税別、地下埋設型・水道水併用型)",
+     "unit_matches": false
+    }
+   ],
+   "note": "メーカー地下埋設1200Lの本体定価がsouba上限150万と同額、工事費は別途。soubaは本メーカー基準では低い。メーカー1社の定価のみで市場相場ではない"
+  },
+  {
+   "id": "wine_cellar_ume",
+   "work": "30本収納コンパクト・据置設置",
+   "unit": "一式",
+   "min": 130000,
+   "avg": 220000,
+   "max": 320000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ENECHANGE",
+     "url": "https://enechange.jp/articles/wine-cellar-cost",
+     "as_of": "2018-04-05",
+     "quoted": "通常2～8万円程度の価格帯で販売されています。(本数別の内訳なし、設置費なし)",
+     "unit_matches": false
+    },
+    {
+     "source": "ユーロカーブ 2024カタログ(delivery-wine.net)",
+     "url": "https://www.delivery-wine.net/wc/eurocave/eurocave2024.pdf",
+     "as_of": "2024-02-15",
+     "quoted": "Compact59 V059M 38本 ¥561,000(税込)",
+     "unit_matches": false
+    }
+   ],
+   "note": "量販品(2〜8万)はsouba下限13万より下、輸入高級機38本(56.1万)は上限32万より上。グレード次第で両側に外れる。設置費込みの公開相場はなし"
+  },
+  {
+   "id": "wine_cellar",
+   "work": "300本収納・据置（上位機）",
+   "unit": "一式",
+   "min": 600000,
+   "avg": 950000,
+   "max": 1500000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ユーロカーブ 2024カタログ(delivery-wine.net)",
+     "url": "https://www.delivery-wine.net/wc/eurocave/eurocave2024.pdf",
+     "as_of": "2024-02-15",
+     "quoted": "La Première-L-T-STD 213本 ¥738,100(税込) / La Première-L-T-PTHF 213本 ¥771,100(税込)",
+     "unit_matches": false
+    }
+   ],
+   "note": "カタログ最大は213本で300本機の掲載なし。213本上位機74〜77万はsouba 60〜150万の中だが本数と設置費の範囲が異なる"
+  },
+  {
+   "id": "wine_cellar_matsu",
+   "work": "本格ワインセラールーム（1500本・8畳）",
+   "unit": "一式",
+   "min": 4000000,
+   "avg": 6500000,
+   "max": 9000000,
+   "verdict": "none",
+   "sources": [],
+   "note": "検索4回。セラールームを造る費用の日本語の公開値は見つからなかった（冷蔵庫型セラーの本体価格だけ）。"
+  },
+  {
+   "id": "zenkanki_jokuki_ume",
+   "work": "業務用除湿機（地下室・倉庫）",
+   "unit": "一式",
+   "min": 300000,
+   "avg": 600000,
+   "max": 1000000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ビックカメラ ナカトミ DM-15",
+     "url": "https://www.biccamera.com/bc/item/1679701/",
+     "as_of": "2026-10-18",
+     "quoted": "DM-15 除湿機 [木造33畳まで /鉄筋61畳まで /コンプレッサー方式] 148,500円（販売を終了しました（生産完了））",
+     "unit_matches": false
+    }
+   ],
+   "note": "手に入った業務用除湿機の値は、置き型機の本体 14.85万円（生産完了）だけ。souba の 30〜100万円は設置込みの据付機なので作業範囲が違い、この値は souba より低い。ダイキン・コロナの据付機の公開価格は見つからなかった。"
+  },
+  {
+   "id": "zenkanki_jokuki",
+   "work": "戸建30坪・全館空調（スタンダード）",
+   "unit": "一式",
+   "min": 1800000,
+   "avg": 2500000,
+   "max": 3500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX(クレックス)",
+     "url": "https://crexgroup.com/ja/home-building/cost/builder-whole-house-ac-guide/",
+     "as_of": "2025-11-16",
+     "quoted": "30坪(約99㎡) 150万円～250万円(初期費用の目安、新築時)",
+     "unit_matches": true
+    }
+   ],
+   "note": "30坪150〜250万とsouba 180〜350万が180〜250万で重なる。出典は新築時導入で後付けはより高いと記載"
+  },
+  {
+   "id": "zenkanki_jokuki_matsu",
+   "work": "オフィス全館空調（業務用）",
+   "unit": "一式",
+   "min": 1000000,
+   "avg": 1800000,
+   "max": 3000000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ダイキン 業務用エアコン ご購入価格の目安",
+     "url": "https://www.ac.daikin.co.jp/customercenter/price/sa",
+     "as_of": "2026-10-18",
+     "quoted": "4～6馬力 一般事務所60㎡～80㎡ 70～80万円 / 8馬力以上 一般事務所110㎡以上 100～200万円（機器代金＋工事代金、1セット、室内機形状にかかわらず集計）",
+     "unit_matches": true
+    },
+    {
+     "source": "明電商事 業務用エアコンの交換費用の目安",
+     "url": "https://info-meidens.com/senryaku/2024/04/17/airconditioner-simulation/",
+     "as_of": "2026-09-24",
+     "quoted": "30坪（100㎡）5馬力（P140型）交換費用（本体代含む）100万円 / 45坪（150㎡）8馬力 150万円",
+     "unit_matches": true
+    },
+    {
+     "source": "オフィスバンク オフィス内装の費用相場",
+     "url": "https://www.officebank.co.jp/column/33635/",
+     "as_of": "2026-10-16",
+     "quoted": "業務用エアコン（天井埋め込み型）1台あたり30万円〜100万円 / 換気設備の設置・改修 20万円〜200万円",
+     "unit_matches": true
+    },
+    {
+     "source": "ビズトリー 業務用エアコンの設置工事費用",
+     "url": "https://www.biz.ne.jp/matome/2004015/",
+     "as_of": "2025-02-21",
+     "quoted": "本体と工事の総額は20万円～100万円程度 / 天井埋め込み型 総額約24万～116万円",
+     "unit_matches": false
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. 100㎡のオフィス空調は、ダイキンの成約集計(4〜6馬力 60〜80㎡ 70〜80万円、8馬力以上 110㎡以上 100〜200万円、うち 100〜150万円が42%、150〜200万円が39%)と明電商事(100㎡ 5馬力 100万円)という独立した2件が、約70〜200万円で一致する。souba の 400〜1,000万円(平均650万)は公開値の上限の2倍が下限になっている。『全館空調』としてダクトと換気設備を加える前提でも、オフィスバンクの 天井埋込 1台 30〜100万円+換気設備 20〜200万円 = 最大約300万円。提案値: min 1,000,000 = 明電商事 100㎡ 100万、ダイキン 8馬力の下限、avg 1,800,000 = ダイキン 8馬力の分布中心(約150万)にダクト・換気の追加を加味、max 3,000,000 = オフィスバンク 天井埋込上限 100万 + 換気設備上限 200万。danger 15,000,000 は根拠のない水準で、提案 max の1.5倍の 4,500,000 を提案。付記: note の『高断熱住宅前提』は住宅向けの文で、業務用の行には合わない。",
+   "changed_in": "2.3.0",
+   "previous": {
+    "version": "2.2.0",
+    "min": 4000000,
+    "avg": 6500000,
+    "max": 10000000
+   }
+  },
+  {
+   "id": "ashiyu_unit_danran_set",
+   "work": "業務用足湯 セット完成品（浴槽＋ろ過保温ユニット・最高級だんらんクラス）本体",
+   "unit": "台",
+   "min": 850000,
+   "avg": 1571000,
+   "max": 2100000,
+   "verdict": "none",
+   "sources": [],
+   "note": "検索4回（足湯2行で共用）。業務用足湯ユニットの公開価格は見つからなかった（イベント21 は価格欄が空、日刊工業の記事は家庭向けで 2.5万円）。"
+  },
+  {
+   "id": "ashiyu_roka_heater_unit",
+   "work": "業務用足湯 ろ過保温ユニット単体（浴槽含まず・ハイエンド）",
+   "unit": "台",
+   "min": 1300000,
+   "avg": 2028000,
+   "max": 2090000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ノーリツ ニュースリリース(digitalpr.jp)",
+     "url": "https://digitalpr.jp/r/73583",
+     "as_of": "2023-09-01",
+     "quoted": "ろ過昇温ポンプユニット(PSU-400ST) 価格 880,000円(税別)",
+     "unit_matches": true
+    }
+   ],
+   "note": "浴場向けの昇温ポンプユニット(ろ過ユニットは別)で足湯専用機ではない。souba 130〜209万より低いが範囲が異なる"
+  },
+  {
+   "id": "ashiyu_full_construction",
+   "work": "業務用足湯 工事一式（本体＋搬入据付＋給排水＋電源＋試運転＋防水）1基",
+   "unit": "一式",
+   "min": 1500000,
+   "avg": 3500000,
+   "max": 6500000,
+   "verdict": "none",
+   "sources": [],
+   "note": "検索4回（共用）。業務用足湯の工事一式の公開価格は見つからなかった。"
+  },
+  {
+   "id": "kagami_studio_5mm_sqm",
+   "work": "大型スタジオミラー 5mm厚 クリアミラー 単価（鏡本体・㎡）",
+   "unit": "㎡",
+   "min": 13000,
+   "avg": 18000,
+   "max": 24000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "楽天 かがみや(kagamiyasan)",
+     "url": "https://www.rakuten.co.jp/kagamiyasan/",
+     "as_of": "2026-10-18",
+     "quoted": "鏡 玄関 長方形 300mm×1500mm 5mm 12,100円 / 鏡 壁貼りミラー 450×1750mm 21,800円",
+     "unit_matches": false
+    }
+   ],
+   "note": "枚単価のみ。㎡換算(番人計算)で約2.7万/㎡とsouba上限2.4万をやや上回る。小型小売品で大型スタジオ鏡とは別物"
+  },
+  {
+   "id": "kagami_studio_per_sheet",
+   "work": "大型スタジオミラー 1000×1500前後 1枚（鏡本体・施工別）",
+   "unit": "枚",
+   "min": 28000,
+   "avg": 38000,
+   "max": 50000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "楽天 鏡屋 村松",
+     "url": "https://www.rakuten.co.jp/muramatsu-kagami/",
+     "as_of": "2026-10-18",
+     "quoted": "【DIYJUMBO】80×210cm 姿見鏡セット ジャンボ 33,800円 / 【DIYBIG】60×150cm 13,800円（厚み・磨きの記載なし）",
+     "unit_matches": false
+    },
+    {
+     "source": "くらしのマーケット 鏡の取り付け",
+     "url": "https://curama.jp/mirror-install/SER401957951/",
+     "as_of": "2026-10-18",
+     "quoted": "金額はご用意していただいた鏡を取り付ける金額です（鏡本体を含まない）",
+     "unit_matches": false
+    },
+    {
+     "source": "鏡の販売.com 大型ミラー(ダンススタジオ向け)",
+     "url": "https://www.e-kagami.com/product/768/",
+     "as_of": "2026-10-18",
+     "quoted": "90×180センチ 大型ガラスミラー 27,800円(税抜) / 税込30,580円（5ミリが一般的、厚みの明記なし）",
+     "unit_matches": true
+    }
+   ],
+   "note": "2026-10-18 second check against further sources of the same scope. 第一パスの村松の値は DIY 姿見セットで厚み・磨きが不明なので単独では弱いが、ダンススタジオ向けに売っている鏡の販売.com の 90×180cm(1.62㎡、souba の 1.5㎡より大きい)が税込 30,580円で、独立した2件の公開値(30,580円、33,800円)が souba の下限 40,000円を下回る。加えて、この行自身の一次資料である M5素板 27,900〜32,550円も下限より下にあり、兄弟行 kagami_studio_5mm_sqm の ㎡単価 13,000〜24,000円を 1.5㎡に掛けた 19,500〜36,000円とも食い違う(データセット内の不整合)。本行の範囲は『5〜6mm磨き』なので、下は 5mm、上は 6mm磨き 49,350円とするのが筋。提案値: min 28,000 = M5素板の下限 27,900、avg 38,000 = 5mm の公開値(30,580〜33,800)と 6mm磨き 49,350 の中間、max 50,000 = M6磨き 49,350。danger は提案 max の1.5倍の 75,000。注意: 公開値は小売・送料別で、磨きの仕様が souba と完全には一致しない。6mm磨きに限る行にするなら、RESCOPE として work を『6mm 磨き』にして現行値(平均49,350)を残す選択もある。くらしのマーケットの値は取り付けだけで、範囲が違う。",
+   "changed_in": "2.3.0",
+   "previous": {
+    "version": "2.2.0",
+    "min": 40000,
+    "avg": 49350,
+    "max": 60000
+   }
+  },
+  {
+   "id": "kagami_studio_full_construction",
+   "work": "大型スタジオミラー 壁面施工一式（鏡＋金物＋施工＋映像調整＋運搬）",
+   "unit": "一式",
+   "min": 300000,
+   "avg": 600000,
+   "max": 1200000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "くらしのマーケット 鏡の取り付け",
+     "url": "https://curama.jp/mirror-install/SER022547363/",
+     "as_of": "2026-10-18",
+     "quoted": "基本料金（税込）1枚あたり¥11,000(鏡は顧客用意、大型は2名〜別途対応)",
+     "unit_matches": false
+    }
+   ],
+   "note": "取付工賃のみの比較。souba内訳の施工60,000円/5枚(1.2万/枚)とは整合するが、一式の公開相場はなし"
+  },
+  {
+   "id": "ecocute_370",
+   "work": "エコキュート交換 370L フルオート",
+   "unit": "一式",
+   "min": 350000,
+   "avg": 480000,
+   "max": 580000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア",
+     "url": "https://meetsmore.com/services/eco-cute-exchange/media/194160",
+     "as_of": "2025-05-21",
+     "quoted": "エコキュートを交換する際の費用は40万円～60万円が相場です。/ パナソニック HE-S37LQ：369,000円～（工事費込み）",
+     "unit_matches": true
+    }
+   ],
+   "note": "相場40〜60万、370Lフルオートの工事込み例36.9〜46.5万がsouba 35〜58万と重なる"
+  },
+  {
+   "id": "ih_cooking_heater",
+   "work": "IHクッキングヒーター交換 ビルトイン3口",
+   "unit": "一式",
+   "min": 50000,
+   "avg": 130000,
+   "max": 220000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "交換できるくん すむたの",
+     "url": "https://www.sunrefre.jp/sumutano/ih/12998/",
+     "as_of": "2026-07-31",
+     "quoted": "本体＋設置費込みで8万円〜30万円程度 / KZ-N1H6AK 商品＋交換工事＋10年保証 83,270円",
+     "unit_matches": true
+    }
+   ],
+   "note": "公開相場8〜30万とsouba 5〜22万が8〜22万で重なる。口数の明記なし"
+  },
+  {
+   "id": "inner_window_ume",
+   "work": "内窓設置 腰窓・小窓 1箇所",
+   "unit": "1箇所",
+   "min": 40000,
+   "avg": 70000,
+   "max": 100000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX(クレックス) インプラス",
+     "url": "https://crexgroup.com/ja/reform/renovation/lixil-inplus-price-subsidy/",
+     "as_of": "2026-02-04",
+     "quoted": "腰高窓 約40,000円～80,000円(商品代、単板ガラス)、工事費 1窓あたり約25,000円～40,000円、腰高窓170×110複層ガラス例 合計約90,000円",
+     "unit_matches": true
+    }
+   ],
+   "note": "工事込み例9万円がsouba 4〜10万の中"
+  },
+  {
+   "id": "inner_window_matsu",
+   "work": "内窓設置 掃き出し窓(大) 1箇所",
+   "unit": "1箇所",
+   "min": 100000,
+   "avg": 150000,
+   "max": 200000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX(クレックス) インプラス",
+     "url": "https://crexgroup.com/ja/reform/renovation/lixil-inplus-price-subsidy/",
+     "as_of": "2026-02-04",
+     "quoted": "掃き出し窓 約70,000円～120,000円(商品代、単板ガラス)、工事費 1窓あたり約25,000円～40,000円",
+     "unit_matches": true
+    }
+   ],
+   "note": "商品代＋工事費で約9.5〜16万(番人合算)がsouba 10〜20万と重なる"
+  },
+  {
+   "id": "genkan_door_cover_ume",
+   "work": "玄関ドア カバー工法 片開き標準",
+   "unit": "一式",
+   "min": 200000,
+   "avg": 300000,
+   "max": 380000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX(クレックス) 玄関ドア",
+     "url": "https://crexgroup.com/ja/reform/entrance-reform/entrance-door-reform-cost-tips/",
+     "as_of": "2026-02-04",
+     "quoted": "カバー工法 20万円～50万円（ドア本体価格＋工事費）/ 断熱仕様の片開き 20万円～30万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "標準片開き20〜30万がsouba 20〜38万の中"
+  },
+  {
+   "id": "genkan_door_cover",
+   "work": "玄関ドア カバー工法 中級(断熱・採風)",
+   "unit": "一式",
+   "min": 300000,
+   "avg": 400000,
+   "max": 500000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX(クレックス) 玄関ドア",
+     "url": "https://crexgroup.com/ja/reform/entrance-reform/entrance-door-reform-cost-tips/",
+     "as_of": "2026-02-04",
+     "quoted": "30万円～40万円の価格帯(高断熱K2仕様など) / 通風機能で5万円～10万円程度高くなる",
+     "unit_matches": true
+    }
+   ],
+   "note": "中級30〜40万＋採風5〜10万がsouba 30〜50万と一致。カバー工法前提かは出典で明記なし"
+  },
+  {
+   "id": "genkan_door_cover_matsu",
+   "work": "玄関ドア カバー工法 高断熱・親子ドア",
+   "unit": "一式",
+   "min": 400000,
+   "avg": 550000,
+   "max": 700000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "CREX(クレックス) 玄関ドア",
+     "url": "https://crexgroup.com/ja/reform/entrance-reform/entrance-door-reform-cost-tips/",
+     "as_of": "2026-02-04",
+     "quoted": "親子ドア 30万円～60万円",
+     "unit_matches": true
+    }
+   ],
+   "note": "親子ドア30〜60万とsouba 40〜70万が40〜60万で重なる"
+  },
+  {
+   "id": "mengoushi_ume",
+   "work": "面格子 取り付け 小窓 アルミ 1箇所 工事費込み",
+   "unit": "1箇所",
+   "min": 18000,
+   "avg": 26000,
+   "max": 40000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア 埼玉県の面格子取り付け",
+     "url": "https://meetsmore.com/services/surface-grid-installation/saitama",
+     "as_of": "2026-10-17",
+     "quoted": "小窓（70cm×70cm） 18,400～30,000円(面格子本体代、取り付け作業、簡易清掃込み)",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア 福岡県の面格子取り付け",
+     "url": "https://meetsmore.com/services/surface-grid-installation/fukuoka",
+     "as_of": "2026-10-18",
+     "quoted": "小窓（70cm×70cm） 17,000～20,400円",
+     "unit_matches": true
+    }
+   ],
+   "note": "埼玉1.84〜3万、福岡1.7〜2.04万。souba 1.8〜4万と重なり、福岡はsouba平均より安い"
+  },
+  {
+   "id": "mengoushi_take",
+   "work": "面格子 取り付け 腰高窓・出窓 アルミ 1箇所 工事費込み",
+   "unit": "1箇所",
+   "min": 25000,
+   "avg": 38000,
+   "max": 55000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア 埼玉県の面格子取り付け",
+     "url": "https://meetsmore.com/services/surface-grid-installation/saitama",
+     "as_of": "2026-10-17",
+     "quoted": "腰高窓（120cm×150cm） 31,150～52,000円",
+     "unit_matches": true
+    },
+    {
+     "source": "ミツモア 福岡県の面格子取り付け",
+     "url": "https://meetsmore.com/services/surface-grid-installation/fukuoka",
+     "as_of": "2026-10-18",
+     "quoted": "腰高窓（120cm×150cm） 27,000～32,400円",
+     "unit_matches": true
+    }
+   ],
+   "note": "両県ともsouba 2.5〜5.5万の中"
+  },
+  {
+   "id": "mengoushi_matsu",
+   "work": "面格子 取り付け ステンレス・目隠し・防犯強化 1箇所 工事費込み",
+   "unit": "1箇所",
+   "min": 40000,
+   "avg": 75000,
+   "max": 120000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア 面格子取り付け",
+     "url": "https://meetsmore.com/services/surface-grid-installation",
+     "as_of": "2026-10-17",
+     "quoted": "相場は13,200～74,800円ほど / 腰高窓（120cm×150cm）：30,600〜51,000円 / 小窓（70cm×70cm）：19,400〜33,000円（面格子本体代、取り付け作業、簡易清掃を含みます）",
+     "unit_matches": true
+    }
+   ],
+   "note": "本体込み1箇所の値は 40,000〜74,800円の範囲で重なるが、出典は材質を分けておらず、souba のステンレス・目隠しの上の方（75,000〜120,000円）を裏付ける値はない。"
+  },
+  {
+   "id": "mengoushi_koji",
+   "work": "面格子 施工費のみ 1箇所 製品代別",
+   "unit": "1箇所",
+   "min": 8000,
+   "avg": 12000,
+   "max": 18000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "ミツモア 株式会社 創幸住建",
+     "url": "https://meetsmore.com/p/ZofgAxX-YoeEdgHX/surface-grid-installation",
+     "as_of": "2026-10-18",
+     "quoted": "小窓（70cm×70cmまで）：10,000円/個 / 腰高窓（120cm×150cmまで）：11,000円/個",
+     "unit_matches": true
+    }
+   ],
+   "note": "1業者の工賃だけの料金は 10,000〜11,000円で、souba の 8,000〜18,000円の中に入る。"
+  },
+  {
+   "id": "mengoushi_shuri",
+   "work": "面格子 修理・建付け調整 1箇所",
+   "unit": "1箇所",
+   "min": 8000,
+   "avg": 15000,
+   "max": 25000,
+   "verdict": "partly",
+   "sources": [
+    {
+     "source": "ミツモア 埼玉県の面格子取り付け(口コミ)",
+     "url": "https://meetsmore.com/services/surface-grid-installation/saitama",
+     "as_of": "2026-10-18",
+     "quoted": "面格子のネジの留め直しと補強で8,000円(利用者の口コミ1件)",
+     "unit_matches": true
+    }
+   ],
+   "note": "口コミ1件の8,000円がsouba下限と同額。市場相場ではなく単一事例"
+  },
+  {
+   "id": "tategu_panel_kokan",
+   "work": "建具パネル交換 室内ドア 1枚 0.5㎡以下",
+   "unit": "枚",
+   "min": 10000,
+   "avg": 18000,
+   "max": 30000,
+   "verdict": "consistent",
+   "sources": [
+    {
+     "source": "くらしのマーケット 浴室ドアガラス交換",
+     "url": "https://curama.jp/bathroom-door-glass-replacement/",
+     "as_of": "2026-08",
+     "quoted": "岡山県「浴室ドアガラス・パネル交換」: ¥14,000 / 千葉県: ¥15,000 / 愛知県「浴室ドアのアクリルパネルとガラスどちらも対応可能です!」: ¥20,000 / 兵庫県: ¥22,500 / 大阪府: ¥28,000 / 東京都「パネル割れを折れ戸交換…」: ¥40,000",
+     "unit_matches": true
+    }
+   ],
+   "note": "業者が出している値は 14,000〜28,000円が中心で、souba の 10,000〜30,000円の中に入る。40,000円は折れ戸ごとの交換。どの値も浴室ドアで、室内ドアではない。"
+  }
+ ]
+}

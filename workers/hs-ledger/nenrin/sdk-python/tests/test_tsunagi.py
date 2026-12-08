@@ -9,15 +9,19 @@ import pytest
 import nenrin_verify as nv
 from nenrin_verify import tsunagi as T
 
-SIZES = {"nenrin-interop-v0": 5, "nenrin-interop-v0.1": 13, "nenrin-interop-v0.2-edge": 36}
+SIZES = {"nenrin-interop-v0": 5, "nenrin-interop-v0.1": 13, "nenrin-interop-v0.2-edge": 36,
+         "nenrin-interop-v0.2-action-presence": 9, "nenrin-interop-v0.3-survivors": 9,
+         "nenrin-interop-v0.3-own-proto": 7, "nenrin-conformance-v0-pinned": 45, "nenrin-interop-v0.4-second-kill": 9}
 
 
 def port_output(name):
     _, batch = T.load_corpus(name)
     out = {}
     for c in batch:
-        b = dict(c["bundle"])
-        b["resolve"] = nv.did_key_resolver
+        b = c["bundle"]
+        if isinstance(b, dict):  # s13_g9_bundle_not_object: a bundle that is a number goes to the verifier as it is
+            b = dict(b)
+            b["resolve"] = nv.did_key_resolver
         p = nv.verify_provenance(b)
         out[c["name"]] = {"verdict": p["verdict"], "refusals": [r["code"] for r in p["refusals"]], "findings": [f["code"] for f in p["findings"]]}
     return out
@@ -83,6 +87,24 @@ def test_run_writes_the_batch_runs_the_command_and_scores_it(tmp_path):
 def test_a_command_that_writes_nothing_scores_zero(tmp_path):
     res = T.run("nenrin-interop-v0", [sys.executable, "-c", "pass", "{in}", "{out}"])
     assert res["reproduced"] == 0 and "no readable output" in res["problem"]
+
+
+def test_cli_last_line_says_not_a_pass_when_the_command_exits_non_zero(tmp_path):
+    # aeoess/agent-governance-vocabulary#177 (2026-10-18): "36/36 reproduced" with exit 1 read as a pass to anyone who only read the last line
+    script = tmp_path / "impl.py"
+    script.write_text(
+        "import json,sys\n"
+        "import nenrin_verify as nv\n"
+        "o={}\n"
+        "for c in json.load(open(sys.argv[1])):\n"
+        "    b=dict(c['bundle']); b['resolve']=nv.did_key_resolver; p=nv.verify_provenance(b)\n"
+        "    o[c['name']]={'verdict':p['verdict'],'refusals':[r['code'] for r in p['refusals']],'findings':[f['code'] for f in p['findings']]}\n"
+        "json.dump(o,open(sys.argv[2],'w'))\n"
+        "sys.exit(1)\n")
+    p = subprocess.run([sys.executable, "-m", "nenrin_verify.tsunagi", "run", "nenrin-interop-v0", "--", sys.executable, str(script), "{in}", "{out}"],
+                       capture_output=True, text=True)
+    assert p.returncode == 1
+    assert p.stdout.strip().splitlines()[-1] == "nenrin-interop-v0: 5/5 verdict signatures reproduced (refereed by nenrin-tsunagi); not a pass: the command exited 1"
 
 
 def test_cli_row_prints_the_board_entry():

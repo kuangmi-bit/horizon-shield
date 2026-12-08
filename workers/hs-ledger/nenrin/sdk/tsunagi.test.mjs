@@ -16,7 +16,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const DASH = new RegExp("[" + String.fromCharCode(0x2012, 0x2013, 0x2014, 0x2015, 0x2212, 0xFF0D) + "]");
 let fail = 0, pass = 0;
 const chk = (n, c, x = "") => { console.log((c ? "PASS  " : "FAIL  ") + n + (c ? "" : "  <<< " + String(x).slice(0, 300))); c ? pass++ : fail++; };
-const SIZES = { "nenrin-interop-v0": 5, "nenrin-interop-v0.1": 13, "nenrin-interop-v0.2-edge": 36 };
+const SIZES = { "nenrin-interop-v0": 5, "nenrin-interop-v0.1": 13, "nenrin-interop-v0.2-edge": 36, "nenrin-interop-v0.2-action-presence": 9, "nenrin-interop-v0.3-survivors": 9 };
 
 // 1. the packed corpora are what the repository builds
 const inRepo = existsSync(join(HERE, "..", "interop-v0", "expected.json"));
@@ -30,7 +30,7 @@ for (const [n, k] of Object.entries(SIZES)) {
   const parsed = JSON.parse(T.batchText(n));
   chk(n + ": batch text parses to the same batch", JSON.stringify(parsed) === JSON.stringify(batch));
   if (inRepo) {
-    const dir = { "nenrin-interop-v0": "interop-v0", "nenrin-interop-v0.1": "interop-v0.1", "nenrin-interop-v0.2-edge": "interop-v0.2/edge" }[n];
+    const dir = { "nenrin-interop-v0": "interop-v0", "nenrin-interop-v0.1": "interop-v0.1", "nenrin-interop-v0.2-edge": "interop-v0.2/edge", "nenrin-interop-v0.2-action-presence": "interop-v0.2/action-presence", "nenrin-interop-v0.3-survivors": "interop-v0.3/survivors" }[n];
     const first = Object.keys(cases)[0];
     chk(n + ": the batch holds the fixture file's text", T.batchText(n).includes(readFileSync(join(HERE, "..", dir, "fixtures", first + ".json"), "utf8").trim()));
   }
@@ -46,6 +46,14 @@ const rr = T.run("nenrin-interop-v0.2-edge", [process.execPath, join(HERE, "tsun
 chk("run: tsunagi_reference_batch.mjs scores 36/36, exit 0", rr.exit === 0 && rr.reproduced === 36, JSON.stringify(rr).slice(0, 300));
 const rn = T.run("nenrin-interop-v0", [process.execPath, "-e", "0", "{in}", "{out}"]);
 chk("run: a command that writes nothing scores 0 with the reason", rn.reproduced === 0 && /no readable output file \(FileNotFoundError\)/.test(rn.problem));
+const re = T.run("nenrin-interop-v0", [process.execPath, "-e", "process.stderr.write('ImportError: no module named atlas\\n'); process.exit(1)", "{in}", "{out}"]);
+chk("run: a failing command keeps its stderr tail for the report (#48)", re.reproduced === 0 && /ImportError: no module named atlas/.test(re.stderr_tail || ""), JSON.stringify(re).slice(0, 300));
+{
+  // aeoess/agent-governance-vocabulary#177 (2026-10-18): a full count with a non zero exit must not read as a pass on the last line
+  const cli = spawnSync(process.execPath, [join(HERE, "tsunagi.mjs"), "run", "nenrin-interop-v0", "--", process.execPath, "-e", "require('child_process').execFileSync(process.execPath, [" + JSON.stringify(join(HERE, "tsunagi_reference_batch.mjs")) + ", process.argv[1], process.argv[2]]); process.exit(1)", "{in}", "{out}"], { encoding: "utf8" });
+  const last = cli.stdout.trim().split("\n").pop();
+  chk("run CLI: the last line says not a pass when the command exited 1", cli.status === 1 && last === "nenrin-interop-v0: 5/5 verdict signatures reproduced (refereed by nenrin-tsunagi); not a pass: the command exited 1", last);
+}
 const rm = T.run("nenrin-interop-v0", ["/nonexistent/verifier-binary", "{in}", "{out}"]);
 chk("run: a command that does not exist exits 127", rm.exit === 127 && rm.reproduced === 0);
 {

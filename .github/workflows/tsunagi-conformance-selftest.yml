@@ -1,0 +1,124 @@
+# The reusable workflow tsunagi-conformance.yml, called the way another repository would call it, on this repository's
+# own readers: the ERC-8404 canonical JSON reader, the NENRIN reference verifier in JavaScript, the x402 receipt
+# reader and the EIP-3009 payment reader (both through the board's adapters). All must pass. The
+# offline checks of ci_run.py (tools/tsunagi/ci_run_test.py, run by tsunagi-preview) cover the runs that must fail.
+name: tsunagi-conformance-selftest
+
+on:
+  pull_request:
+    paths:
+      - "tools/tsunagi/**"
+      - ".github/workflows/tsunagi-conformance.yml"
+      - ".github/workflows/tsunagi-conformance-selftest.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  erc8404:
+    uses: ./.github/workflows/tsunagi-conformance.yml
+    with:
+      corpus: erc8404-rvr-canonical-json-v0
+      command: python3 -I tools/tsunagi/adapters/rvr_reader_batch.py {in} {out}
+      sparse-checkout: |
+        /tools/tsunagi/adapters/
+        /tools/erc8404/
+
+  nenrin:
+    uses: ./.github/workflows/tsunagi-conformance.yml
+    with:
+      corpus: nenrin-interop-v0.2-edge
+      command: node tools/tsunagi/adapters/js_reference_batch.mjs {in} {out}
+      node-version: "24"
+      sparse-checkout: |
+        /tools/tsunagi/adapters/
+        /workers/hs-ledger/nenrin/sdk/
+
+  # A receipt checker that reads its files from its own directory, through the board's adapter named with {board}: this
+  # repository's outside reader of the x402 delivered-resource receipt, the way babyblueviper1/invinoveritas would run check.py.
+  x402:
+    uses: ./.github/workflows/tsunagi-conformance.yml
+    with:
+      corpus: x402-delivered-resource-v1
+      command: python3 -I {board}/adapters/receipt_dir_batch.py --checker reader.py {in} {out}
+      working-directory: tools/x402_receipt
+      sparse-checkout: |
+        /tools/x402_receipt/
+
+  x402-passed:
+    needs: [x402]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: The outputs say what the job did
+        env:
+          X_PASSED: ${{ needs.x402.outputs.passed }}
+          X_REPRODUCED: ${{ needs.x402.outputs.reproduced }}
+          X_OF: ${{ needs.x402.outputs.of }}
+          X_BOARD: ${{ needs.x402.outputs.board-sha256 }}
+        run: |
+          echo "x402: passed=$X_PASSED $X_REPRODUCED/$X_OF board $X_BOARD"
+          [ "$X_PASSED" = true ] && [ "$X_REPRODUCED" = 14 ] && [ "$X_OF" = 14 ] && [ "${#X_BOARD}" = 64 ]
+
+  # A payment checker with check_payment.py's command line, through the board's adapter named with {board}: this
+  # repository's outside reader of an EIP-3009 payment and its verdict, the way babyblueviper1/invinoveritas would run
+  # check_payment.py, offline on the recorded RPC answers of each case. check-payment-v1 (nine cases since 2026-12-08)
+  # under the reader's default rules (a verdict checked without bound args is UNSCOPED, exit 3), and check-payment-v0
+  # (seven) under --rules=v0, passed through.
+  payment:
+    uses: ./.github/workflows/tsunagi-conformance.yml
+    with:
+      corpus: check-payment-v0
+      command: python3 -I {board}/adapters/check_payment_batch.py --checker reader.py --checker-arg --rules=v0 {in} {out}
+      working-directory: tools/x402_check_payment
+      sparse-checkout: |
+        /tools/x402_check_payment/
+        /tools/x402_receipt/reader.py
+
+  payment-v1:
+    uses: ./.github/workflows/tsunagi-conformance.yml
+    with:
+      corpus: check-payment-v1
+      command: python3 -I {board}/adapters/check_payment_batch.py --checker reader.py {in} {out}
+      working-directory: tools/x402_check_payment
+      sparse-checkout: |
+        /tools/x402_check_payment/
+        /tools/x402_receipt/reader.py
+
+  payment-passed:
+    needs: [payment, payment-v1]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: The outputs say what the jobs did
+        env:
+          P_PASSED: ${{ needs.payment.outputs.passed }}
+          P_REPRODUCED: ${{ needs.payment.outputs.reproduced }}
+          P_OF: ${{ needs.payment.outputs.of }}
+          P_BOARD: ${{ needs.payment.outputs.board-sha256 }}
+          Q_PASSED: ${{ needs.payment-v1.outputs.passed }}
+          Q_REPRODUCED: ${{ needs.payment-v1.outputs.reproduced }}
+          Q_OF: ${{ needs.payment-v1.outputs.of }}
+          Q_BOARD: ${{ needs.payment-v1.outputs.board-sha256 }}
+        run: |
+          echo "payment v0: passed=$P_PASSED $P_REPRODUCED/$P_OF board $P_BOARD"
+          echo "payment v1: passed=$Q_PASSED $Q_REPRODUCED/$Q_OF board $Q_BOARD"
+          [ "$P_PASSED" = true ] && [ "$P_REPRODUCED" = 7 ] && [ "$P_OF" = 7 ] && [ "${#P_BOARD}" = 64 ]
+          [ "$Q_PASSED" = true ] && [ "$Q_REPRODUCED" = 9 ] && [ "$Q_OF" = 9 ] && [ "${#Q_BOARD}" = 64 ]
+
+  both-passed:
+    needs: [erc8404, nenrin]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: The outputs say what the jobs did
+        env:
+          E_PASSED: ${{ needs.erc8404.outputs.passed }}
+          E_REPRODUCED: ${{ needs.erc8404.outputs.reproduced }}
+          E_OF: ${{ needs.erc8404.outputs.of }}
+          E_BOARD: ${{ needs.erc8404.outputs.board-sha256 }}
+          N_PASSED: ${{ needs.nenrin.outputs.passed }}
+          N_REPRODUCED: ${{ needs.nenrin.outputs.reproduced }}
+          N_OF: ${{ needs.nenrin.outputs.of }}
+        run: |
+          echo "erc8404: passed=$E_PASSED $E_REPRODUCED/$E_OF board $E_BOARD; nenrin: passed=$N_PASSED $N_REPRODUCED/$N_OF"
+          [ "$E_PASSED" = true ] && [ "$E_REPRODUCED" = 38 ] && [ "$E_OF" = 38 ] && [ "${#E_BOARD}" = 64 ] \
+            && [ "$N_PASSED" = true ] && [ "$N_REPRODUCED" = 36 ] && [ "$N_OF" = 36 ]

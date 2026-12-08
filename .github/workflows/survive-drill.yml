@@ -5,11 +5,20 @@ name: survive drill
 # drill: 運営者の名前を /etc/hosts で潰した上で、Software Heritage と GitHub の写しから組み立て直し、
 #        digest・鎖・Bitcoin の錨を検算して、結果を良し悪しに関わらず commit する。
 # 手で回す: Actions -> survive drill -> Run workflow。
+# 2026-11-04: GitHub の schedule は何時間も遅れるので、workers/hs-cron-dispatch(Cloudflare の cron)が 03:17 UTC に
+# slot=cron でこの workflow を dispatch する。schedule の run と slot=cron の run は、今日の drill が main に記録済み
+# (drills/latest-github.json の drill_at が今日)なら何もしない。手で回す run(slot が空)は今までどおり必ず回る。
+# 下の cron は遅れて来る控えとして残す。
 
 on:
   schedule:
     - cron: "17 3 * * *"   # daily 03:17 UTC, after the 00:30 UTC batch has been stamped
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "empty: a run by hand (always runs). cron: the 03:17 UTC dispatch of workers/hs-cron-dispatch (nothing when today's drill is recorded)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -23,14 +32,49 @@ env:
   MV: workers/hs-ledger/nenrin/mirror-v0
 
 jobs:
+  decide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      ran: ${{ steps.d.outputs.ran }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: workers/hs-ledger/nenrin/survive-v0/drills
+      - name: has today's drill been recorded on main (asked only by a scheduled run and the slot=cron dispatch)
+        id: d
+        env:
+          EVENT: ${{ github.event_name }}
+          SLOT: ${{ github.event.inputs.slot }}
+        run: |
+          D=$(date -u +%Y-%m-%d)
+          if [ "$EVENT" = "workflow_dispatch" ] && [ -z "${SLOT:-}" ]; then
+            echo "a run by hand always runs" | tee -a "$GITHUB_STEP_SUMMARY"; echo "ran=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # 2026-12-04: a report that says "incomplete" (a drill stopped by its step's time limit) is not a recorded drill
+          A=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); print("" if r.get("outcome") == "incomplete" else (r.get("drill_at") or "")[:10])' "$SV/drills/latest-github.json" 2>/dev/null || true)
+          if [ "$A" = "$D" ]; then
+            echo "today's drill ($D) is already recorded on main; this $EVENT ${SLOT:-} run does nothing" | tee -a "$GITHUB_STEP_SUMMARY"; echo "ran=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "the last recorded drill is from ${A:-an unreadable or unfinished file}; today's ($D) runs now" | tee -a "$GITHUB_STEP_SUMMARY"; echo "ran=true" >> "$GITHUB_OUTPUT"
+          fi
+
   keep:
-    runs-on: ubuntu-latest
+    needs: decide
+    if: needs.decide.outputs.ran == 'true'
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
       chain_rc: ${{ steps.chain.outputs.rc }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: test the mirror (synthetic ledger on 127.0.0.1)
@@ -79,18 +123,13 @@ jobs:
             exit 0
           fi
           git commit -m "survive-v0: keep $(date -u +%Y-%m-%d) ($(echo "$NEW" | wc -l | tr -d ' ') files)"
-          PUSHED=0
+          ok=0
           for i in 1 2 3; do
-            if git pull --rebase origin main && git push; then
-              PUSHED=1
-              break
-            fi
+            if git pull --rebase origin main && git push; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true
             sleep 5
           done
-          if [ "$PUSHED" != "1" ]; then
-            echo "::error::failed to persist evidence after 3 attempts"
-            exit 1
-          fi
+          [ "$ok" = 1 ] || { echo "::error::push failed 3 times"; exit 1; }
           echo "COMMITTED=1" >> "$GITHUB_ENV"
       - name: ask Software Heritage to archive the repository (does not fail the job)
         if: env.COMMITTED == '1'
@@ -101,7 +140,7 @@ jobs:
 
   chain-verdict:
     needs: keep
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     timeout-minutes: 2
@@ -117,38 +156,59 @@ jobs:
           echo "chain checked end to end, no findings"
 
   drill:
-    needs: keep
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    needs: [decide, keep]
+    # 2026-10-19: the drill reads only Software Heritage and GitHub, never the operator, so it runs when keep fails too
+    # (keep fails exactly on the day the operator is down, which is the day the drill is for).
+    # 2026-11-04: not when decide found today's drill already recorded.
+    if: ${{ !cancelled() && needs.decide.outputs.ran == 'true' }}
+    runs-on: ubuntu-24.04
+    # 2026-12-04: the run of 12-04 03:17 UTC spent the job's 60 minutes in the Software Heritage step, so the GitHub
+    # drill, the record and the verdict never ran. Each drill step now has its own limit and the job goes on past it;
+    # a stopped drill leaves a dated "incomplete" report (survive.py writes it first).
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           package-manager-cache: false
           node-version: "22"
       - name: install the one dependency (pinned)
         run: pip install -r "$SV/requirements.txt"
       - name: test the drill (offline)
-        run: |
-          python3 "$SV/survive_test.py"
-          python3 "$SV/workflow_test.py"
-      - name: fence the operator off (names resolve to 0.0.0.0)
+        run: python3 "$SV/survive_test.py"
+      - name: fence the operator off (names resolve to 0.0.0.0 and ::)
         run: |
           for h in horizonshield.dev www.horizonshield.dev ledger.horizonshield.dev gate.horizonshield.dev mcp.horizonshield.dev \
                    hearing.horizonshield.dev p001.horizonshield.dev p002.horizonshield.dev \
                    the-horizons-innovation.com www.the-horizons-innovation.com shield.the-horizons-innovation.com; do
             echo "0.0.0.0 $h" | sudo tee -a /etc/hosts >/dev/null
+            # 2026-12-04: IPv6 as well. With only the IPv4 line, getent still gave Cloudflare's IPv6 addresses for these
+            # names (12-04 log); the canary passed because it stops at the first sinkholed address it is given.
+            echo ":: $h" | sudo tee -a /etc/hosts >/dev/null
           done
           getent hosts ledger.horizonshield.dev || true
+      # 2026-12-04: both drills share /tmp/sv-explorer-answers.json, so the GitHub drill does not ask the explorers again
+      # for the blocks they answered minutes before (12-03 and 12-04: blockstream.info answered the second drill with
+      # HTTP 429). Each drill step has its own time limit and does not stop the job.
       - name: drill from Software Heritage
-        run: python3 "$SV/survive.py" drill --source swh --fenced --work /tmp/sv-swh --out "$SV/drills/latest-swh.json" || true
+        # 2026-10-30: uses the copy the previous run asked the vault for (drills/swh-cook-ahead.json) when it is ready;
+        # otherwise cooks the latest visit and waits, as before
+        timeout-minutes: 50
+        continue-on-error: true
+        run: python3 "$SV/survive.py" drill --source swh --ahead "$SV/drills/swh-cook-ahead.json" --fenced --work /tmp/sv-swh --explorer-cache /tmp/sv-explorer-answers.json --out "$SV/drills/latest-swh.json" || true
       - name: drill from the GitHub tarball
-        run: python3 "$SV/survive.py" drill --source github --fenced --work /tmp/sv-gh --out "$SV/drills/latest-github.json" || true
+        timeout-minutes: 25
+        continue-on-error: true
+        run: python3 "$SV/survive.py" drill --source github --fenced --work /tmp/sv-gh --explorer-cache /tmp/sv-explorer-answers.json --out "$SV/drills/latest-github.json" || true
+      - name: ask the vault now for the next drill's copy (does not fail the job)
+        timeout-minutes: 5
+        continue-on-error: true
+        run: python3 "$SV/survive.py" precook --out "$SV/drills/swh-cook-ahead.json" || true
       - name: summary and history
         run: |
           python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
@@ -163,16 +223,21 @@ jobs:
               a = r.get("anchors") or {}; c = r.get("chain") or {}
               rows.append({"drill_at": r.get("drill_at"), "source": src, "outcome": r.get("outcome"),
                            "entries": r.get("entries"), "range": r.get("range"), "confirmed": a.get("confirmed"),
+                           "unconfirmed": len(a.get("unconfirmed") or []),
                            "pending": len(a.get("pending") or []), "chain_head": c.get("head"),
                            "stamped_heads_matched": c.get("stamped_heads_matched"), "report_sha256": r.get("report_sha256"),
+                           "cooked_ahead": ((r.get("source") or {}).get("cooked_ahead") or {}).get("used"),
+                           "copy_kind": (r.get("copy") or {}).get("kind"),
+                           "copy_revision_date": (r.get("copy") or {}).get("revision_date"),
+                           "copy_visit_date": (r.get("copy") or {}).get("visit_date"),
                            "why": r.get("why")})
           with open(os.path.join(sv, "drills", "history.jsonl"), "a") as f:
               for row in rows:
                   f.write(json.dumps(row, sort_keys=True) + "\n")
-          print("| source | outcome | entries | confirmed | pending | stamped heads matched |")
-          print("|---|---|---|---|---|---|")
+          print("| source | outcome | entries | confirmed | unconfirmed | pending | stamped heads matched |")
+          print("|---|---|---|---|---|---|---|")
           for row in rows:
-              print("| %s | %s | %s | %s | %s | %s |" % (row["source"], row["outcome"], row.get("entries"), row.get("confirmed"), row.get("pending"), row.get("stamped_heads_matched")))
+              print("| %s | %s | %s | %s | %s | %s | %s |" % (row["source"], row["outcome"], row.get("entries"), row.get("confirmed"), row.get("unconfirmed"), row.get("pending"), row.get("stamped_heads_matched")))
           PY
       - name: record the reports, whatever they say
         run: |
@@ -181,36 +246,18 @@ jobs:
           git add "$SV/drills"
           git diff --cached --quiet && exit 0
           git commit -m "survive-v0: drill $(date -u +%Y-%m-%d)"
-          PUSHED=0
+          ok=0
           for i in 1 2 3; do
-            if git pull --rebase origin main && git push; then
-              PUSHED=1
-              break
-            fi
+            if git pull --rebase origin main && git push; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true
             sleep 5
           done
-          if [ "$PUSHED" != "1" ]; then
-            echo "::error::failed to persist evidence after 3 attempts"
-            exit 1
-          fi
+          [ "$ok" = 1 ] || { echo "::error::push failed 3 times"; exit 1; }
       - name: red when the copy disagrees with itself or with Bitcoin, or cannot be rebuilt at all
         # 2026-10-09 (red team R3-3): a copy that is gone used to leave this step green. Now red when any copy has
         # findings, when any copy is empty, or when no copy could be rebuilt. One custodian being unavailable while
         # the other rebuilds (Software Heritage is sometimes busy) is a warning, not red.
-        run: |
-          python3 - <<'PY'
-          import json, os, sys
-          sv = os.environ["SV"]; outcomes = {}
-          for src in ("swh", "github"):
-              p = os.path.join(sv, "drills", "latest-%s.json" % src)
-              outcomes[src] = json.load(open(p)).get("outcome") if os.path.exists(p) else "no_report"
-          print("outcomes: " + json.dumps(outcomes, sort_keys=True))
-          red = [s for s, o in outcomes.items() if o in ("findings", "fence_failed", "empty_copy")]
-          if red:
-              print("::error::copy problems in: " + ", ".join(red)); sys.exit(1)
-          if "rebuilt" not in outcomes.values():
-              print("::error::no copy could be rebuilt today"); sys.exit(1)
-          for s, o in outcomes.items():
-              if o != "rebuilt":
-                  print("::warning::%s: %s (the other copy rebuilt)" % (s, o))
-          PY
+        # 2026-12-04: the verdict is survive.py's own (verdict, tested offline with the rest). New: an entry whose blocks an
+        # explorer did not answer for is unconfirmed, not a finding, so it is a warning; and a day on which no rebuilt copy
+        # could confirm one entry with both explorers is a warning, red when the drill before it could not either.
+        run: python3 "$SV/survive.py" verdict --drills "$SV/drills"

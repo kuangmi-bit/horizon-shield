@@ -7,8 +7,8 @@ name: Go SDK nenrin-verify-go (test, and tag a release)
 # Without such a tag, `go install ...@latest` resolves a pseudo version of whatever commit is newest.
 #
 # On push and pull_request: go vet and go test on the Go version named in go.mod and on the current stable Go.
-# The tests read three frozen corpora and the shared canonical vectors from sibling directories, so a change
-# there runs this workflow too.
+# The tests read the five frozen provenance corpora and the shared canonical vectors from sibling directories, so a
+# change there runs this workflow too.
 #
 # On workflow_dispatch with input version (vX.Y.Z): the same tests, then a guard that the version matches
 # PortVersion in nenrinverify/verify.go (what `nenrin-verify-go --version` prints) and that the tag does not
@@ -22,7 +22,11 @@ on:
       - "workers/hs-ledger/nenrin/interop-v0/**"
       - "workers/hs-ledger/nenrin/interop-v0.1/**"
       - "workers/hs-ledger/nenrin/interop-v0.2/edge/**"
+      - "workers/hs-ledger/nenrin/interop-v0.2/action-presence/**"
+      - "workers/hs-ledger/nenrin/interop-v0.3/survivors/**"
+      - "workers/hs-ledger/nenrin/interop-v0.3/own-proto/**"
       - "workers/hs-ledger/nenrin/musubi-v0/canonical_vectors.json"
+      - "workers/hs-ledger/nenrin/track-v0/**"
       - ".github/workflows/go-sdk.yml"
   pull_request:
     paths:
@@ -30,7 +34,11 @@ on:
       - "workers/hs-ledger/nenrin/interop-v0/**"
       - "workers/hs-ledger/nenrin/interop-v0.1/**"
       - "workers/hs-ledger/nenrin/interop-v0.2/edge/**"
+      - "workers/hs-ledger/nenrin/interop-v0.2/action-presence/**"
+      - "workers/hs-ledger/nenrin/interop-v0.3/survivors/**"
+      - "workers/hs-ledger/nenrin/interop-v0.3/own-proto/**"
       - "workers/hs-ledger/nenrin/musubi-v0/canonical_vectors.json"
+      - "workers/hs-ledger/nenrin/track-v0/**"
       - ".github/workflows/go-sdk.yml"
   workflow_dispatch:
     inputs:
@@ -48,7 +56,7 @@ concurrency:
 jobs:
   test:
     name: go vet and go test (${{ matrix.label }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -68,7 +76,7 @@ jobs:
       GOTOOLCHAIN: local
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           go-version-file: ${{ matrix.go-file }}
@@ -89,15 +97,25 @@ jobs:
           set -o pipefail
           go build -o "$RUNNER_TEMP/nenrin-verify-go" ./cmd/nenrin-verify-go
           "$RUNNER_TEMP/nenrin-verify-go" --version
-          for c in interop-v0 interop-v0.1 interop-v0.2/edge; do
+          for c in interop-v0 interop-v0.1 interop-v0.2/edge interop-v0.2/action-presence interop-v0.3/survivors interop-v0.3/own-proto interop-v0.4/second-kill; do
             "$RUNNER_TEMP/nenrin-verify-go" --corpus "../$c" | tail -1
           done
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: nenrin-track-go gives track.py's report, byte for byte, on the vectors and 600 mutations of them
+        run: |
+          set -o pipefail
+          python -m pip install "cryptography>=41"
+          go build -o "$RUNNER_TEMP/nenrin-track-go" ./cmd/nenrin-track-go
+          (cd ../track-v0 && python make_vectors.py >/dev/null && git diff --exit-code vectors/)
+          python ../track-v0/parity.py "$RUNNER_TEMP/nenrin-track-go" --n 600 | tail -3
 
   tag:
     name: tag the module release and fetch it through the Go proxy
     if: github.event_name == 'workflow_dispatch'
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     defaults:
@@ -110,7 +128,7 @@ jobs:
       GOTOOLCHAIN: local
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: stable
           cache: false

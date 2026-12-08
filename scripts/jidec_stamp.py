@@ -15,8 +15,33 @@ Env:
 status and body on failure, and one bad entry no longer aborts the whole batch; the
 job still exits non-zero (fail-closed) if the pending fetch fails or any entry errors,
 so a real problem stays red in CI and the log names the exact cause.
+
+2026-10-12: a proof can carry more than one Bitcoin attestation (one per calendar that
+got it into a block). The entry now records the earliest block, not whichever one
+`ots info` happens to print first: entry 86's .ots carries 971024 and 971047 and was
+recorded as 971047. The earliest attestation is the tightest bound on when the bytes
+existed, and it is what invinoveritas's slot-log index and our checkers name.
+
+2026-10-19: a stamp that makes no progress is red. Before this, a calendar that never
+returned an .ots, or an entry that never reached a Bitcoin block, left every run green
+while the entry stayed unstamped or pending for good. Now the run fails when an entry it
+could not move is unstamped for more than UNSTAMPED_HOURS after it was created, or
+pending for more than PENDING_HOURS after it was stamped (created, if no stamp time).
+
+2026-11-05: the pending fetch is tried up to three times, 10 and 30 seconds apart, but
+only when the ledger did not answer in time or answered 5xx. The 19:17 UTC run of
+2026-11-04 failed on one read timeout and the entries waited an hour for the next run.
+Any other failure (4xx, a refused connection, a name that does not resolve, a body that
+is not JSON) still stops the run at once, and three timeouts in a row are still red.
+
+2026-12-08: the pending fetch waits up to PENDING_TIMEOUT (240 s) a try, and the run prints how
+long the fetch took. GET /ledger/pending reads every entry of the ledger one KV read after
+another: at 460 entries the stamp step took 42 to 59 s on the runs that passed, and the runs
+of 2026-12-07 15:17 and 16:17 UTC timed out three times at 60 s each, so nothing was stamped
+or upgraded for two hours. Every other ledger call keeps its 60 s. The ledger's own fix (the
+pending list read in bulk, as GET /resume and GET /ledger/head already read) is separate.
 """
-import os, re, sys, json, base64, subprocess, urllib.request, urllib.error, datetime
+import os, re, sys, json, time, socket, base64, subprocess, urllib.request, urllib.error, datetime
 
 _op = urllib.request.build_opener()
 _op.addheaders = [("User-Agent", "hs-ledger-stamper/1.0 (+github-actions)")]
@@ -35,14 +60,23 @@ LEDGER_URL = _need("LEDGER_URL").rstrip("/")
 TOKEN = _need("LEDGER_ADMIN_TOKEN")
 
 
-def api(path, method="GET", body=None):
+class ApiError(RuntimeError):
+    """A ledger call that failed. retryable is True only for a timeout or an HTTP 5xx."""
+
+    def __init__(self, msg, code=None, retryable=False):
+        super().__init__(msg)
+        self.code = code
+        self.retryable = retryable
+
+
+def api(path, method="GET", body=None, timeout=60):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(LEDGER_URL + path, data=data, method=method)
     req.add_header("X-Ledger-Key", TOKEN)
     if data:
         req.add_header("content-type", "application/json")
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as ex:
         detail = ""
@@ -50,9 +84,73 @@ def api(path, method="GET", body=None):
             detail = ex.read().decode("utf-8", "replace")[:300]
         except Exception:
             pass
-        raise RuntimeError("%s %s -> HTTP %s %s" % (method, path, ex.code, detail))
+        raise ApiError("%s %s -> HTTP %s %s" % (method, path, ex.code, detail), ex.code, 500 <= ex.code <= 599)
     except urllib.error.URLError as ex:
-        raise RuntimeError("%s %s -> network error: %s" % (method, path, ex.reason))
+        raise ApiError("%s %s -> network error: %s" % (method, path, ex.reason), None, isinstance(ex.reason, (TimeoutError, socket.timeout)))
+    except (TimeoutError, socket.timeout) as ex:
+        raise ApiError("%s %s -> %s" % (method, path, ex or "timed out"), None, True)
+
+
+PENDING_WAITS = (10, 30)
+PENDING_TIMEOUT = 240
+
+
+def _get_pending(path):
+    return api(path, timeout=PENDING_TIMEOUT)
+
+
+def fetch_pending(get=None, sleep=time.sleep, waits=PENDING_WAITS):
+    """GET /ledger/pending; on a timeout or a 5xx, wait and try again (len(waits) + 1 tries in all)."""
+    get = get or _get_pending
+    tries = len(waits) + 1
+    for i in range(tries):
+        try:
+            return get("/ledger/pending").get("pending", [])
+        except ApiError as ex:
+            if not ex.retryable or i == tries - 1:
+                raise
+            print(f"pending fetch {i + 1}/{tries} failed ({ex}); trying again in {waits[i]} s")
+            sleep(waits[i])
+
+
+def earliest_bitcoin_height(info):
+    """The lowest block height among the BitcoinBlockHeaderAttestation lines of `ots info`, or None."""
+    heights = [int(h) for h in re.findall(r"BitcoinBlockHeaderAttestation\((\d+)\)", info or "")]
+    return min(heights) if heights else None
+
+
+UNSTAMPED_HOURS = 6
+PENDING_HOURS = 48
+
+
+def _ts(v):
+    try:
+        return datetime.datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    except Exception:
+        return None
+
+
+def stalled(entries, moved, now):
+    """Entries this run could not move that have waited too long: [(n, status, hours)]."""
+    out = []
+    for e in entries:
+        if not isinstance(e, dict) or e.get("n") in moved:
+            continue
+        st = e.get("ots_status")
+        if st == "unstamped":
+            t, lim = _ts(e.get("created_at")), UNSTAMPED_HOURS
+        elif st == "pending":
+            t, lim = _ts(e.get("stamped_at")) or _ts(e.get("created_at")), PENDING_HOURS
+        else:
+            continue
+        if t is None:
+            continue
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=datetime.timezone.utc)
+        hours = (now - t).total_seconds() / 3600
+        if hours > lim:
+            out.append((e.get("n"), st, round(hours, 1)))
+    return out
 
 
 def run(cmd):
@@ -99,9 +197,8 @@ def stamp_one(e):
     up = run(["ots", "upgrade", ots])
     print(f"[{n}] upgrade rc={up.returncode} {(up.stderr or up.stdout).strip()[:160]}")
     info = run(["ots", "info", ots]).stdout
-    m = re.search(r"BitcoinBlockHeaderAttestation\((\d+)\)", info)
-    if m:
-        height = int(m.group(1))
+    height = earliest_bitcoin_height(info)
+    if height is not None:
         b64 = base64.b64encode(open(ots, "rb").read()).decode()
         api(f"/ledger/{n}/ots", "POST", {"ots_base64": b64, "status": "confirmed", "bitcoin_block": height, "block_time": block_time(height)})
         print(f"[{n}] -> CONFIRMED at Bitcoin block {height}")
@@ -111,24 +208,35 @@ def stamp_one(e):
 
 
 def main():
+    t0 = time.monotonic()
     try:
-        pending = api("/ledger/pending").get("pending", [])
+        pending = fetch_pending()
     except Exception as ex:
-        sys.stderr.write(f"cannot fetch pending entries: {ex}\n")
+        sys.stderr.write(f"cannot fetch pending entries after {time.monotonic() - t0:.0f} s: {ex}\n")
         sys.exit(1)
-    print(f"pending entries: {len(pending)}")
+    print(f"pending entries: {len(pending)} (fetched in {time.monotonic() - t0:.1f} s)")
     changed = 0
     errors = []
+    moved = set()
     for e in pending:
         n = e.get("n") if isinstance(e, dict) else None
         try:
-            changed += stamp_one(e)
+            c = stamp_one(e)
+            changed += c
+            if c:
+                moved.add(n)
         except Exception as ex:
             errors.append(n)
             print(f"[{n}] ERROR: {ex}")
     print(f"done. updated {changed} entr{'y' if changed==1 else 'ies'}; {len(errors)} error(s).")
+    late = stalled(pending, moved | set(errors), datetime.datetime.now(datetime.timezone.utc))
+    for n, st, h in late:
+        print(f"[{n}] STALLED: {st} for {h} hours (limit {UNSTAMPED_HOURS if st == 'unstamped' else PENDING_HOURS})")
     if errors:
         sys.stderr.write("failed entries: %s\n" % ", ".join(str(n) for n in errors))
+        sys.exit(1)
+    if late:
+        sys.stderr.write("stalled entries: %s\n" % ", ".join(str(n) for n, _, _ in late))
         sys.exit(1)
 
 

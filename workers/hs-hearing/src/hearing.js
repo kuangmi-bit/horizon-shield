@@ -22,8 +22,9 @@ import * as DG from "./dispatch_do.js";
 import * as VIS from "./visibility.js";
 import * as CONCIERGE from "./concierge.js";
 import * as PII from "./pii.js";
+import * as RMW from "./rmw.js";
 
-const SERVER = { name: "HORIZON SHIELD YAKUMO", version: "2.3.1" };
+const SERVER = { name: "HORIZON SHIELD YAKUMO", version: "2.3.2-rmw-20261013" };
 const PUBLIC_DATA_FALLBACK = "https://shield.the-horizons-innovation.com/data/yakumo-contractors.json";
 const MALL_URL = "https://shield.the-horizons-innovation.com/yakumo/";
 const SITE_URL = "https://shield.the-horizons-innovation.com";
@@ -41,7 +42,8 @@ const json = (obj, status = 200, extra = {}) =>
 const html = (body, status = 200) =>
   new Response(body, { status, headers: { "Content-Type": "text/html; charset=utf-8", ...cors } });
 const rpc = (id, result) => json({ jsonrpc: "2.0", id, result });
-const rpcErr = (id, code, message) => json({ jsonrpc: "2.0", id, error: { code, message } });
+// 2026-10-13. Optional data, so a read failure can carry its own code. Without data the reply is byte for byte as before.
+const rpcErr = (id, code, message, data) => json({ jsonrpc: "2.0", id, error: data === undefined ? { code, message } : { code, message, data } });
 
 function safeStr(v, max = 400) { return (v == null ? "" : String(v)).slice(0, max); }
 function escHtml(v) { return (v == null ? "" : String(v)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
@@ -75,16 +77,16 @@ function adminOk(request, env) {
   const key = request.headers.get("X-Admin-Key") || "";
   return !!(env.HEARING_ADMIN_SECRET && key && ctEqSync(key, env.HEARING_ADMIN_SECRET)); // L1: 定数時間比較
 }
+// 2026-10-13. This used to return an empty roster when the fetch failed or answered non-2xx, so liveContractors'
+// own catch (the 2026-08-20 fix below) could never fire: an outage still reached homeowner AIs as
+// verified_count 0 with read_ok true. A failed read now throws, and each caller decides what to say.
 async function fetchPublished(env) {
   const url = (env.PUBLIC_DATA_URL || PUBLIC_DATA_FALLBACK);
-  try {
-    const r = await fetch(url, { cf: { cacheTtl: 600, cacheEverything: true } });
-    if (!r.ok) return { contractors: [], stats: {} };
-    const d = await r.json();
-    return { contractors: Array.isArray(d.contractors) ? d.contractors : [], stats: d.stats || {} };
-  } catch (_e) {
-    return { contractors: [], stats: {} };
-  }
+  const r = await fetch(url, { cf: { cacheTtl: 600, cacheEverything: true } });
+  if (!r.ok) throw new Error("published roster answered HTTP " + r.status);
+  const d = await r.json();
+  if (!d || typeof d !== "object" || !Array.isArray(d.contractors)) throw new Error("published roster has no contractors list");
+  return { contractors: d.contractors, stats: d.stats || {} };
 }
 
 /* ------------------------------ hearing form ------------------------------ */
@@ -204,6 +206,17 @@ function formPack(industryKey) {
   return FORM_PACK[industryKey] || FORM_PACK[IND.DEFAULT_INDUSTRY];
 }
 
+/* 2026-11-06 AI の答えに引かれるための設問(建設だけ)。答えは profile.extra[qid] に、書かれたまま入る。
+   この答えから、店ごとの計測の盤(yakumo-insight の clients/<店>/panel.json)を作る。客の問いは問いの文そのもの、
+   強い工事と地域は「地域 x 工事」の問いの材料になる。言い換えると、客が実際に打つ語から離れる。
+   完成度の採点には入れない。足すと既存の店の完成度が下がり、生成の門(60)の判定が動くため。 */
+const CITATION_BANK = {
+  q_ct_customer_questions: { w: 0, text: "お客様がスマホやAIに打ち込みそうな問いを、打ち込む言葉のまま5つ、1行に1つずつ書いてください(例: 平塚 内窓 費用 / 網戸の張替えはいつ頼めばいい)。きれいに言い換えないでください。" },
+  q_ct_strong_works:       { w: 0, text: "いちばん自信のある工事を3つまで、強い順に、1行に1つずつ書いてください。" },
+  q_ct_region:             { w: 0, text: "いちばん来てほしい地域を、市区まで書いてください(例: 平塚市、横浜市港北区)。複数あれば1行に1つずつ、来てほしい順に。" },
+};
+function citationQids(industryKey) { return (industryKey || IND.DEFAULT_INDUSTRY) === "construction" ? Object.keys(CITATION_BANK) : []; }
+
 /* 実在する設問の id を全部集める。フォームから返ってきた extra の受け入れ判定に使う。
    ここに無い id は捨てる。捨てないと、profile に任意のキーを書き込む口になる。 */
 function knownQids(industryKey) {
@@ -220,13 +233,16 @@ function knownQids(industryKey) {
   const ib = IND.industryBank(industryKey) || {};
   for (const q of Object.keys(ib)) out.add(q);
   for (const q of VIS.visibilityQids()) out.add(q);
+  for (const q of citationQids(industryKey)) out.add(q);
   return out;
 }
 
 /* 設問1問ぶんの入力欄。id が qid そのものなので、送信側は data-q を拾うだけでよい。 */
-function qField(qid, text) {
-  return '<div class="qq"><label for="' + escHtml(qid) + '">' + escHtml(text) + '</label>' +
-    '<textarea id="' + escHtml(qid) + '" data-q></textarea></div>';
+function qField(qid, text, val) {
+  var v = (val == null) ? "" : String(val);
+  var done = v.trim() ? ' <span class="done">回答済</span>' : '';
+  return '<div class="qq"><label for="' + escHtml(qid) + '">' + escHtml(text) + done + '</label>' +
+    '<textarea id="' + escHtml(qid) + '" data-q>' + escHtml(v) + '</textarea></div>';
 }
 
 /* ------------------------------ 返事待ちの設問 / 見積書の受け口 ------------------------------ */
@@ -290,12 +306,48 @@ async function estFileSave(env, storeId, buf, name, via) {
   const id = at.replace(/[^0-9]/g, "") + "-" + Math.random().toString(36).slice(2, 8);
   const meta = { name: safeStr(name, 120), type: type, size: size, at: at, via: safeStr(via, 20) };
   await env.HS_HEARING_KV.put("estfile:" + storeId + ":" + id, buf, { metadata: meta });
-  const idxKey = "estfiles:" + storeId;
-  const idx = (await env.HS_HEARING_KV.get(idxKey, "json")) || [];
-  idx.push({ id: id, ...meta, read: false });
-  const kept = idx.slice(-ESTFILE_KEEP);
-  await env.HS_HEARING_KV.put(idxKey, JSON.stringify(kept));
+  // 2026-10-13 (concurrency audit H1). No shared index write any more: see estFilesList.
+  const kept = await estFilesList(env, storeId, { id: id, ...meta, read: false });
   return { ok: true, id: id, size: size, type: type, count: kept.filter((x) => !x.read).length };
+}
+
+/* 2026-10-13 (concurrency audit H1). The list of a store's estimate files is built from the files themselves.
+   It used to be one KV value, estfiles:<store>, that every upload read, pushed one entry onto and put back. A LINE
+   message with several photos arrives as one webhook per photo, so two uploads overlap; KV has no compare-and-swap,
+   and the second put dropped the first photo's entry. The photo stayed in KV but left the unread list, so nobody was
+   asked to read it. Now: every file is its own key already (estfile:<store>:<id>, with its name/type/size/at/via in
+   the key's metadata), so one list() gives the files; a read mark is its own key (estfile_read:<store>:<id>).
+   Migration: the old index is still read (entries and read flags) and never written or deleted here. Same shape and
+   order as before ({ id, name, type, size, at, via, read }, oldest first, the newest ESTFILE_KEEP). own: the entry
+   just written, added in case list() does not show it yet (list is eventually consistent). */
+const ESTFILE_READ_PREFIX = "estfile_read:";
+const ESTFILE_LISTING = "per-key-20261013";   // served on GET /health; ops/prod_fix_check.sh reads it
+async function estKvListAll(env, prefix) {
+  const out = [];
+  let cursor;
+  for (let guard = 0; guard < 50; guard++) {
+    const res = await env.HS_HEARING_KV.list({ prefix, cursor });
+    for (const k of (res && res.keys) || []) out.push(k);
+    if (!res || res.list_complete || !res.cursor) break;
+    cursor = res.cursor;
+  }
+  return out;
+}
+async function estFilesList(env, storeId, own) {
+  const old = (await env.HS_HEARING_KV.get("estfiles:" + storeId, "json")) || [];
+  const byId = new Map();
+  for (const e of Array.isArray(old) ? old : []) if (e && typeof e.id === "string") byId.set(e.id, { ...e });
+  const fp = "estfile:" + storeId + ":";
+  for (const k of await estKvListAll(env, fp)) {
+    const id = k.name.slice(fp.length);
+    const m = k.metadata || {};
+    const prev = byId.get(id);
+    byId.set(id, { id: id, name: m.name, type: m.type, size: m.size, at: m.at, via: m.via, read: !!(prev && prev.read) });
+  }
+  if (own && own.id && !byId.has(own.id)) byId.set(own.id, own);
+  const rp = ESTFILE_READ_PREFIX + storeId + ":";
+  for (const k of await estKvListAll(env, rp)) { const e = byId.get(k.name.slice(rp.length)); if (e) e.read = true; }
+  return [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(-ESTFILE_KEEP);
 }
 
 /* 受け取ったことと、読めたことは別。写真の中の金額を機械が読み取ったことにはしない。
@@ -320,6 +372,11 @@ function hearingForm(token, store, profile, pendingQs) {
      「同じことは、もうお尋ねしません」と昨日送った。紙も同じ約束を守る。
      何ももらっていない相手には、これまでと1バイトも変わらない紙が出る。 */
   const pf = profile || {};
+  const pfExtra = (pf.extra && typeof pf.extra === "object" && !Array.isArray(pf.extra)) ? pf.extra : {};
+  const ansText = function (q) { const e = pfExtra[q]; if (e == null) return ""; if (typeof e === "object") { if (e.attributed === "ambiguous") return ""; return safeStr(e.text, 2000); } return safeStr(e, 2000); };
+  const answeredCount = Object.keys(pfExtra).filter(function (q) { return ansText(q).trim(); }).length;
+  let answeredFocus = "";
+  for (const _fk of AP.FOCUS_KEYS) { const _bank = AP.QUESTION_BANK[_fk] || {}; if (Object.keys(_bank).some(function (q) { return ansText(q).trim(); })) { answeredFocus = _fk; break; } }
   const company = escHtml(safeStr((store && store.company) || pf.company, 120) || W.fallbackName);
   const memberNo = escHtml(safeStr(store && store.member_no, 20) || "");
   const pfArea = escHtml(safeStr(pf.area, 80));
@@ -337,10 +394,17 @@ function hearingForm(token, store, profile, pendingQs) {
   // 業種ごとの設問(45問前後)。重い順に出す。閉じた状態で置く。
   const ibank = IND.industryBank(industry) || {};
   const ibankIds = Object.keys(ibank).sort((a, b) => (ibank[b].w || 0) - (ibank[a].w || 0));
-  const ibankHtml = ibankIds.map((q) => qField(q, ibank[q].text)).join("");
+  const ibankHtml = ibankIds.map((q) => qField(q, ibank[q].text, ansText(q))).join("");
+  const ibankHasAns = ibankIds.some((q) => !!ansText(q).trim());
 
   // 可視性の設問。業種を問わず全員に同じだけ効く。
-  const visHtml = VIS.visibilityQids().map((q) => qField(q, VIS.visibilityQuestion(q).text)).join("");
+  const visHtml = VIS.visibilityQids().map((q) => qField(q, VIS.visibilityQuestion(q).text, ansText(q))).join("");
+  const visHasAns = VIS.visibilityQids().some((q) => !!ansText(q).trim());
+
+  // AI の答えに引かれるための設問(建設だけ)。答えは書かれたまま extra に入る。
+  const ctIds = citationQids(industry);
+  const ctHtml = ctIds.map((q) => qField(q, CITATION_BANK[q].text, ansText(q))).join("");
+  const ctHasAns = ctIds.some((q) => !!ansText(q).trim());
 
   // 目的別の設問。選ばれた目的の組だけを表示する(切り替えは下の script)。
   const focusOpts = AP.FOCUS_KEYS
@@ -351,7 +415,7 @@ function hearingForm(token, store, profile, pendingQs) {
     return '<div class="fg" data-f="' + k + '" style="display:none;">' +
       Object.keys(bank).map(function (q) {
         const ov = IND.focusQuestion(industry, k, q);
-        return qField(q, (ov && ov.text) || bank[q].text);
+        return qField(q, (ov && ov.text) || bank[q].text, ansText(q));
       }).join("") + '</div>';
   }).join("");
 
@@ -390,11 +454,14 @@ function hearingForm(token, store, profile, pendingQs) {
 '.inapp-warn{display:none;margin:10px 0 0;padding:11px 12px;border:1px solid #C79E5A;border-radius:9px;background:rgba(199,158,90,.08);font-size:13px;line-height:1.7;}' +
 '.inapp-warn b{color:#C79E5A;}' +
 '.estfstat{font-size:12px;color:#B9C4D4;margin-top:6px;min-height:16px;}' +
+'.resume{border:1px solid #15847A;border-left:3px solid #3FE0CE;border-radius:10px;padding:12px 14px;background:rgba(63,224,206,.07);font-size:13px;color:#B9C4D4;margin-bottom:20px;line-height:1.7;}.resume b{color:#3FE0CE;display:block;margin-bottom:4px;}' +
+'.done{color:#3FE0CE;font-size:11px;border:1px solid #15847A;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600;white-space:nowrap;}' +
 '</style></head><body><div class="wrap">' +
 '<div class="brand">' + escHtml(W.brand) + '</div>' +
 '<h1>' + escHtml(W.heading) + '</h1>' +
 '<p class="lead">' + escHtml(W.lead) + '</p>' +
 '<div class="who">' + escHtml(W.whoLabel) + ': <b>' + company + '</b>' + (memberNo ? ' ・ 加盟 <b>' + memberNo + '</b>' : '') + '</div>' +
+(answeredCount > 0 ? '<div class="resume"><b>✓ これまでに ' + answeredCount + '問 お答えいただいています</b>必須項目は回答済みです。下にはお預かりしている回答を表示しています。追記・修正は任意で、このまま閉じても問題ありません。</div>' : '') +
 '<form id="f">' +
 
 /* 2026-09-11 返事待ちの設問を、用紙の一番上に出す。
@@ -407,7 +474,7 @@ function hearingForm(token, store, profile, pendingQs) {
     '<p class="hint">分かるところだけで結構です。空のままでも送れます。</p>' +
     pendingQs.map(function(q){
       return '<div class="qq"><label for="pq_' + escHtml(q.qid) + '">' + escHtml(q.text) + '</label>' +
-             '<textarea id="pq_' + escHtml(q.qid) + '" data-pq="' + escHtml(q.qid) + '"></textarea></div>';
+             '<textarea id="pq_' + escHtml(q.qid) + '" data-pq="' + escHtml(q.qid) + '">' + escHtml(ansText(q.qid)) + '</textarea></div>';
     }).join('') +
     '</div>'
   : '') +
@@ -480,12 +547,17 @@ W.works.map(function(w){return '<span class="chip'+(pfWorkSet.has(w)?' on':'')+'
 '<label>代表的な事例 <span class="opt">任意</span> <span class="hint">(1行に1件。金額は要りません)</span></label>' +
 '<textarea id="cases" placeholder="' + escHtml(W.casesPh) + '"></textarea>' +
 
-'<details><summary>AIと検索から見つけてもらうために (' + VIS.visibilityQids().length + '問)</summary>' +
+'<details' + (visHasAns ? ' open' : '') + '><summary>AIと検索から見つけてもらうために (' + VIS.visibilityQids().length + '問)</summary>' +
 '<p class="hint">所在をはっきりさせ、よく聞かれる問いに答えの形で答えておく。ここは業種を問わず同じだけ効きます。</p>' +
 visHtml + '</details>' +
 
+(ctIds.length ?
+'<details' + (ctHasAns ? ' open' : '') + '><summary>お客様が打ち込む言葉 (' + ctIds.length + '問)</summary>' +
+'<p class="hint">ここに書かれた言葉のまま、AIの答えに御社が出てくるかを定期的に測ります。</p>' +
+ctHtml + '</details>' : '') +
+
 (ibankIds.length ?
-'<details><summary>' + escHtml(W.bankHeading) + ' (' + ibankIds.length + '問)</summary>' +
+'<details' + (ibankHasAns ? ' open' : '') + '><summary>' + escHtml(W.bankHeading) + ' (' + ibankIds.length + '問)</summary>' +
 '<p class="hint">' + escHtml(W.bankLead) + '</p>' +
 ibankHtml + '</details>'
 : '') +
@@ -550,6 +622,7 @@ W.recruitRoles.map(function(w){return '<span class="chip" data-w="'+escHtml(w)+'
 'document.getElementById("addFaq").addEventListener("click",function(){var d=document.createElement("div");d.className="card faq";d.innerHTML=\'<input type="text" class="q" placeholder="質問"><textarea class="a" placeholder="答え" style="margin-top:8px;"></textarea>\';document.getElementById("faqs").appendChild(d);});' +
 'var focusSel=document.getElementById("focus");' +
 'if(focusSel)focusSel.addEventListener("change",function(){var v=focusSel.value;document.querySelectorAll(".fg").forEach(function(g){g.style.display=(g.getAttribute("data-f")===v)?"block":"none";});});' +
+(answeredFocus ? 'if(focusSel){focusSel.value=' + JSON.stringify(answeredFocus) + ';document.querySelectorAll(".fg").forEach(function(g){g.style.display=(g.getAttribute("data-f")===focusSel.value)?"block":"none";});}' : '') +
 'function val(id){var e=document.getElementById(id);return e?e.value.trim():"";}' +
 /* 見積書は1枚ずつ生のまま上げる。まとめて base64 にすると、電波の悪い現場で 1枚失敗した時に全部やり直しになる。1枚ずつなら、通ったものは残る。 */
 'function uploadEstFiles(base,cb){var inp=document.getElementById("estFiles");if(!inp||!inp.files||!inp.files.length){cb(null);return;}var files=[].slice.call(inp.files).slice(0,6),i=0,okc=0,errs=[];var st=document.getElementById("estFileStat");function next(){if(i>=files.length){if(st)st.textContent=okc?("見積書 "+okc+"件を送りました"):"";cb({ok:okc,err:errs});return;}var f=files[i++];if(st)st.textContent="送信中 "+i+"/"+files.length+" "+f.name;fetch(base+"/file?name="+encodeURIComponent(f.name),{method:"POST",headers:{"Content-Type":f.type||"application/octet-stream"},body:f}).then(function(r){return r.json();}).then(function(res){if(res&&res.ok)okc++;else errs.push(f.name+": "+((res&&res.error)||"失敗"));next();}).catch(function(){errs.push(f.name+": 通信エラー");next();});}next();}' +
@@ -963,6 +1036,8 @@ function publicView(c) {
     note: verified
       ? ("検証済み(KIRA適正診断 通過。実際の見積 " + Number((c.audit_evidence || {}).estimates || 0) + " 本を監査した結果)")
       : "検証手続き中。通過するまでスコアは出しません(fail-closed)。",
+    // 2026-10-13. Present only when the hearing: profile read failed. Absent otherwise, so the shape is unchanged.
+    ...(c.profile_read_failed ? { profile_read_failed: true, profile_note: "The fuller profile (hearing:) could not be read just now, so works and areas shown here may be incomplete. This is a read failure, not a statement about what the store does." } : {}),
   };
 }
 // MCPはKVライブを一次ソースに(静的シードはフォールバック)。AIが常に最新の検証状態を引ける。
@@ -971,15 +1046,20 @@ async function contractorsFromStores(env, stores) {
   const out = [];
   for (const s of stores) {
     let profile = null;
+    let profileFailed = false;
     try {
       const h = await env.HS_HEARING_KV.get("hearing:" + s.store_id, "json");
       profile = (h && h.profile) || null;
-    } catch (_e) {}
+    } catch (_e) { profileFailed = true; }
     // 2026-10-03: Yakumo は建設の業者名簿。業種が建設以外と決まっている店(訪問看護など)は、
     //   手続き中でも名簿に出さない。業種が未定の店は従来どおり残す(建設の既存店は業種を持つ)。
     const ind = s.industry || (profile && profile.industry) || null;
     if (ind && ind !== "construction") continue;
-    out.push(storeToContractor(s, profile));
+    const c = storeToContractor(s, profile);
+    // 2026-10-13. The store stays listed with its thin store: data, but marked, so a caller is not told
+    // its works and areas are only these when the fuller hearing: record simply could not be read.
+    if (profileFailed) c.profile_read_failed = true;
+    out.push(c);
   }
   return out;
 }
@@ -1100,6 +1180,11 @@ function findMatches(contractors, area, work) {
   return raw;
 }
 
+// 2026-10-13. The error data shared by resources/read and completion when liveContractors could not read the roster.
+function rosterUnavailableData(rosterRead) {
+  return { error: "roster_unavailable", roster_read: false, roster_source: rosterRead.source, failures: rosterRead.failures, retry: true, published_roster: MALL_URL };
+}
+
 async function handleMcp(request, env, id, method, params, ctx) {
   if (method === "initialize") {
     const req = params && params.protocolVersion;
@@ -1123,6 +1208,12 @@ async function handleMcp(request, env, id, method, params, ctx) {
     if (!uri) return rpcErr(id, -32602, "params.uri required");
     const rosterRead = await liveContractors(env);
     const contractors = rosterRead.contractors;
+    // 2026-10-13. A failed roster read used to give yakumo://mall zero counts and yakumo://store/X "store not found"
+    // (-32002 is the MCP code for resource not found). Report it as our own failure instead. The static
+    // yakumo://verification resource does not need the roster and is served as before.
+    if (!rosterRead.read_ok && (uri === "yakumo://mall" || uri === "yakumo://categories" || /^yakumo:\/\/store\//.test(String(uri)))) {
+      return rpcErr(id, -32603, "roster_unavailable: the contractor roster could not be read. This is a read failure, NOT a statement that the store or the listing does not exist.", rosterUnavailableData(rosterRead));
+    }
     if (uri === "yakumo://mall") return rpc(id, { contents: [{ uri, mimeType: "application/json", text: JSON.stringify(mallOverview(contractors), null, 2) }] });
     if (uri === "yakumo://verification") return rpc(id, { contents: [{ uri, mimeType: "text/markdown", text: VERIFY_MD }] });
     if (uri === "yakumo://categories") return rpc(id, { contents: [{ uri, mimeType: "application/json", text: JSON.stringify({ categories: tallyWorks(contractors), areas: tallyAreas(contractors) }, null, 2) }] });
@@ -1167,6 +1258,10 @@ async function handleMcp(request, env, id, method, params, ctx) {
     if (!argument || !argument.name) return rpcErr(id, -32602, "params.argument required");
     const rosterRead = await liveContractors(env);
     const contractors = rosterRead.contractors;
+    // 2026-10-13. work and area suggestions come from the roster. On a failed read, say so rather than offer none.
+    if (!rosterRead.read_ok && (argument.name === "work" || argument.name === "area")) {
+      return rpcErr(id, -32603, "roster_unavailable: suggestions come from the contractor roster, which could not be read. This is a read failure, NOT a statement that there are no matching values.", rosterUnavailableData(rosterRead));
+    }
     const val = safeStr(argument.value, 40);
     let pool = [];
     if (argument.name === "work") pool = Object.keys(tallyWorks(contractors));
@@ -1626,16 +1721,17 @@ async function ingestHearingAnswer(env, store_id, store, text, source, rawForLog
   const tz = await groundHearing(env, text, structured.raw, store);
   const tzRec = { decision: tz.decision, hold: tz.hold, dropped: tz.dropped.map((d) => String(d.field || "") + ":" + String(d.why || "")).slice(0, 30), flagged: tz.flagged.map((d) => String(d.field || "") + ":" + String(d.why || "")).slice(0, 30), sha256: tz.sha256 };
   const incoming = normalizeProfile(store || { store_id }, tz.raw);
-  const prev = await env.HS_HEARING_KV.get("hearing:" + store_id, "json");
   // pending質問の消込(回答の生文を extra[qid] に紐づけ、ペナルティ即回復)
   const extraPatch = store ? AP.settlePendingOnAnswer(store, text) : {};
   incoming.extra = { ...(incoming.extra || {}), ...extraPatch };
-  const profile = AP.mergeProfiles(prev && prev.profile, incoming);
-  if (!profile.company || !profile.area || !(profile.works && profile.works.length)) {
-    return { ok: false, reason: "missing-required" };
-  }
   const now = new Date().toISOString();
-  await env.HS_HEARING_KV.put("hearing:" + store_id, JSON.stringify({ store_id, profile, answered_at: now, completed: true, source, ground: tzRec }));
+  // 2026-10-13 (concurrency audit H3). 保存側の profile との合併(mergeProfiles)と書き込みを、店ごとの Durable Object の
+  // 中で順番に行う(rmw.js の hearing.merge_answer)。ここで読んだ写しに合併して書き戻すと、用紙や別の返事が
+  // 同じ間に書いた答えを、こちらの古い写しで潰す。必須欄の検査も合併の後の形で行うので、中で行う。
+  const hw = await RMW.updateProfile(env, store_id, "hearing.merge_answer",
+    { incoming, fields: { source, ground: tzRec }, now, require_core: true });
+  if (!hw.written) return { ok: false, reason: (hw.result && hw.result.reason) || "missing-required" };
+  const profile = hw.record.profile;
   if (store) {
     store.status = store.status === "published" ? "published" : "hearing_done";
     store.hearing_done_at = now;
@@ -2016,6 +2112,13 @@ async function handlePartnerInbound(env, storeId, store, text, source, opts) {
   return { kind: "answer", res, reply: smart || "受け取りました。ありがとうございます。内容は運営事務局で確認します。お急ぎのご用件でしたら、その旨をお書きください。" };
 }
 
+// 2026-10-13 (issue #13). What handleKiraBridge returns when a read it depends on failed: nothing was written, and the
+// /kira-bridge route answers it as 503 with this code (hs-kira-line treats a non-ok bridge as "not handed over").
+function bridgeReadFailed(code, key) {
+  console.error("[hs-hearing] " + code + " in /kira-bridge: " + key + " could not be read; nothing written");
+  return { ok: false, error: code };
+}
+
 async function handleKiraBridge(env, userId, text, groupId, estimates, opts) {
   const t = String(text || "").trim();
   let storeId = await env.HS_HEARING_KV.get("line2store:" + userId, "text");
@@ -2070,8 +2173,13 @@ async function handleKiraBridge(env, userId, text, groupId, estimates, opts) {
   {
     const intakeKey = "intake:" + userId;
     const INTAKE_TTL = 259200; // 72時間
-    let intake = null;
-    try { intake = await env.HS_HEARING_KV.get(intakeKey, "json"); } catch (_e) { intake = null; }
+    // 2026-10-13 (issue #13). A failed read of intake:<uid> is not "no intake". Before, it restarted a conversation
+    // that was waiting for its industry or for a person (the industry question asked again, intake overwritten).
+    // Now nothing is written and the bridge answers 503 intake_read_failed; KIRA sends its neutral receipt and tells
+    // the owner. The next message reads it again.
+    const ri = await AP.readJsonKey(env, intakeKey);
+    if (ri.failed) return bridgeReadFailed("intake_read_failed", intakeKey);
+    const intake = ri.value || null;
 
     const putIntake = async (o) => {
       try { await env.HS_HEARING_KV.put(intakeKey, JSON.stringify(o), { expirationTtl: INTAKE_TTL }); } catch (_e) {}
@@ -2087,7 +2195,11 @@ async function handleKiraBridge(env, userId, text, groupId, estimates, opts) {
       let sid = existingId || null;
       let store = null;
       if (sid) {
-        try { store = await env.HS_HEARING_KV.get("store:" + sid, "json"); } catch (_e) { store = null; }
+        // 2026-10-13 (issue #13). A failed read of store:<sid> is not "no store". Before, it made a new store and token
+        // and repointed line2store / store2line, orphaning the existing store. Now nothing is written (503).
+        const rs = await AP.readJsonKey(env, "store:" + sid);
+        if (rs.failed) return bridgeReadFailed("store_read_failed", "store:" + sid);
+        store = rs.value || null;
       }
       // 既に店があったということは、業種を決める前に別の業種のヒアリングを
       // 送ってしまっている。次の文で、それを取り消す必要がある。
@@ -2234,16 +2346,12 @@ async function appendEstimatesForAudit(env, storeId, estimates) {
     return o;
   }).filter((e) => e.work || e.amount);
   if (!norm.length) return { ok: false, reason: "empty" };
-  const rec = await env.HS_HEARING_KV.get("hearing:" + storeId, "json");
-  const profile = (rec && rec.profile) || { store_id: storeId };
-  const eKey = (e) => safeStr(e.work, 80) + "|" + safeStr(e.amount, 20);
-  const ests = Array.isArray(profile.estimates_for_audit) ? profile.estimates_for_audit.slice() : [];
-  const seen = new Set(ests.map(eKey));
-  let added = 0;
-  for (const e of norm) { const k = eKey(e); if (!seen.has(k)) { seen.add(k); ests.push(e); added++; } }
-  profile.estimates_for_audit = ests.slice(0, 12);
   const now = new Date().toISOString();
-  await env.HS_HEARING_KV.put("hearing:" + storeId, JSON.stringify({ ...(rec || {}), store_id: storeId, profile, estimate_updated_at: now }));
+  // 2026-10-13 (concurrency audit H3). 保存側の「今」に足す。足す・重複を除く・書く は rmw.js の hearing.append_estimates
+  // が店ごとの Durable Object の中で行う。二枚の見積が同時に届いても、片方が消えん。
+  const hw = await RMW.updateProfile(env, storeId, "hearing.append_estimates", { norm, now });
+  const profile = hw.record.profile;
+  const added = (hw.result && hw.result.added) || 0;
   const store = await env.HS_HEARING_KV.get("store:" + storeId, "json");
   try { await AP.activityAdd(env, { type: "estimate", member_no: store && store.member_no, text: ((store && store.company) || "\u52A0\u76DF\u5E97") + " \u304C\u5BE9\u67FB\u7528\u306E\u898B\u7A4D\u3092\u9001\u4ED8(\u84C4\u7A4D " + profile.estimates_for_audit.length + "\u4EF6)" }); } catch (_e) {}
   try { await notify(env, "[Yakumo] \u52A0\u76DF\u5E97\u304B\u3089\u5BE9\u67FB\u7528\u306E\u898B\u7A4D\u3092\u53D7\u9818\u3002store=" + storeId + " \u4F1A\u793E=" + ((store && store.company) || "") + " \u8FFD\u52A0" + added + "\u4EF6/\u8A08" + profile.estimates_for_audit.length + "\u4EF6\u3002KIRA\u9069\u6B63\u8A3A\u65AD\u306E\u6750\u6599\u3002"); } catch (_e) {}
@@ -2427,7 +2535,7 @@ const YAKUMO_EMBED_JS = "/* HORIZON SHIELD Yakumo 案内ウィジェット (serv
 "  root.querySelector('#go').addEventListener('click',search);\n" +
 "})();\n";
 
-export default {
+const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -2443,7 +2551,7 @@ export default {
     if (path === "/health") {
       // 保全: 心臓の脈(最終巡回)と内臓検診(弐号)の要約を出す。件数のみで中身は出さない(非機微)。
       const g = await AP.guardianStatus(env).catch(() => null);
-      return json({ ok: true, server: SERVER.name, version: SERVER.version, ...(g || {}) });
+      return json({ ok: true, server: SERVER.name, version: SERVER.version, estimate_files: ESTFILE_LISTING, store_writes: RMW.STORE_WRITES_MARK, ...(g || {}) });
     }
 
     if (path === "/.well-known/agent-card.json") return json(agentCard(url.origin));
@@ -2470,8 +2578,14 @@ export default {
           thick_note = "hearing: の詳細を読んだのは先頭 " + MAX_THICK + " 店。残り " + tail.length + " 店は store: の登録内容のみ。";
         }
       } catch (_e) {
-        const pub = await fetchPublished(env);
-        contractors = (pub && pub.contractors) || [];
+        let pub;
+        try { pub = await fetchPublished(env); }
+        catch (e2) {
+          // 2026-10-13. Neither the KV nor the published roster could be read. Say so; do not publish an empty roster.
+          return json({ error: "roster_unavailable", read_ok: false,
+            note: "Neither the live store list nor the published roster could be read. This is a read failure, not a statement that no contractor is listed." }, 503, { "Cache-Control": "no-store" });
+        }
+        contractors = pub.contractors;
         srcLabel = "published fallback (KV unavailable)";
         thick_limited = true;
         thick_note = "KVを読めなかったため公開済みの静的データで応答した。";
@@ -2544,7 +2658,7 @@ export default {
         // 2026-09-11 用紙が回答欄を作れるように、設問を1問ずつ qid つきで返す。
         //   これまで連結した1本の文字列しか返しておらず、用紙は欄を作れなかった。
         pending_questions: pendingQuestionList(store),
-        estimate_files: ((await env.HS_HEARING_KV.get("estfiles:" + store.store_id, "json")) || []).length,
+        estimate_files: (await estFilesList(env, store.store_id)).length,
         referral_count: refs,
         // 紹介導線: この店専用の紹介リンク(他の工務店を誘う口)。member_noが無ければ汎用applyを返す。
         referral_link: store.member_no
@@ -2637,6 +2751,7 @@ export default {
       if (!/^U[0-9a-f]{32}$/.test(uid)) return json({ error: "bad_user" }, 400);
       const gid = /^[CR][0-9a-f]{32}$/.test(safeStr(bb.groupId || "", 64)) ? safeStr(bb.groupId || "", 64) : null;
       const out = await handleKiraBridge(env, uid, safeStr(bb.text, 6000), gid, Array.isArray(bb.estimates) ? bb.estimates : [], { kiraDecides: bb.kira_decides === true });
+      if (out && out.ok === false) return json(out, 503);   // 2026-10-13: a failed read (intake_read_failed / store_read_failed)
       return json(out);
     }
     // KIRA(hs-kira-line)から: 加盟店が送った見積を審査材料(estimates_for_audit)に積む。共有鍵必須。
@@ -2701,7 +2816,7 @@ export default {
       if (!adminOk(request, env)) return json({ error: "unauthorized" }, 401);
       const st = safeStr(url.searchParams.get("store"), 60).replace(/[^A-Za-z0-9_-]/g, "");
       if (!st) return json({ error: "store_required" }, 400);
-      const idx = (await env.HS_HEARING_KV.get("estfiles:" + st, "json")) || [];
+      const idx = await estFilesList(env, st);   // 2026-10-13 (H1)
       return json({ ok: true, store_id: st, count: idx.length,
                     unread: idx.filter((x) => !x.read).length, files: idx });
     }
@@ -2724,10 +2839,12 @@ export default {
       const st = safeStr(rb.store, 60).replace(/[^A-Za-z0-9_-]/g, "");
       const fid = safeStr(rb.id, 60).replace(/[^A-Za-z0-9_-]/g, "");
       if (!st) return json({ error: "store_required" }, 400);
-      const idx = (await env.HS_HEARING_KV.get("estfiles:" + st, "json")) || [];
+      const idx = await estFilesList(env, st);   // 2026-10-13 (H1): one read mark per file, no shared index write
       let n = 0;
-      for (const f of idx) if (!fid || f.id === fid) { if (!f.read) n++; f.read = true; }
-      await env.HS_HEARING_KV.put("estfiles:" + st, JSON.stringify(idx));
+      for (const f of idx) if (!fid || f.id === fid) {
+        if (!f.read) { n++; await env.HS_HEARING_KV.put(ESTFILE_READ_PREFIX + st + ":" + f.id, new Date().toISOString()); }
+        f.read = true;
+      }
       const unread = idx.filter((x) => !x.read).length;
       if (!unread) {
         const st2 = await env.HS_HEARING_KV.get("store:" + st, "json");
@@ -2765,7 +2882,6 @@ export default {
         // 2026-09-25 用紙の自由記述からも施主の名前を伏せてから取り込む(社名・代表者・連絡先の欄は触らない)。
         PII.scrubFormRaw(raw);
         const incoming = normalizeProfile(store || tokRec, raw);
-        const prev = await env.HS_HEARING_KV.get("hearing:" + tokRec.store_id, "json");
         /* 2026-09-11 用紙が qid つきで答えを返すようになった。
            どの設問への答えかが判っているものを、判らないもの扱いで丸ごと当てない。
            answers の無い古い送信は、これまで通り一括で締める(後方互換)。 */
@@ -2775,11 +2891,12 @@ export default {
           if (formAnswers.length) qidPatch = AP.settleByQid(store, formAnswers) || {};
           else AP.settlePendingOnAnswer(store, JSON.stringify(raw).slice(0, 3000)); // フォーム再送=pending消込+ペナルティ回復
         }
-        const profile = AP.mergeProfiles(prev && prev.profile, incoming);
-        if (Object.keys(qidPatch).length) profile.extra = { ...(profile.extra || {}), ...qidPatch };
         const now = new Date().toISOString();
-        const record = { token, store_id: tokRec.store_id, profile, answered_at: now, completed: true, source: "form" };
-        await env.HS_HEARING_KV.put("hearing:" + tokRec.store_id, JSON.stringify(record));
+        // 2026-10-13 (concurrency audit H3). 保存側の profile との合併と書き込みは、店ごとの Durable Object の中で
+        // (rmw.js の hearing.merge_answer)。ここで読んだ写しに合併すると、LINE やメールの返事が同じ間に書いた答えを潰す。
+        const hw = await RMW.updateProfile(env, tokRec.store_id, "hearing.merge_answer",
+          { incoming, extra_patch: qidPatch, fields: { token, source: "form" }, now });
+        const profile = hw.record.profile;
         if (store) {
           store.status = store.status === "published" ? "published" : "hearing_done";
           store.hearing_done_at = now;
@@ -2950,19 +3067,14 @@ export default {
         if (!Array.isArray(b.estimates)) return json({ error: "estimates(配列)が必要" }, 400);
         const s = await env.HS_HEARING_KV.get("store:" + sid, "json");
         if (!s) return json({ error: "not_found" }, 404);
-        const rec = await env.HS_HEARING_KV.get("hearing:" + sid, "json");
-        const profile = (rec && rec.profile) || { store_id: sid };
-        const before = Array.isArray(profile.estimates_for_audit) ? profile.estimates_for_audit : [];
-        const beforeKeys = before.map((e) => safeStr(e && e.work, 80) + "|" + safeStr(e && e.amount, 20));
-        // 何を分母から外したかを痕跡に残す(監査可能性: いつ誰がどの見積で測ると決めたか)
-        profile.edits = [...(profile.edits || []),
-          { at: new Date().toISOString(), by: "admin", op: "set-estimates",
-            from_count: before.length, to_count: b.estimates.length,
-            from_keys: beforeKeys.slice(0, 20) }].slice(-20);
-        profile.estimates_for_audit = [];   // 空にしてから、通す本数だけを足し直す
-        await env.HS_HEARING_KV.put("hearing:" + sid, JSON.stringify({ ...(rec || {}), store_id: sid, profile }));
+        // 何を分母から外したかを痕跡に残す(監査可能性: いつ誰がどの見積で測ると決めたか)。
+        // 2026-10-13 (concurrency audit H3). 空にする・痕跡を残す・書く は rmw.js の hearing.set_estimates_clear が
+        // 店ごとの Durable Object の中で、保存側の「今」に対して行う。
+        const hw = await RMW.updateProfile(env, sid, "hearing.set_estimates_clear",
+          { to_count: b.estimates.length, now: new Date().toISOString() });
+        const beforeCount = (hw.result && hw.result.before_count) || 0;
         const out = await appendEstimatesForAudit(env, sid, b.estimates);
-        return json({ ...out, replaced: true, removed_from_audit: before.length });
+        return json({ ...out, replaced: true, removed_from_audit: beforeCount });
       }
 
       // 2026-09-15: 人の番の名簿を、翌朝の cron を待たずに読む口。読むだけで何も書かない。
@@ -3162,114 +3274,22 @@ export default {
       if (path === "/admin/profile-patch" && request.method === "POST") {
         let b; try { b = await request.json(); } catch (_e) { return json({ error: "bad_json" }, 400); }
         const sid = safeStr(b.store_id, 40);
-        const rec = await env.HS_HEARING_KV.get("hearing:" + sid, "json");
-        if (!rec || !rec.profile) return json({ error: "not_found" }, 404);
-        // 2026-08-23: 直せる項目が文字列8つしかなく、エリアも業種も直せなかった。
-        // こちらが取り違えたものを、こちらで直せないのは筋が通らない。
-        // 実際に「二宮町要相談」から条件が落ちた件を、この口から戻した。
-        const ALLOW = ["rep", "license", "contact", "hours", "ng", "story", "strengths", "trust",
-                       "company", "area", "industry"];
-        const ALLOW_ARR = ["areas_served", "works", "cases"];
-        const fields = (b.fields && typeof b.fields === "object") ? b.fields : {};
-        const applied = {};
-        for (const k of ALLOW) {
-          if (!Object.prototype.hasOwnProperty.call(fields, k)) continue;
-          const to = safeStr(fields[k], 2000);
-          applied[k] = { from: safeStr(rec.profile[k], 2000), to };
-          rec.profile[k] = to;
+        /* 2026-08-23: 直せる項目が文字列8つしかなく、エリアも業種も直せなかった。
+           こちらが取り違えたものを、こちらで直せないのは筋が通らない。
+           実際に「二宮町要相談」から条件が落ちた件を、この口から戻した。
+           2026-08-25: extra(設問への答え)も、ここから直せるようにした。空文字を渡せばその qid を消す。知らない qid は受け取らない。
+           2026-09-10: 値に {text, at} を渡せる。at を渡したときは legacy_confirmed の印(いつ答えたかを潰さない)。
+           2026-09-11: _unsorted は消すことだけ許す。
+           2026-10-13 (concurrency audit H3): 検査と直しと書き込みの本体は rmw.js の hearing.profile_patch に移り、店ごとの
+           Durable Object の中で、保存側の「今」に対して行う。ここで読んだ写しを直して書き戻すと、同じ間に届いた
+           返事の答えを、こちらの古い写しで潰す。検査の結果(400 の理由)と applied の形はこれまでと同じ。 */
+        const hw = await RMW.updateProfile(env, sid, "hearing.profile_patch",
+          { fields: b.fields, extra: b.extra, now: new Date().toISOString(), now_ms: Date.now() });
+        if (!hw.written) {
+          const r = (hw.result && typeof hw.result === "object") ? hw.result : { error: "not_found" };
+          return json(r, r.error === "not_found" ? 404 : 400);
         }
-        for (const k of ALLOW_ARR) {
-          if (!Object.prototype.hasOwnProperty.call(fields, k)) continue;
-          if (!Array.isArray(fields[k])) return json({ error: "must_be_array", field: k }, 400);
-          const to = fields[k].map((x) => safeStr(x, 120)).filter(Boolean).slice(0, 40);
-          applied[k] = { from: (rec.profile[k] || []).slice(0, 40), to };
-          rec.profile[k] = to;
-        }
-        // 2026-08-25: extra(設問への答え)も、ここから直せるようにした。
-        //   峰尾様の記録で、5件のうち3件が別の設問の答えを保持していた。
-        //     q_story  … 中身は建築業許可番号
-        //     q_trust  … 中身は連絡先と営業時間
-        //     q_estimates … 中身は施工事例
-        //   2問まとめて送って1通で返ってきたものを、両方の答えとして同じまま入れた結果である。
-        //   波の仕組み(8/24)より前の記録なので、attributed の印すら無い。
-        //
-        //   これが効くのは採点である。computeCompleteness は extra[qid] が
-        //   「在る」だけで答え済みと数えるので、在るかぎり機械は二度と聞かない。
-        //   つまり許可番号が、創業の経緯の代わりに永久に居座る。
-        //
-        //   直せないまま残すのは筋が通らない。この口の上の但し書きと同じ理由である。
-        //   空文字を渡せばその qid を消す。知らない qid は受け取らない。
-        const extraIn = (b.extra && typeof b.extra === "object" && !Array.isArray(b.extra)) ? b.extra : null;
-        if (extraIn) {
-          rec.profile.extra = rec.profile.extra || {};
-          const known = new Set();
-          for (const k of Object.keys(AP.QUESTION_BANK)) {
-            const v = AP.QUESTION_BANK[k];
-            if (v && typeof v === "object" && !v.text) for (const q of Object.keys(v)) known.add(q);
-            else known.add(k);
-          }
-          for (const q of Object.keys(IND.industryBank(rec.profile.industry) || {})) known.add(q);
-          for (const q of VIS.visibilityQids()) known.add(q);
-          // 2026-09-30 継続エンリッチの設問(q_en_*)も当て直せるようにする。知らない qid として弾いていた。
-          for (const q of Object.keys(AP.ENRICH_BANK || {})) known.add(q);
-          /* 2026-09-11 _unsorted(当て先の決まっていない返事の置き場)を、消せるようにする。
-             settlePendingOnAnswer は切り分け不能の1通を profile.extra._unsorted に1本だけ置く。
-             人が中身を見て正しい qid に当て直したあと、この置き場は用済みになる。
-             ところがこれまで profile-patch の extra は _unsorted を「知らない qid」として弾いていたので、
-             当て直しても _unsorted が残り、E9(no_unsorted_reply)が永久に鳴り続けた。
-             _unsorted は新しく手で書く物ではない(機械しか置かない)。だから消すことだけ許す。 */
-          known.add("_unsorted");
-          const bad = Object.keys(extraIn).filter((q) => !known.has(q));
-          if (bad.length) return json({ error: "unknown_qid", unknown: bad }, 400);
-          if (Object.prototype.hasOwnProperty.call(extraIn, "_unsorted")) {
-            const u = extraIn._unsorted;
-            const uStr = safeStr(u && typeof u === "object" ? u.text : u, 3000).trim();
-            if (uStr) return json({ error: "unsorted_is_delete_only",
-              note: "_unsorted は当て先の決まっていない返事の置き場。手で書く物ではない。正しい qid に当て直してから、空文字で消すこと。" }, 400);
-          }
-          /* 2026-09-10 いつ答えたかを、印を押すときに潰さないこと。
-             印の無い古い記録(2026-08-24 より前)を人が見て「これは本物の回答だ」と
-             確かめたとき、これまでは同じ本文を入れ直すしか手が無かった。
-             すると at が今の時刻で上書きされる。実際に潰した:
-               hs-partner-001 q_fr_support 「進めて下さい」 8/20 01:39 → 9/10 10:56
-               hs-partner-002 q_license    建築業許可番号   8/19 10:00 → 9/10 10:56
-             中身が同じでも「いつ答えたか」は別の事実である。検査を緑にするために
-             事実を潰したら、検査は緑を作る道具になる。
-             だから値に {text, at} を渡せるようにする。at を渡したときは、
-             人が中身を確かめた古い記録として legacy_confirmed の印にする。
-             admin(今この場で人が書いた) と legacy_confirmed(昔の回答を人が確認した)は
-             別の事実なので、印も分ける。 */
-          const ea = {};
-          for (const q of Object.keys(extraIn)) {
-            const before = rec.profile.extra[q];
-            const raw = extraIn[q];
-            const isObj = raw && typeof raw === "object" && !Array.isArray(raw);
-            const to = safeStr(isObj ? raw.text : raw, 3000).trim();
-            if (!to) {
-              delete rec.profile.extra[q];
-              ea[q] = { from: before || null, to: null, note: "消した" };
-              continue;
-            }
-            let at = new Date().toISOString(), mark = "admin";
-            if (isObj && raw.at) {
-              const t = Date.parse(raw.at);
-              if (!Number.isFinite(t)) return json({ error: "bad_at", qid: q, at: raw.at }, 400);
-              if (t > Date.now() + 60000) return json({ error: "at_in_future", qid: q, at: raw.at }, 400);
-              at = new Date(t).toISOString();
-              mark = "legacy_confirmed";
-            }
-            rec.profile.extra[q] = { text: to, at, attributed: mark, with: [] };
-            ea[q] = { from: before || null, to: rec.profile.extra[q] };
-          }
-          applied.extra = ea;
-        }
-        if (!Object.keys(applied).length) {
-          return json({ error: "no_allowed_field", allow: ALLOW, allow_array: ALLOW_ARR,
-                        allow_extra: "b.extra に {qid: 文字列} を渡す。空文字でその qid を消す。" }, 400);
-        }
-        rec.profile.edits = [...(rec.profile.edits || []),
-          { at: new Date().toISOString(), by: "admin", fields: Object.keys(applied) }].slice(-20);
-        await env.HS_HEARING_KV.put("hearing:" + sid, JSON.stringify(rec));
+        const applied = hw.result.applied;
         await notify(env, "[Yakumo] profile-patch: " + sid + " " + Object.keys(applied).join(","));
         return json({ ok: true, store_id: sid, applied });
       }
@@ -3654,6 +3674,28 @@ export default {
       await notify(env, "[Yakumo] email handler error: " + String(e).slice(0, 120));
     }
   },
+};
+
+// 2026-10-13 (issue #13). putStore throws store_read_failed when it cannot re-read the saved store (it writes
+// nothing). A request that reaches that answers 503 with the code, not a bare 500, so the caller can retry.
+export default {
+  async fetch(request, env, ctx) {
+    try { return await worker.fetch(request, env, ctx); } catch (e) {
+      if (e && e.code === "store_read_failed") {
+        console.error("[hs-hearing] store_read_failed: " + e.key + " could not be read; nothing written");
+        return json({ ok: false, error: "store_read_failed" }, 503);
+      }
+      // 2026-10-13 (concurrency audit H2 / H3). The per store Durable Object did not answer or refused: nothing was
+      // written to store:<sid> or hearing:<sid>. 503 so the caller can retry; never a plain KV put instead.
+      if (e && e.code === "rmw_failed") {
+        console.error("[hs-hearing] rmw_failed: " + e.key + " " + e.why + "; nothing written");
+        return json({ ok: false, error: "rmw_failed", key: e.key }, 503);
+      }
+      throw e;
+    }
+  },
+  scheduled: (event, env, ctx) => worker.scheduled(event, env, ctx),
+  email: (message, env, ctx) => worker.email(message, env, ctx),
 };
 
 // Durable Object の class は entry から export しとかんと wrangler が見つけられん。

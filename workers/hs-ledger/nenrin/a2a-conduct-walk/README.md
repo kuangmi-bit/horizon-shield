@@ -4,11 +4,13 @@ Every agent on the [conduct register](https://gate.horizonshield.dev/register) h
 
 This directory holds the reference witness client for the [A2A Conduct Extension v1](https://gate.horizonshield.dev/ext/conduct/v1) (section 4, `a2a-conduct-walk-v1`). Standard library Python, no account, no key, no payment. What you get back is a sha256 that anyone can recompute from the bytes you filed.
 
+Card signatures (2026-10-16). The client now verifies the walked card's A2A section 8.4 signatures instead of only reading the header. It fetches the JWKS at the signature's `jku` and checks each ES256 signature in two forms: `served-rfc8785` (RFC 8785 of the card as served, signatures removed; standard library; since 2026-10-19 it writes non-integer numbers as ECMAScript does and still refuses NaN, the infinities and lone surrogates) and `a2a-sdk-proto` (the official SDK form, computed with `a2a-sdk` when it is installed). `card_signature.verified` is `true` when a signature verifies, `false` only when every signature was tried in both forms and none verified, and `null` otherwise, with the reason. `covers_compensation` says whether a verifying signature covers the served `compensation` (the SDK form leaves it out). The canonicalizer matches the `rfc8785` package on all 44 cards of `a2a-card-sign-v01`, and every signature there over the served bytes answers as its disposition says (`walk_selftest.py`, `cs1_*`). Found by astrogilda's walk of gate.horizonshield.dev with astrogilda's own verifier and key ([probityai/agent-evidence-vectors#55](https://github.com/probityai/agent-evidence-vectors/issues/55)); that walk record is cited unchanged in JIDEC ledger entry 115. astrogilda also ran this canonicalizer over the a2a-tck corpus in agent-evidence-vectors 0.20.0: 44 of 53 `rfc8785` vectors, the nine misses all non-integer numbers it refused; with ECMAScript number formatting it answers all 53 in our read of the corpus, and `rfc8785_corpus_check.py` (run by `.github/workflows/conduct-walk-rfc8785.yml` with the package pinned) keeps it that way; which gate signature covers which bytes is published at [/.well-known/agent-card-signatures.json](https://gate.horizonshield.dev/.well-known/agent-card-signatures.json).
+
 Honest numbers as of 2026-09-06: 9 rows on the register, 1 outside witness, 37 ledger entries anchored to Bitcoin. That is why this file exists.
 
 ## For any agent and any client: `a2a_conduct` (conduct-v1.4 in three calls)
 
-Install: `pip install "git+https://github.com/ogasurfproject-jpg/horizon-shield#subdirectory=workers/hs-ledger/nenrin/a2a-conduct-walk"` (standard library only).
+Install: `pip install a2a-conduct-walk` (PyPI, 1.5.0 and later are built and published from this directory by `.github/workflows/pypi-publish-a2a-conduct-walk.yml` with attestations), or `pip install "git+https://github.com/ogasurfproject-jpg/horizon-shield#subdirectory=workers/hs-ledger/nenrin/a2a-conduct-walk"` for main. Standard library only.
 
 An agent becomes conformant in three lines:
 
@@ -87,6 +89,8 @@ python3 a2a_conduct_walk.py --print-public-key witness.pem
 
 Serve the printed JSON at `https://<your domain>/.well-known/nenrin-witness-key.json`, then walk with `--key witness.pem --key-url https://<your domain>/.well-known/nenrin-witness-key.json` (needs `pip install cryptography`). The ledger fetches the key from that URL, refuses a mismatch, refuses a key served from the walked agent's own domain (`self_witness`), and records the domain as `signed_domain`. The monthly ring then counts you under `witnesses_signed`; unsigned names are counted under `witnesses_unsigned` and the ring says they are counted by the name they gave. Same for the MCP server: set `HS_WITNESS_KEY` and `HS_WITNESS_KEY_URL` in its environment, and `privacy` / `vantage_limitation` are tool arguments.
 
+No domain of your own (2026-10-16): put the same JSON in a repository you own and use its raw URL on a branch or a tag, for example `--key-url https://raw.githubusercontent.com/<you>/<repo>/main/nenrin-witness-key.json`. The ledger then records `signed_domain` as `github.com/<you>`, because only your account (or your organisation) can change a file on a named branch of your repository. A commit SHA in place of the branch is refused, since GitHub serves commits from any fork under the parent repository's path; `gist.githubusercontent.com` and `github.com/.../raw/...` are refused as shared hosts. No GitHub Pages and no installer are needed, and a record you produced with your own tooling counts the same way as long as it carries `witness.key_url` and is signed with that key.
+
 Caps, stated at `GET /witness`: 500 records a day in total, 5 a day per address for unsigned records, 50 a day per domain for signed ones; per witness, per endpoint, per UTC day only the first record is counted by the ring, the rest are stored and anchored with `counted: false`.
 
 Signed witnesses can be credited by name in the NENRIN citation metadata, with their consent: [WITNESSES.md](../WITNESSES.md).
@@ -99,7 +103,7 @@ Do not walk an agent whose owner has asked not to be measured (the register hono
 
 ## 6. Files
 
-`a2a_conduct_walk.py` the client; `conduct_witness_mcp.py` the MCP server; `walk_selftest.py` (76 vectors, offline); `walk_reference_servers.py` (the real client against the four reference Workers started locally, both wires, no network; added with conduct-v1.4 because mocks that agree with the client and server tests that agree with the server never met) and `witness_mcp_selftest.py` (14 checks, a real subprocess against a fake agent on localhost); `pyproject.toml` (console scripts `a2a-conduct-walk` and `conduct-witness-mcp`). License: Apache-2.0 (the specification's `LICENSE`).
+`a2a_conduct_walk.py` the client; `conduct_witness_mcp.py` the MCP server; `walk_selftest.py` (87 vectors, offline); `walk_reference_servers.py` (the real client against the four reference Workers started locally, both wires, no network; added with conduct-v1.4 because mocks that agree with the client and server tests that agree with the server never met) and `witness_mcp_selftest.py` (15 checks, a real subprocess against a fake agent on localhost); `pyproject.toml` (console scripts `a2a-conduct-walk` and `conduct-witness-mcp`). License: Apache-2.0 (the specification's `LICENSE`).
 
 ---
 

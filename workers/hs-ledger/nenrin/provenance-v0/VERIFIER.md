@@ -18,7 +18,9 @@ A bundle is one JSON object:
       "require_signatures": boolean }              optional, default true (the interop corpora use the default)
 
 The receipt set is built once: start with `receipt` (if present), then append each element of `receipts` in order,
-and drop any receipt whose canonical bytes (section 2) equal an earlier one. The primary receipt is `receipt` if
+and drop any receipt whose canonical bytes (section 2), taken over the whole record with its derived fields included,
+equal those of an earlier one. Two receipts that differ only in a derived field (receipt_id, provider_sig or
+action_binding) both stay in the set. The primary receipt is `receipt` if
 present, otherwise the first element of the receipt set. Every later step that says "receipt set" means this list.
 
 ## 2. Primitives
@@ -33,21 +35,41 @@ present, otherwise the first element of the receipt set. Every later step that s
 - an array as `[` + canonical elements joined by `,` + `]`;
 - an object as `{` + `"key":value` pairs joined by `,` + `}`, keys sorted by code point. Every key must be printable
   ASCII (U+0020..U+007E) or the object is refused (key_not_printable_ascii).
-No whitespace anywhere. Vectors: ../musubi-v0/canonical_vectors.json. These refusals belong to the canonical rule,
-not to the report vocabulary: a record that cannot be canonicalized fails the recompute check of its layer.
+No Unicode normalization is applied, here or in any comparison: a string is its code points as parsed. Two strings
+that differ only in normalization form (for example NFC and NFD) are different values with different canonical
+bytes and different hashes. No whitespace anywhere. Vectors: ../musubi-v0/canonical_vectors.json. These refusals
+belong to the canonical rule, not to the report vocabulary. A record (observation, grant, receipt, intent, or the
+evidence inside a receipt) that holds a number the canonical form refuses cannot be checked at all. A record holds
+such a number when the number is in its preimage (Preimages below), that is, anywhere except in its derived fields:
+a number the canonical form refuses inside a derived field alone (consent, for example) does not make the record
+uncheckable, since no id or signature covers that field, and a derived field no step reads is ignored. A conforming
+verifier MUST NOT return accepted for such a bundle. The reference (JavaScript and Python) stops with an error that
+names the rule and the path (for example non_integer_number at $.hop.seq) and returns no report; a verifier that
+instead refuses in that record's step (recompute_mismatch and the step's refusal code) is equally conformant, since
+no verdict signature is defined for this input. On that second path the record adds one refusal with reason
+non_canonical_record under the code of the step that owns it: delegation_observation_invalid for an element of
+observations; execution_invalid for the grant or any receipt in the receipt set; preflight_invalid for the intent.
+This refusal is added even for a receipt that step 2c would otherwise ignore because a signature does not verify. Such numbers never reach a verdict in the ledger, whose ingress
+refuses them before parsing (section 5, Input). Unknown bundle keys are not records and are not canonicalized.
 
 **Hash.** sha256(x) is SHA-256 over canonical(x), written as 64 lowercase hex characters.
 
 **did:key.** An identifier `did:key:z<base58btc>` whose base58btc payload (Bitcoin alphabet, leading `1` = 0x00)
 is the two bytes 0xed 0x01 followed by exactly 32 bytes, the raw Ed25519 public key. Anything else does not
-resolve. A signature by an identifier that does not resolve does not verify.
+resolve, including a DID URL that adds a path, query or fragment to the identifier (did:key:z...#z...). A signature by an identifier that does not resolve does not verify.
 
 **Signature.** A signature field holds standard base64 (RFC 4648 section 4, with padding) of a raw 64-byte
 Ed25519 signature over canonical(P), where P is the preimage named below. There is no JWS envelope. Undecodable
 base64, a wrong length, or an unresolvable key all mean the signature does not verify.
 
 **Preimages.** Each record's preimage is the record with its derived fields removed. Every other field, including
-fields this file does not name, stays in the preimage.
+fields this file does not name, stays in the preimage. That includes a field whose key is `__proto__`: it is an
+ordinary JSON member of the record, parsed as an own key, kept in the preimage and hashed like any other. A verifier
+whose copy of a record silently drops that one key (JavaScript `Object.assign` and the spread operator run the
+`__proto__` setter instead of copying it; the reference did this before nenrin-verify 0.5.3, verifier_version
+0.1.7) recomputes the stored id for a record changed after signing and accepts it (pipavlo82, #29, 2026-10-15).
+Corpus: ../interop-v0.3/own-proto (the key added to a signed grant, receipt and intent, each refused with the same
+signature as an ordinary unknown key added the same way).
 
 | record | derived fields removed | id = sha256(preimage) | signature over canonical(preimage) | signer |
 |---|---|---|---|---|
@@ -77,7 +99,9 @@ type "canonical_request_digest", canonicalization "musubi-canonical-v0", preimag
 check fails, with the reason decided in this order. Not an object (or an array), type not "canonical_request_digest",
 digest not an object, digest.alg not "sha-256", or digest.value not a string: action_binding_malformed.
 canonicalization or preimage_profile not the values above: action_binding_unknown_profile. The record's action field
-null or absent, or digest.value not equal to the recomputed digest: action_binding_mismatch. All three are reasons;
+null or absent, or digest.value not equal to the recomputed digest: action_binding_mismatch. The comparison is exact
+on the string: digest.value must be the recomputed digest as 64 lowercase hex characters, and uppercase or mixed
+case hex is action_binding_mismatch even when it denotes the same bytes. All three are reasons;
 the refusal code is the one the step names (execution_invalid in step 2, preflight_invalid in step 3).
 
 ## 3. The procedure
@@ -88,8 +112,9 @@ paragraph (for example, an invalid executed_at in step 2a gives reason invalid_t
 execution_invalid).
 
 **Step 0, identity.** If task_id is not a non-empty string: refusal task_id_missing. Then compare task_id with the
-task_id of every observation, the grant, the intent and every receipt in the receipt set. If any differs (an empty
-or missing bundle task_id differs from every record): one refusal task_id_mismatch.
+task_id of every observation, the grant, the intent and every receipt in the receipt set. If any differs: one refusal task_id_mismatch. A missing bundle
+task_id differs from every record; an empty one is compared as a string, so it equals a record whose task_id is
+also "" (such a bundle is refused by task_id_missing alone).
 
 **Step 1, delegation.** No observations: finding no_delegation_observations, go to step 2. Otherwise, for each
 observation, in order, stop at its first failure:
@@ -114,7 +139,7 @@ finding witness_disagreement for that seq. R4 never refuses (fail-closed is the 
      (grant_recompute_mismatch); receipt_id recomputes (receipt_recompute_mismatch); action bindings, grant first
      (section 2); receipt.grant_ref equals the recomputed grant_ref (receipt_unbound); executed_at is a valid
      timestamp (a missing or null executed_at is invalid), and not_before and not_after are valid timestamps unless
-     null or absent (invalid_timestamp); grant.provider_id is null or equals
+     null or absent, any other value (false, 0 and "" included) that is not one being invalid (invalid_timestamp); grant.provider_id is null or equals
      receipt.provider_id (provider_not_authorized); executed_at is inside the window
      (outside_authorization_window). If all of these pass: add finding open_grant if grant.provider_id is null, and
      finding self_authorized if grant.provider_id is not null and equals grant.caller_id. Then E1: canonical(grant.action)
@@ -122,26 +147,42 @@ finding witness_disagreement for that seq. R4 never refuses (fail-closed is the 
   b. If signatures are required: caller_sig verifies under grant.caller_id, then provider_sig of the primary receipt
      verifies under that receipt's provider_id. The first failure adds one refusal execution_signature_invalid.
   c. Every other receipt in the set, in order: if signatures are required and either the grant's caller_sig or this
-     receipt's provider_sig (under its own provider_id) does not verify, ignore this receipt here (no code). Otherwise
+     receipt's provider_sig (under its own provider_id) does not verify, ignore this receipt here (no code; caller_sig is
+     checked for each receipt, so a caller_sig that does not verify makes 2c ignore every other receipt, and step 2b
+     has already added execution_signature_invalid). Otherwise
      run the pair check of (a) on (grant, this receipt) without adding findings; a failure adds one refusal
      execution_invalid.
-  d. Reconciliation. If grant.provider_id is null: refusal execution_unreconciled. Otherwise the authentic receipts
+  d. Reconciliation does not consult caller_sig: a receipt ignored in 2c still counts here when it meets the
+     conditions below. If grant.provider_id is null: refusal execution_unreconciled. Otherwise the authentic receipts
      are those in the set with grant_ref equal to the grant's stored grant_ref, provider_id equal to
      grant.provider_id, receipt_id that recomputes, and (if signatures are required) provider_sig that verifies under
      grant.provider_id. Count distinct receipt_ids among them: none, refusal execution_unreconciled; more than one,
      refusal execution_equivocation; exactly one, that receipt is the reconciled receipt.
+     A bundle whose grant has a null or absent provider_id is therefore always refused: with a receipt, by
+     execution_unreconciled here; without one, by execution_incomplete_pair. This holds with require_signatures false
+     as well: the provider check and the provider_id match do not depend on signatures. The reference applies this
+     without signatures from verifier_version 0.1.8 (nenrin-verify 0.10.1 on npm, 0.11.1 on PyPI, Go v0.6.1); 0.1.7 and
+     earlier reconciled an open grant, and a receipt whose provider_id differs from the grant's, when
+     require_signatures was false (fail-open). The finding open_grant from step 2a or
+     step 3 is reported alongside the refusal and never on an accepted report. Prose elsewhere that calls an open
+     grant "accepted" means that it passes the provider check, not the bundle verdict.
 
-**Step 3, preflight.** No intent: nothing. An intent with no grant: refusal preflight_without_grant. Otherwise,
+**Step 3, preflight.** No intent: nothing. An intent with no grant: refusal preflight_without_grant, and nothing else in this
+step runs (intent_id, the intent's action binding and intent_sig are not checked). Otherwise,
 stop at the first failure: grant_ref recomputes (grant_recompute_mismatch); intent_id recomputes
 (intent_recompute_mismatch); the intent's action binding (section 2); intent.grant_ref equals the recomputed
 grant_ref (intent_unbound); declared_at is a valid timestamp (missing or null is invalid), and not_before and
-not_after are valid timestamps unless null or absent (invalid_timestamp); grant.provider_id is null or equals intent.provider_id (provider_not_authorized); declared_at
+not_after are valid timestamps unless null or absent, any other value (false, 0 and "" included) that is not one
+being invalid (invalid_timestamp); grant.provider_id is null or equals intent.provider_id (provider_not_authorized); declared_at
 is inside the window (outside_authorization_window). If all of these pass, add findings open_grant and
 self_authorized under the same conditions as step 2a. Then canonical(grant.action) equals
 canonical(intent.proposed_action) (action_diverged). Any failure adds one refusal preflight_invalid. Then, if
 signatures are required and intent_sig does not verify under intent.provider_id: refusal
 preflight_signature_invalid. Finally, if a receipt reconciled in step 2 and canonical(intent.proposed_action) differs
-from canonical(reconciled.executed_action): finding declared_executed_divergence.
+from canonical(reconciled.executed_action): finding declared_executed_divergence. A degenerate action on either side
+(section 5, missing fields) counts as differing. Step 3 does not compare declared_at with any receipt's executed_at:
+an intent declared after the execution is not refused and adds no finding; that it came first is the producer's
+claim, not something this verifier checks.
 
 **Step 4, evidence.** The target is the reconciled receipt; if none, the primary receipt; if the receipt set is
 empty, skip this step. Let E be target.outcome.evidence. E absent, null or otherwise falsy: finding
@@ -156,7 +197,10 @@ evidence_bound_unchecked.
 neither code below is emitted. A link is an observation whose conduct.detail_ref is a string beginning with exactly
 `nenrin-exec://`. For each link, the rest of the string must equal the reconciled receipt's recomputed receipt_id;
 if any link names anything else (an id outside the presented set, or a presented receipt that did not reconcile):
-one refusal linkage_receipt_mismatch. If there are no links at all: finding no_digest_link. A wrong link is still a
+one refusal linkage_receipt_mismatch. Both comparisons are exact on the string. A detail_ref that begins with the
+prefix in any other case (for example NENRIN-EXEC://) is not a link. The rest must be the 64 lowercase hex
+characters of the recomputed receipt_id; the same id in uppercase names something else and gives
+linkage_receipt_mismatch. If there are no links at all: finding no_digest_link. A wrong link is still a
 link, so a mismatch and no_digest_link never appear together.
 
 **Step 6, verdict.** refused if the refusal list is non-empty, otherwise accepted. Findings are reported whatever
@@ -172,11 +216,32 @@ a report that lists it once is equally conformant (clarified 2026-10-09, reporte
 
 ## 5. Edge rules (outside the corpora, pinned so two implementations agree)
 These follow the reference verifier (sdk/nenrin_verify.mjs, a JavaScript runtime). Where the reference has a known
-weakness it is said so, with the fix.
+weakness it is said so, with the fix. The rules added on 2026-10-12 (open grant, missing fields in R1, action_binding
+case, window edges, intent order, observation order, outcome shape, closed evidence kinds, link case, Unicode
+normalization, R4 distinctness) each have a bundle in ../conformance-v0/pinned/, with the signature the reference
+gives in its expected.json; reproducing those is a check you can run, not part of the conformance condition at the
+top of this file. The rules closed by the blind run of 2026-12-07 (GAPS G1 to G16 and the unsigned open grant)
+have their bundles there as s13_*. Non-canonical numbers (section 2) have no bundle there, since no verdict signature is defined for
+them.
+
+Every code named in this section keeps the kind section 3 gives it; no rule here turns a finding into a refusal or
+the other way round. Refusals: task_id_missing, task_id_mismatch, delegation_observation_invalid,
+delegation_chain_broken, execution_incomplete_pair, execution_invalid, execution_signature_invalid,
+execution_unreconciled, execution_equivocation, preflight_without_grant, preflight_invalid,
+preflight_signature_invalid, evidence_invalid, linkage_receipt_mismatch. Findings: no_delegation_observations,
+witness_disagreement, no_execution_records, open_grant, self_authorized, declared_executed_divergence,
+no_evidence_bound, evidence_bound_unchecked, no_digest_link. A finding never makes a report refused, so
+witness_disagreement (R4 distinctness) and no_evidence_bound (Evidence presence) leave the verdict as it is.
 - **Input.** The verifier receives the bundle as a parsed JSON value (RFC 8259). Numbers are values, so the token 1.0
   is the integer 1 and -0 is 0; a duplicate key keeps the last value. Refusing duplicate keys and non-integer number
   tokens before parsing is the ledger's ingress rule (strict JSON: duplicate_key, non_integer_number, unsafe_number,
-  key_not_printable_ascii, bad_json), not part of the offline verdict signature.
+  key_not_printable_ascii, bad_json), not part of the offline verdict signature. An implementation whose JSON parser
+  returns a floating-point value for some number tokens (Python json.loads returns 0.0 for the token 0.0) reads a
+  finite whole value within the safe integer range as that integer (the PyPI port does), and any other such value
+  as a number the canonical form refuses. A bundle that is a JSON value other than an object or null (a number, a
+  string, an array) is read as the empty bundle {}: refused with task_id_missing, findings
+  no_delegation_observations and no_execution_records. A null bundle has no report in the reference (JavaScript and
+  Python stop with an error); it MUST NOT be accepted.
 - **Null and absent.** A bundle key whose value is null, false or absent is treated as not presented (grant, receipt,
   intent). observations and receipts that are not arrays are treated as empty. grant.provider_id, not_before and
   not_after: null and absent mean the same (no provider named, no bound). prev_evidence_id at seq 0 must be exactly
@@ -188,7 +253,9 @@ weakness it is said so, with the fix.
   preflight_invalid. In every other respect it is not presented: it is not consulted by step 0, R3, R4 or linkage,
   it does not enter the receipt set, and the rest of the procedure runs as if the slot were null (so a grant with
   receipts [5] is also execution_incomplete_pair). A list that holds only malformed elements still counts as
-  presented for the purposes of step 1's no_delegation_observations finding and step 5's precondition. The rule is
+  presented for the purposes of step 1's no_delegation_observations finding and step 5's precondition. R3 and R4 run
+  over the observations that are objects; when there are none, R3 adds nothing, so observations [5] with a reconciled
+  receipt is refused by delegation_observation_invalid alone and gives the finding no_digest_link. The rule is
   fail-closed on purpose: malformed input never yields accepted, and a producer that emits receipt: 5 is told so.
   The reference applies this from nenrin-verify 0.4.4 (verifier_version 0.1.6); before, it threw on a non-object
   observation and read a non-object record as a record.
@@ -196,22 +263,49 @@ weakness it is said so, with the fix.
   turned into null). If grant.action or the receipt's executed_action (or the intent's proposed_action) is missing,
   null, false, 0 or "", E1 (or the preflight action check) fails with reason action_diverged, so step 2 adds the
   refusal execution_invalid (step 3: preflight_invalid); action_diverged is a reason, not a code in the signature.
+  The same rule decides step 3's last comparison: when an intent is present and a receipt reconciled, a degenerate
+  intent.proposed_action or reconciled.executed_action makes the two differ, and step 3 adds the finding
+  declared_executed_divergence. The reference uses one equality for all three comparisons (actionsEqual).
   This holds even when both sides are the same degenerate value (null against null, 0 against 0). An empty object {}
   is not degenerate: it is an action like any other and is compared canonically, so {} against {} passes E1. An edge whose task_id or hop is
-  missing cannot be canonicalized, so edge_sig does not verify. hop.seq must be a JSON integer; any other value fails
-  R3 with seq_gap.
-- **R4 distinctness.** conduct.verdict is a string, and two verdicts are distinct when the strings differ. A missing
-  conduct.verdict counts as one distinct value of its own. Non-string verdicts are outside the corpora.
+  missing cannot be canonicalized, so edge_sig does not verify. hop.seq must be a JSON integer; any other JSON value
+  (a string such as "0", null, a boolean, an object) fails R3 with seq_gap. Since numbers are values, the token 0.0
+  is the integer 0 and passes. A non-integer number (1.5) or an integer beyond 2^53-1 cannot be canonicalized, so
+  the record cannot be checked (section 2, canonical form).
+- **Missing fields in R1.** A missing witness_id, hop.from or hop.to is a value of its own: two missing fields are
+  equal, and a missing field differs from every present value, null included. So an observation with neither
+  witness_id nor hop.from fails R1 (witness_not_independent), one with witness_id null and hop.from null fails R1,
+  and one with witness_id missing and hop.from null passes R1 and is decided by the later checks. With signatures
+  required, an observation without a resolvable witness_id never verifies; with require_signatures false, R1 is
+  all that stands between it and acceptance, which is a known weakness of v0 (a later version may require
+  witness_id to be a non-empty string).
+- **Order and repetition of observations.** The order of observations changes no code: R3, R4 and linkage are
+  computed over the set, and "in order" in step 1 only fixes the order reasons are listed in. Observations are not
+  deduplicated. An observation presented twice is checked twice; being identical, it adds nothing the first did not
+  (same evidence_id, same verdict, so no witness_disagreement).
+- **R4 distinctness.** conduct.verdict is a string, and two verdicts are distinct when the strings differ. At one
+  seq, all missing verdicts together count as one value, which differs from every present verdict, null included:
+  two witnesses that both omit conduct.verdict do not disagree, and one that omits it disagrees with one that gives
+  "pass" or null. Non-string verdicts are outside the corpora; the reference compares null, booleans and numbers by
+  value (1 and 1 agree, 1 and "1" differ) and objects and arrays by identity, so two equal object or array verdicts
+  still count as distinct and give witness_disagreement. That last point is a known weakness; the fix, comparing
+  canonical forms, would change findings and needs a new verifier_version.
 - **Empty task_id.** task_id_mismatch needs at least one record; an empty task_id with no records gives
   task_id_missing only.
 - **Evidence presence.** E is absent when it is missing, null, false, 0 or "" (no_evidence_bound). An empty object or
-  array is present and not well formed (evidence_invalid). A missing or non-object outcome means E is absent.
+  array is present and not well formed (evidence_invalid). A missing outcome, or an outcome that is not a JSON
+  object (an array, string, number, boolean or null), means E is absent; an array has no evidence member in either
+  reading. The kind list in step 4 is closed and compared exactly: any other string, including one that differs
+  only in case or surrounding spaces, makes E not well formed (evidence_invalid). A new kind needs a new version of
+  this file.
 - **Timestamps.** The pattern uses ASCII digits only and matches the whole string (no trailing newline). Instants are
   compared at millisecond precision, extra fraction digits truncated. A conforming verifier MUST reject impossible
   calendar dates (proleptic Gregorian, years 0001 to 9999), hour 24 and second 60. The reference applies this rule
   from nenrin-verify 0.4.1; earlier versions read the instant with the runtime's date parser, which accepted some
   impossible values (2026-02-30 rolled to 2026-03-02, hour 24, year 0000) and rejected second 60. No corpus vector
-  depends on it.
+  depends on it. A window with not_before equal to not_after is valid and holds exactly that instant, so t equal to
+  both is inside it. A window with not_before later than not_after is not malformed; no instant is inside it, so
+  the check fails with outside_authorization_window.
 - **Base64.** A conforming verifier MUST accept only canonical standard base64 (RFC 4648 section 4: the standard
   alphabet, padding present, no whitespace, unused trailing bits zero), so one signature has one encoding. The
   reference applies this rule from nenrin-verify 0.4.1; earlier versions decoded leniently (missing padding, - and _,
@@ -228,7 +322,16 @@ weakness it is said so, with the fix.
 - **Key resolution.** In the offline interop setting only did:key resolves, and only to a key the Ed25519 rule above
   accepts. Parties named by an https origin need an injected resolver, which is outside the corpora; without one
   their signatures do not verify.
-- **require_signatures.** Only the literal false disables signature checks.
+- **require_signatures.** Only the literal false disables signature checks. It disables nothing else: recompute,
+  the provider check and reconciliation by provider_id run as with signatures (step 2d).
+- **Identifier comparison.** Every equality between identifiers (task_id in step 0, grant.provider_id against a
+  receipt's or the intent's provider_id and against grant.caller_id, provider_id in step 2d, witness_id against
+  hop.from and hop.to in R1) is strict: strings by code points, numbers by value, null equals only null, a boolean
+  never equals a number, and an object or array never equals anything, even one with the same members. With
+  signatures required a non-string identifier never resolves, so this decides only bundles with require_signatures
+  false: provider_id objects with the same members fail the provider check and do not reconcile.
+- **R4 grouping.** R4 groups observations by hop.seq as a JSON value of its own type: the string "0" is not seq 0,
+  so an observation with seq "0" (which fails R3 with seq_gap) never makes witness_disagreement at seq 0.
 - **Unknown bundle keys** are ignored.
 
 ## 6. What this does not cover

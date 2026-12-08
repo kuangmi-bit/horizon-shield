@@ -1,0 +1,50 @@
+{
+ "schema": "hs-fair-price-receipt-index-v1",
+ "days": {
+  "2026-10-25": {
+   "ledger_entry": 166,
+   "claim_sha256": "0af5ea313022795c6989f303a9d6399abbb6b5fb7fe630379a1668cc86b05dec",
+   "count": 1
+  },
+  "2026-11-08": {
+   "ledger_entry": 278,
+   "claim_sha256": "36e09e7cdd460d6b70e93f8f6b31ab9e55be61467409036a468691fc79aff112",
+   "count": 1
+  },
+  "2026-11-15": {
+   "ledger_entry": 333,
+   "claim_sha256": "b817e691f64b13f032def06d5b8bedd69609cfa4935a3bef7dd681e905076a80",
+   "count": 1
+  },
+  "2026-11-19": {
+   "ledger_entry": 354,
+   "claim_sha256": "58a3904fc9e1716d76019755da38cc866809406481c3feb006d90589437e6793",
+   "count": 10
+  },
+  "2026-11-20": {
+   "ledger_entry": 360,
+   "claim_sha256": "cb7ede5c4eae3fc75c33b7ebc6f37ac67ac1bbfc7298f16723f074c3f1175caa",
+   "count": 1
+  },
+  "2026-11-29": {
+   "ledger_entry": 411,
+   "claim_sha256": "3df6b7fca7a5980ace39b05ef3d94bcc5aa23ff9cead720f1b4fe91c2728652b",
+   "count": 2
+  },
+  "2026-11-30": {
+   "ledger_entry": 417,
+   "claim_sha256": "9c5764c5d32d5c8afacb883c10995cdeb7a17fa9c236227e8a030da9a991912d",
+   "count": 1
+  },
+  "2026-12-04": {
+   "ledger_entry": 445,
+   "claim_sha256": "be92dc28c1f701b59a643d67e8ac4808ecf55c6528f644e74c4ed17c951c5c8c",
+   "count": 1
+  },
+  "2026-12-07": {
+   "ledger_entry": 467,
+   "claim_sha256": "54213a7922c9fde6dd9963ac83390d96c39a38b052babd6b3f672da7bbaab4c9",
+   "count": 2
+  }
+ }
+}

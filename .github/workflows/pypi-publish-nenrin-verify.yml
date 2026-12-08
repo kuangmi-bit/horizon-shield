@@ -30,17 +30,17 @@ concurrency:
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: workers/hs-ledger/nenrin/sdk-python
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           package-manager-cache: false
           node-version: 24
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Guard, the version named is the version in the tree and is not on PyPI yet
@@ -60,7 +60,7 @@ jobs:
       - name: Test the built wheel, not the tree (frozen parity, live differential, agreement)
         run: |
           python -m venv /tmp/w
-          /tmp/w/bin/pip install dist/*.whl pytest
+          /tmp/w/bin/pip install "$(ls dist/*.whl)[ca2a]" pytest
           cd tests && /tmp/w/bin/python -m pytest -q -s -p no:cacheprovider --rootdir=. --import-mode=importlib .
       # CycloneDX SBOM of the built wheel's dependency set: the wheel is installed alone into a clean venv
       # (pip and setuptools removed after), and cyclonedx-py reads that venv. The dependency versions are the
@@ -80,26 +80,26 @@ jobs:
           /tmp/cdx/bin/cyclonedx-py environment /tmp/sbomenv/bin/python --pyproject pyproject.toml --mc-type library --of JSON -o "$OUT" --validate
           python -c 'import json,sys;b=json.load(open(sys.argv[1]));c=b["metadata"]["component"];print(b["bomFormat"],b["specVersion"],c["name"],c["version"]);[print(" ",x["name"],x["version"]) for x in b.get("components",[])]' "$OUT"
           sha256sum "$OUT"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-nenrin-verify-pypi-${{ github.event.inputs.version }}
           path: ${{ runner.temp }}/sbom/nenrin-verify-${{ github.event.inputs.version }}.cdx.json
           if-no-files-found: error
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: workers/hs-ledger/nenrin/sdk-python/dist/
 
   publish:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: pypi
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
       - name: Publish (Trusted Publishing, GitHub OIDC, with attestations)
-        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

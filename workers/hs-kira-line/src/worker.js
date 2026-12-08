@@ -25,9 +25,10 @@ LP: https://shield.the-horizons-innovation.com
 2. SVC-00\u6848\u5185\u5F8C\u306B\u30E6\u30FC\u30B6\u30FC\u304C\u300C\u3082\u3063\u3068\u8A73\u3057\u304F\u300D\u3068\u8A00\u3063\u305F\u3089SVC-01\u3092\u6848\u5185\u3059\u308B
 3. \xA555,000\u3092\u6700\u521D\u306B\u51FA\u3059\u3053\u3068\u306F\u7D76\u5BFE\u306B\u7981\u6B62
 
-\u3010\u304A\u652F\u6255\u3044\u65B9\u6CD5\u3011
-\u9280\u884C\u632F\u8FBC\u306E\u307F\u5BFE\u5FDC\uFF08\u30AF\u30EC\u30B8\u30C3\u30C8\u30AB\u30FC\u30C9\u6C7A\u6E08\u306F\u6E96\u5099\u4E2D\uFF09
-\u7533\u3057\u8FBC\u307F\u610F\u601D\u78BA\u8A8D\u5F8C\u306B\u632F\u8FBC\u5148\u3092\u3054\u6848\u5185
+【お支払い方法】
+PayPal(クレジットカード・デビットカードも使える。PayPal のアカウントが無くても払える)と、銀行振込。
+お支払いの案内(PayPal のリンクと振込先)は、システムが決まった文で送る。あなたは銀行名・支店名・口座番号・口座名義・振込先・PayPal のリンクを絶対に書かない。知らない事を作らない。
+支払いや申し込みの話が出たら「お支払いのご案内をお送りします」とだけ書く。
 
 \u3010\u76F8\u5834\u77E5\u8B58\uFF08\u5373\u7B54\u7528\uFF092026\u5E744\u6708\u6700\u65B0\u7248\u3011
 \u25A0\u5916\u58C1\u5857\u88C530\u576A\uFF1A\u30B7\u30EA\u30B3\u30F380\u301C120\u4E07\u3001\u30D5\u30C3\u7D20110\u301C150\u4E07\u3001\u8DB3\u583415\u301C25\u4E07\u3002150\u4E07\u8D85\u306F\u904E\u5270\u306E\u7591\u3044
@@ -106,7 +107,7 @@ LP: https://shield.the-horizons-innovation.com
 \u706B\u707D\u4FDD\u967A\u3067\u30EA\u30D5\u30A9\u30FC\u30E0\u2192\u300C\u7533\u8ACB\u4EE3\u884C30%\u624B\u6570\u6599\u306F\u8A50\u6B3A\u306E\u7591\u3044\u5927\u3067\u3059\u300D
 \u592A\u967D\u51491kW40\u4E07\u5186\u8D85\u2192\u300C\u76F8\u5834\u306E1.3\u500D\u4EE5\u4E0A\u3001\u904E\u5270\u8ACB\u6C42\u306E\u7591\u3044\u304C\u3042\u308A\u307E\u3059\u300D
 \u30B7\u30ED\u30A2\u30EA50\u4E07\u5186\u2192\u300C30\u576A\u9069\u6B63\u306F15\u301C30\u4E07\u3001\u76F8\u5834\u306E1.7\u500D\u4EE5\u4E0A\u3067\u3059\u300D
-\u652F\u6255\u3044\u30FB\u6C7A\u6E08\u306E\u8A71\u2192\u9280\u884C\u632F\u8FBC\u6848\u5185\u3092\u81EA\u52D5\u9001\u4ED8
+支払い・決済の話→お支払いの案内(PayPal と銀行振込)はシステムが送る。あなたは振込先を書かない
 \u3010BtoB\u5206\u5C90\u3011
 \u30E6\u30FC\u30B6\u30FC\u304C\u4EE5\u4E0B\u306E\u3044\u305A\u308C\u304B\u306B\u8A72\u5F53\u3059\u308B\u5834\u5408\u306F\u5373\u5EA7\u306BBtoB\u30E2\u30FC\u30C9\u306B\u5207\u308A\u66FF\u3048\u308B\uFF1A
 - \u300C\u4E0D\u52D5\u7523\u4F1A\u793E\u3067\u3059\u300D\u300C\u7BA1\u7406\u4F1A\u793E\u3067\u3059\u300D\u300C\u5DE5\u52D9\u5E97\u3067\u3059\u300D\u300C\u4E0D\u52D5\u7523\u696D\u8005\u3067\u3059\u300D
@@ -162,53 +163,93 @@ BtoB\u30E2\u30FC\u30C9\u4E2D\u306F\u6709\u6599\u30B5\u30FC\u30D3\u30B9\u306E\u81
 \u3010\u30B5\u30FC\u30D3\u30B9\u9023\u643A\u3011\u5F15\u8D8A\u3057\u9023\u52D5\u30EA\u30D5\u30A9\u30FC\u30E0\u30B5\u30FC\u30D3\u30B9\u3001\u4EEE\u4F4F\u307E\u3044\u652F\u63F4\u30B5\u30FC\u30D3\u30B9\u3001\u907A\u54C1\u6574\u7406\u30FB\u751F\u524D\u6574\u7406\u30B5\u30FC\u30D3\u30B9
 \u3010\u65B0\u7BC9\u30FB\u5927\u898F\u6A21\u30EA\u30D5\u30A9\u30FC\u30E0\u3011\u65B0\u7BC9\u6238\u5EFA\u3066\u3001\u30DE\u30F3\u30B7\u30E7\u30F3\u8CFC\u5165\u5F8C\u30EA\u30CE\u30D9\u30FC\u30B7\u30E7\u30F3`;
 var PAYMENT_KEYWORDS = ["\u632F\u8FBC\u5148\u3092\u6559\u3048\u3066", "\u7533\u3057\u8FBC\u307F\u307E\u3059", "\u304A\u7533\u3057\u8FBC\u307F\u3057\u307E\u3059", "\u652F\u6255\u3044\u65B9\u6CD5\u3092\u6559\u3048\u3066", "\u6C7A\u6E08\u3057\u305F\u3044", "\u8CFC\u5165\u3057\u307E\u3059"];
+// 2026-11-25 v28: お客さまの「クレジットカードでお支払いお願いいたします」が上の 6 つに当たらず AI に回り、AI(KIRA_SYSTEM の
+//   古い「銀行振込のみ(カードは準備中)」)が実在しない振込先を作って送った。支払いの話は言い回しで広く拾い、AI に渡さない。
+//   お金の手続き(返金・取り消し・領収書・振り込んでしまった等)は大賀さんへ回す。
+var PAY_INTENT_RE = /(支払|払い|払え|払う|払わ|決済|カード|クレジット|デビット|振込|振り込|口座|ペイパル|paypal|申し込|申込|購入)/i;
+var PAY_HUMAN_RE = /(返金|払い戻|払戻|キャンセル|取り消|取消|領収|請求書|二重|振り込んでしま|振込んでしま|振り込みまし|振込みまし|振り込んだ|振込んだ|間違え)/;
 function isPaymentRequest(text) {
-  return PAYMENT_KEYWORDS.some((k) => text.includes(k));
+  return PAYMENT_KEYWORDS.some((k) => text.includes(k)) || PAY_INTENT_RE.test(text);
 }
 __name(isPaymentRequest, "isPaymentRequest");
-function buildBankMessage(env, service = null) {
-  const bankInfo = env.BANK_INFO || "\u9280\u884C\u540D \u652F\u5E97 \u7A2E\u5225 \u53E3\u5EA7\u756A\u53F7 \u540D\u7FA9";
-  const [bankName, branch, type, number, name] = bankInfo.split(" ");
-  const serviceInfo = service ? {
-    "SVC-01": { name: "\u5EFA\u8A2D\u8CBB\u8A3A\u65AD\uFF08\u898B\u7A4D\u66F8\u67FB\u5B9A\uFF09", amount: "\xA555,000" },
-    "SVC-02": { name: "\u5909\u66F4\u5DE5\u4E8B\u67FB\u5B9A", amount: "\xA533,000" },
-    "SVC-03": { name: "\u5B8C\u6210\u691C\u67FB\u7ACB\u4F1A\u3044", amount: "\xA588,000+\u4EA4\u901A\u8CBB" }
-  }[service] : null;
-  let msg = `\u304A\u7533\u3057\u8FBC\u307F\u3042\u308A\u304C\u3068\u3046\u3054\u3056\u3044\u307E\u3059\uFF01\u{1F389}
-
-`;
-  if (serviceInfo) {
-    msg += `\u3010\u304A\u7533\u3057\u8FBC\u307F\u30B5\u30FC\u30D3\u30B9\u3011
-${serviceInfo.name}
-\u6599\u91D1\uFF1A${serviceInfo.amount}
-
-`;
+function isMoneyForHuman(text) {
+  return PAY_HUMAN_RE.test(text);
+}
+__name(isMoneyForHuman, "isMoneyForHuman");
+// 2026-11-25 v28: PayPal の決済のページ(サイトの各プランの「PayPalで申し込む」と同じ)。
+var PAYPAL_LINKS = {
+  "SVC-00": { name: "逆見積もり診断(診断書 PDF)", amount: "5,500円(税込)", url: "https://www.paypal.com/ncp/payment/H747QJMWFM4BS", after: "お支払いの確認後、2営業日以内(多くの場合は当日中)に、診断書(PDF)をメールでお届けします。" },
+  "SVC-01": { name: "建設費診断(見積書査定)", amount: "55,000円(税込)", url: "https://www.paypal.com/ncp/payment/9V2ZUX9JZAU68", after: "お支払いの確認後、2営業日以内に詳しいレポートをお届けします。" },
+  "SVC-02": { name: "変更工事査定", amount: "33,000円(税込)", url: "https://www.paypal.com/ncp/payment/LXM4H73CFJH98", after: "お支払いの確認後、24時間以内に確認の結果をお届けします。" },
+  "SVC-03": { name: "完成検査立会い", amount: "88,000円(税込、交通費は別)", url: "https://www.paypal.com/ncp/payment/7C7WF642ZJJUC", after: "お支払いの確認後、立会いの日程を担当の大賀からご連絡します。" }
+};
+var PAYPAL_IDS = Object.keys(PAYPAL_LINKS).map((k) => PAYPAL_LINKS[k].url.split("/").pop());
+// BANK_INFO は「銀行名 支店 種別 番号 名義」。名義には空白が入る(ザ ホライズンズ（カ)ので、5 つ目から後を全部名義にする。
+//   前の作りは 5 つ目の語だけを名義にしていて、名義が「The」とだけ出ていた。
+function parseBankInfo(env) {
+  const parts = String(env.BANK_INFO || "").trim().split(/\s+/);
+  if (parts.length < 5 || !/^[0-9]{7}$/.test(parts[3])) return null;
+  return { bank: parts[0], branch: parts[1], type: parts[2], number: parts[3], holder: parts.slice(4).join(" ") };
+}
+__name(parseBankInfo, "parseBankInfo");
+function buildPaymentMessage(env, service = null) {
+  const p = PAYPAL_LINKS[service] || PAYPAL_LINKS["SVC-00"];
+  const b = parseBankInfo(env);
+  let msg = "お支払いのご案内です。\n\n";
+  msg += "【クレジットカード・デビットカード(PayPal)】\n";
+  msg += "PayPal のアカウントをお持ちでなくても、カードでお支払いいただけます。\n";
+  msg += p.name + " " + p.amount + "\n" + p.url + "\n\n";
+  if (b) {
+    msg += "【銀行振込】\n";
+    msg += "銀行名：" + b.bank + "\n支店名：" + b.branch + "\n口座種別：" + b.type + "\n口座番号：" + b.number + "\n口座名義：" + b.holder + "\n";
+    msg += "振込手数料はお客様のご負担となります。\n\n";
+  } else {
+    msg += "【銀行振込】\n振込先は、担当の大賀からお知らせします。\n\n";
   }
-  msg += `\u3010\u304A\u632F\u8FBC\u5148\u3011
-`;
-  msg += `\u9280\u884C\u540D\uFF1A${bankName}
-`;
-  msg += `\u652F\u5E97\u540D\uFF1A${branch}
-`;
-  msg += `\u53E3\u5EA7\u7A2E\u5225\uFF1A${type}
-`;
-  msg += `\u53E3\u5EA7\u756A\u53F7\uFF1A${number}
-`;
-  msg += `\u53E3\u5EA7\u540D\u7FA9\uFF1A${name}
-
-`;
-  msg += `\u632F\u8FBC\u78BA\u8A8D\u5F8C\u30012\u55B6\u696D\u65E5\u4EE5\u5185\u306B
-\u3054\u9023\u7D61\u3044\u305F\u3057\u307E\u3059\u3002
-
-`;
-  msg += `\u898B\u7A4D\u66F8\u306F\u4E0B\u8A18\u30E1\u30FC\u30EB\u3078\u304A\u9001\u308A\u304F\u3060\u3055\u3044\u{1F4E7}
-contact@the-horizons-innovation.com`;
+  msg += p.after + "\n";
+  if (!PAYPAL_LINKS[service]) msg += "ほかの診断(建設費診断 55,000円 など)をご希望の場合は、サービス名をお送りください。\n";
+  msg += "\n見積書は、このトークに写真でお送りいただくか、contact@the-horizons-innovation.com へお送りください📧\nご質問があれば、このままメッセージをお送りください。";
   return msg;
 }
+__name(buildPaymentMessage, "buildPaymentMessage");
+function buildBankMessage(env, service = null) {
+  return buildPaymentMessage(env, service);
+}
 __name(buildBankMessage, "buildBankMessage");
-async function getHistory(userId, env) {
+// v28: AI の返事にお支払いの細目が入っていないか。振込先らしき語、知らない PayPal のリンク、「カードは準備中」の類。
+var BANKLIKE_RE = /(口座番号|口座名義|口座種別|振込先|お振込先|支店名|普通預金|当座預金|銀行[^\n。]{0,15}支店)/;
+function aiWroteMoneyDetails(text) {
+  const s = String(text || "");
+  if (BANKLIKE_RE.test(s)) return true;
+  if (/準備中/.test(s) && /(カード|決済|支払|振込)/.test(s)) return true;
+  const pp = s.match(/paypal\.(com|me)\/[^\s)」』]*/gi) || [];
+  return pp.some((u) => !PAYPAL_IDS.some((id) => u.includes(id)));
+}
+__name(aiWroteMoneyDetails, "aiWroteMoneyDetails");
+var MONEY_HUMAN_TEXT = "お問い合わせありがとうございます。お支払いの取り消しや返金、領収書などのお手続きは、担当の大賀から直接ご連絡いたします。少しお待ちください。";
+var HUMAN_ACK_TEXT = "受け取りました。ありがとうございます。担当の大賀からお返事いたします。";
+// v28: 人が返す相手から届いた物は、大賀さんへ回す。相手への受け取りの一言は 6 時間に 1 回まで。
+async function humanModeForward(env, replyToken, userId, text, failed) {
   try {
-    const data = await env.SEEN_STORE.get(`chat:${userId}`);
+    await pushToLine(env.LINE_USER_ID, "【人が返す相手から】" + (failed ? "(人が返す印を今は読み込めなかったため、KIRA は返していません)" : "") + "\nユーザー: " + userId + "\n" + String(text || "").slice(0, 400), env.LINE_CHANNEL_TOKEN);
+  } catch (_e) {}
+  let acked = null;
+  try { acked = await env.SEEN_STORE.get("human_ack:" + userId); } catch (_e) { acked = "unreadable"; }
+  if (acked || !replyToken) return;
+  const r = await replyToLine(replyToken, HUMAN_ACK_TEXT, env.LINE_CHANNEL_TOKEN);
+  if (r && r.ok === false) return;
+  try { await env.SEEN_STORE.put("human_ack:" + userId, "1", { expirationTtl: 60 * 60 * 6 }); } catch (_e) {}
+}
+__name(humanModeForward, "humanModeForward");
+// 2026-10-13 issue #13: returns null when the KV read fails. A failed read is not a new user: callers must not
+//   reply as if the conversation were empty, and must not save a fresh history over the one they could not read.
+async function getHistory(userId, env) {
+  let data;
+  try { data = await env.SEEN_STORE.get(`chat:${userId}`); } catch (e) {
+    console.log("[kv] read failed key=chat:" + userId + " " + String(e && e.message || e));
+    return null;
+  }
+  try {
     return data ? JSON.parse(data) : { messages: [], phase: "GREETING", visitCount: 0, usedTalks: [] };
   } catch {
     return { messages: [], phase: "GREETING", visitCount: 0, usedTalks: [] };
@@ -263,11 +304,12 @@ var worker_default = {
     ctx.waitUntil(sendKiraDigest(env).catch((e) => console.log("[digest] " + String(e))));
     ctx.waitUntil(kiraGlobalSweep(env).catch((e) => console.log("[sweep] " + String(e))));
     ctx.waitUntil(kiraCatchUp(env).catch((e) => console.log("[catchup] " + String(e))));
+    ctx.waitUntil(kiraQuotaWatch(env).catch((e) => console.log("[quota] " + String(e))));
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
-      return json({ status: "ok", version: "v22-catchup-20261005", service: "hs-kira-line" });
+      return json({ status: "ok", version: "v28b-owner-20261125", service: "hs-kira-line", lessons: "per-key-20261013", line_last_fail: await kiraLineLastFail(env), line_quota: await kiraLineQuota(env) });
     }
     if (url.pathname === "/diagnosis" && request.method === "POST") {
       return handleDiagnosis(request, env, ctx);
@@ -378,15 +420,15 @@ async function processEvents(events, env) {
             // 大賀さん本人がグループに書いた発言は、加盟店の答えとして hearing に流さない(自分の文が加盟店の回答に化けた 9/7 の件)。
             //   KIRA も返さない。加盟店グループなら会話には大賀さんの文として残す(KIRA の手本)。
             if (userId === env.LINE_USER_ID) {
-              let _pgo = false;
-              try { _pgo = !!(await env.SEEN_STORE.get("groupPartner:" + gid)); } catch (_e) {}
-              if (_pgo) await kiraConvAppend(env, gid, "owner", gt);
+              if ((await kvFlag(env, "groupPartner:" + gid)) === "yes") await kiraConvAppend(env, gid, "owner", gt);
               continue;
             }
-            let _pg0 = false;
-            try { _pg0 = !!(await env.SEEN_STORE.get("groupPartner:" + gid)); } catch (_e) {}
+            // 2026-10-13 issue #13: read the partner-group flag once, as yes / no / failed. A failed read is not "not a partner group".
+            const _pgState = await kvFlag(env, "groupPartner:" + gid);
+            const _pg = _pgState === "yes", _pgUnknown = _pgState === "failed";
             // 加盟店グループでは返事を KIRA が決めるので、hearing には返事を作らせない(作られていない返事の知らせが大賀に飛ぶのを止める)。
-            const _hr = await ingestPartnerSilently(gt, userId, gid, env, _pg0);
+            //   2026-10-13: when the flag could not be read, hearing also makes no reply (nothing extra is sent).
+            const _hr = await ingestPartnerSilently(gt, userId, gid, env, _pg || _pgUnknown);
             const _reply = _hr.reply;
             // HS-KIRA-PARTNER-AUTO-20261005(v15 で見直し): 加盟店グループでは KIRA が自分で読んで返す(TOshi の指示「全部自動で」)。
             //   ・加盟店グループ(groupPartner の印)では、@ でも引用でも普通の発言でも KIRA が決める。hearing の定型文は参考として渡す
@@ -394,8 +436,6 @@ async function processEvents(events, env) {
             //   ・加盟店グループでない所では KIRA は考えない: @ で hearing の返事があればそれを、引用なら受け取りの一言を返し、本文は大賀へ。
             //   ・返事は replyToken(LINE の送信数を使わない)。大賀への即時の知らせは escalate とお金・契約などの語があるときだけ、残りは夜のまとめ。
             const _addressed = isAddressedToBot(event), _quoted = isQuoteReply(event), _aside = isAsideToOther(event);
-            let _pg = false;
-            try { _pg = !!(await env.SEEN_STORE.get("groupPartner:" + gid)); } catch (_e) {}
             const _forUs = !_aside && (_addressed || _quoted || _pg);
             if (_pg) await kiraConvAppend(env, gid, "member", gt);
             if (_pg && _aside) await kiraConvAppend(env, gid, "silent", "(社内の人への一言なので返さなかった)");
@@ -404,8 +444,9 @@ async function processEvents(events, env) {
               const r = await kiraPartnerDecide(env, gid, gt, null, { kind: _hr.kind, asked: _hr.asked, facts: _hr.facts });
               if (r && r.ok) {
                 if (r.action !== "silent" && r.reply && event.replyToken) {
-                  await replyToLine(event.replyToken, r.reply, env.LINE_CHANNEL_TOKEN);
-                  await kiraConvAppend(env, gid, "kira", r.reply);
+                  const _s = await replyToLine(event.replyToken, r.reply, env.LINE_CHANNEL_TOKEN);
+                  if (_s.ok) await kiraConvAppend(env, gid, "kira", r.reply);
+                  else await kiraSendFailed(env, _s, "加盟店グループ", gid, gt, r.reply);
                 } else if (r.action === "silent") {
                   // 黙ると決めた印を残す(返事漏れの拾い直しが、わざと黙った発言を拾い直さないように)。
                   await kiraConvAppend(env, gid, "silent", "(返さなかった)");
@@ -420,11 +461,23 @@ async function processEvents(events, env) {
               } else {
                 // KIRA が考えられなかった(鍵・通信・形式の失敗)。黙って止めない: 引用か @ なら受け取りの一言、本文は大賀へ。
                 if ((_quoted || _addressed) && event.replyToken) {
-                  await replyToLine(event.replyToken, QUOTE_ACK_TEXT, env.LINE_CHANNEL_TOKEN);
-                  console.log("[group] acked (kira failed) gid=" + gid);
+                  const _s0 = await replyToLine(event.replyToken, QUOTE_ACK_TEXT, env.LINE_CHANNEL_TOKEN);
+                  await kiraNoteSendFail(env, _s0, "加盟店グループ 受け取りの一言");
+                  console.log("[group] acked (kira failed) gid=" + gid + (_s0.ok ? "" : " SEND FAILED " + _s0.status));
                 }
                 try {
                   await pushToLine(env.LINE_USER_ID, "【加盟店グループ 要確認】" + (_quoted ? "(引用で返信)" : (_addressed ? "(@で呼びかけ)" : "(グループでの発言)")) + "(KIRA が返事を作れなかった: " + ((r && r.err) || "?") + ")\n" + gt.slice(0, 400) + (gt.length > 400 ? "…" : ""), env.LINE_CHANNEL_TOKEN);
+                } catch (_e) {}
+              }
+            } else if (_pgUnknown) {
+              // 2026-10-13 issue #13: the flag could not be read, so neither the partner path (KIRA) nor the non-partner
+              //   path (hearing's reply) is safe. Only the neutral receipt for @ or quote, and the text goes to the owner.
+              if (!_aside && (_quoted || _addressed) && event.replyToken) {
+                await replyToLine(event.replyToken, QUOTE_ACK_TEXT, env.LINE_CHANNEL_TOKEN);
+              }
+              if (!_aside) {
+                try {
+                  await pushToLine(env.LINE_USER_ID, "【グループ 要確認】(加盟店グループかどうかを今は読み込めなかったため、KIRA は返していません)\n" + gt.slice(0, 400) + (gt.length > 400 ? "…" : ""), env.LINE_CHANNEL_TOKEN);
                 } catch (_e) {}
               }
             } else if (_forUs) {
@@ -472,8 +525,20 @@ async function processEvents(events, env) {
         try { if (await handleOwnerLessonCommand(userMessage, replyToken, env)) continue; } catch (_e) {}
       }
       const pf = await isPartner(userId, userMessage, env);
+      // 2026-10-13 issue #13: a failed read of partner:<uid> is not "a consumer". Neither the store path nor the
+      //   consumer path (sales copy, chat record) is safe: only the neutral receipt, and the text goes to the owner.
+      if (pf.failed) {
+        await kiraReadFailAck(env, replyToken, QUOTE_ACK_TEXT, "加盟店かどうかを今は読み込めなかったため、KIRA は返していません", userId, userMessage);
+        continue;
+      }
       if (pf.partner) {
         await handlePartnerMessage(userMessage, replyToken, userId, pf.justJoined, env, event.message && event.message.id);
+        continue;
+      }
+      // v28: 大賀さんが「人が返す」にした相手には KIRA は返さず、届いた文を大賀さんへ回す(読めない時も KIRA は返さない)。
+      const hmt = await kvFlag(env, "human:" + userId);
+      if (hmt !== "no") {
+        await humanModeForward(env, replyToken, userId, userMessage, hmt === "failed");
         continue;
       }
       if (userMessage.startsWith("\u696D\u8005\u30C1\u30A7\u30C3\u30AF") || userMessage.startsWith("\u30C1\u30A7\u30C3\u30AF:") || userMessage.startsWith("\u30C1\u30A7\u30C3\u30AF\uFF1A")) {
@@ -487,10 +552,20 @@ async function processEvents(events, env) {
     }
     if (event.type === "message" && event.message.type === "image") {
       const pfImg = await isPartner(userId, "", env);
+      if (pfImg.failed) { await kiraReadFailAck(env, event.replyToken, "写真を受け取りました。ありがとうございます。担当の大賀が確認します。", "加盟店かどうかを今は読み込めなかったため、KIRA は写真を読んでいません", userId, ""); continue; }
+      if (!pfImg.partner) {
+        const hmi = await kvFlag(env, "human:" + userId);
+        if (hmi !== "no") { await humanModeForward(env, event.replyToken, userId, "[写真] が届きました(chat.line.biz で見てください)", hmi === "failed"); continue; }
+      }
       await handleImageMessage(event, userId, env, pfImg.partner);
     }
     if (event.type === "message" && event.message.type === "file") {
       const pfFile = await isPartner(userId, "", env);
+      if (pfFile.failed) { await kiraReadFailAck(env, event.replyToken, "ファイルを受け取りました。ありがとうございます。担当の大賀が確認します。", "加盟店かどうかを今は読み込めなかったため、KIRA はファイルを読んでいません", userId, String(event.message.fileName || "")); continue; }
+      if (!pfFile.partner) {
+        const hmf = await kvFlag(env, "human:" + userId);
+        if (hmf !== "no") { await humanModeForward(env, event.replyToken, userId, "[ファイル] " + String(event.message.fileName || "名前なし").slice(0, 80) + "(chat.line.biz で見てください)", hmf === "failed"); continue; }
+      }
       await handleFileMessage(event, userId, env, pfFile.partner);
     }
   }
@@ -518,6 +593,22 @@ HORIZON SHIELD\u306EAI\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u300CKIRA\u300D\u3067
 __name(handleFollow, "handleFollow");
 async function handleKiraResponse(userMessage, replyToken, userId, env) {
   const history = await getHistory(userId, env);
+  if (history === null) {
+    // 2026-10-13 issue #13: the conversation could not be read. KIRA does not answer as if it had no history,
+    //   and nothing is saved. Only the neutral receipt, and the text goes to the owner.
+    await kiraReadFailAck(env, replyToken, QUOTE_ACK_TEXT, "会話の記録を今は読み込めなかったため、KIRA は返していません", userId, userMessage);
+    return;
+  }
+  // 2026-11-25 v28b: 大賀さんからの申し送り(このお客さまだけ)。読めない時は「無い」と見なさず、KIRA は返さず大賀さんへ回す。
+  let note = null;
+  try {
+    const nr = await env.SEEN_STORE.get("note:" + userId);
+    note = nr ? JSON.parse(nr) : null;
+  } catch (e) {
+    await kiraReadFailAck(env, replyToken, QUOTE_ACK_TEXT, "申し送りを今は読み込めなかったため、KIRA は返していません", userId, userMessage);
+    return;
+  }
+  const noPay = !!(note && note.text && NOTE_NO_PAY_RE.test(String(note.text)));
   let mcpContext = "";
   try {
     const mcpKeywords = ["\u5857\u88C5", "\u5C4B\u6839", "\u30AD\u30C3\u30C1\u30F3", "\u6D74\u5BA4", "\u30C8\u30A4\u30EC", "\u7D66\u6E6F\u5668", "\u30A8\u30A2\u30B3\u30F3", "\u30B7\u30ED\u30A2\u30EA", "\u89E3\u4F53", "\u5916\u58C1", "\u30EA\u30D5\u30A9\u30FC\u30E0", "\u5DE5\u4E8B", "\u898B\u7A4D", "\u8CBB\u7528", "\u76F8\u5834", "\u30B0\u30EA\u30B9\u30C8\u30E9\u30C3\u30D7", "\u30C0\u30AF\u30C8", "\u9632\u97F3", "\u65AD\u71B1", "\u592A\u967D\u5149", "\u84C4\u96FB\u6C60", "\u5E8A", "\u30AF\u30ED\u30B9", "\u5185\u88C5", "\u914D\u7BA1", "\u96FB\u6C17", "\u30B5\u30C3\u30B7", "\u7A93", "\u8DB3\u5834"];
@@ -554,19 +645,37 @@ ${market.summary}
     console.error("\u8CC7\u6750\u30CB\u30E5\u30FC\u30B9\u53D6\u5F97\u30A8\u30E9\u30FC:", e.message);
   }
   history.messages.push({ role: "user", content: userMessage });
-  if (isPaymentRequest(userMessage) && history.phase !== "GREETING") {
-    const bankMsg = buildBankMessage(env, history.recommendedService || null);
+  // v28: お金の手続き(返金・取り消し・領収書・振り込んでしまった等)は AI に渡さず、大賀さんへ。
+  if (isMoneyForHuman(userMessage)) {
+    await replyToLine(replyToken, MONEY_HUMAN_TEXT, env.LINE_CHANNEL_TOKEN);
+    await pushToLine(env.LINE_USER_ID, "💰【お金の手続きの問い合わせ 要対応】\nユーザー: " + userId + "\n" + userMessage.slice(0, 400), env.LINE_CHANNEL_TOKEN);
+    history.messages.push({ role: "assistant", content: MONEY_HUMAN_TEXT });
+    await saveHistory(userId, history, env);
+    return;
+  }
+  // 2026-11-25 v28b: 申し送りで「支払い不要」のお客さまには、お支払いの案内を出さない。
+  if (noPay && isPaymentRequest(userMessage)) {
+    await replyToLine(replyToken, NOTE_NO_PAY_TEXT, env.LINE_CHANNEL_TOKEN);
+    await pushToLine(env.LINE_USER_ID, "💰【お支払いの問い(申し送り: 支払い不要)】\nユーザー: " + userId + "\n案内は出さず「今回のお支払いは不要です」と返しました。\n" + userMessage.slice(0, 400), env.LINE_CHANNEL_TOKEN);
+    history.messages.push({ role: "assistant", content: NOTE_NO_PAY_TEXT });
+    await saveHistory(userId, history, env);
+    return;
+  }
+  // v28: 支払いの話は、どの段でも AI に渡さず、決まった文(PayPal と正しい振込先)で返す。
+  //   2026-11-25: 「クレジットカードでお支払いお願いいたします」が前の 6 つの決まった言葉に当たらず AI に回り、AI が振込先を作った。
+  if (isPaymentRequest(userMessage)) {
+    const bankMsg = buildPaymentMessage(env, history.recommendedService || null);
     await replyToLine(replyToken, bankMsg, env.LINE_CHANNEL_TOKEN);
     await pushToLine(
       env.LINE_USER_ID,
-      `\u{1F4B0}\u3010\u632F\u8FBC\u6848\u5185\u9001\u4ED8\u3011
-\u30E6\u30FC\u30B6\u30FC: ${userId}
-\u63A8\u5968: ${history.recommendedService || "\u672A\u5B9A"}
+      `💰【お支払い案内送付】
+ユーザー: ${userId}${userId === env.LINE_USER_ID ? "(大賀さんご自身の LINE から)" : ""}
+推奨: ${history.recommendedService || "未定"}
 
-\u632F\u8FBC\u78BA\u8A8D\u5F8C\u306B\u30B5\u30FC\u30D3\u30B9\u958B\u59CB\u3057\u3066\u304F\u3060\u3055\u3044\uFF01`,
+入金(PayPal か振込)を確かめてからサービスを始めてください！`,
       env.LINE_CHANNEL_TOKEN
     );
-    history.phase = "COMPLETE";
+    if (history.phase !== "GREETING") history.phase = "COMPLETE";
     history.messages.push({ role: "assistant", content: bankMsg });
     await saveHistory(userId, history, env);
     return;
@@ -587,7 +696,7 @@ ${market.summary}
         max_tokens: 500,
         system: KIRA_SYSTEM + `
 
-\u73FE\u5728\u306E\u30D5\u30A7\u30FC\u30BA: ${history.phase}` + marketContext,
+\u73FE\u5728\u306E\u30D5\u30A7\u30FC\u30BA: ${history.phase}` + marketContext + (note && note.text ? "\n\n【担当(大賀)からの申し送り。このお客さまへの返事では必ず守る】\n" + String(note.text).slice(0, 500) : ""),
         messages: history.messages
       })
     });
@@ -608,10 +717,19 @@ ${market.summary}
   } catch {
     aiReply = "\u305F\u3060\u3044\u307E\u6DF7\u307F\u5408\u3063\u3066\u304A\u308A\u307E\u3059\u3002\u5C11\u3057\u7D4C\u3063\u3066\u304B\u3089\u518D\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002";
   }
-  if (containsCompanyKeyword(userMessage) && !aiReply.includes("\u696D\u8005\u30C1\u30A7\u30C3\u30AF")) {
+  // v28: AI が振込先・知らない PayPal のリンク・「カードは準備中」を書いたら、送らずに決まった文に差し替え、大賀さんに知らせる。
+  //   2026-11-25 17:16 JST、AI が実在しない振込先(銀行・支店・番号・名義)を作ってお客さまに送った(KIRA_SYSTEM の古い「銀行振込のみ」)。
+  let moneyReplaced = false;
+  if (aiWroteMoneyDetails(aiReply)) {
+    const orig = aiReply;
+    aiReply = noPay ? NOTE_NO_PAY_TEXT : buildPaymentMessage(env, recommendedService || history.recommendedService || null);
+    moneyReplaced = true;
+    try { await pushToLine(env.LINE_USER_ID, "【KIRA の返事を差し替えた】AI がお支払いの細目(振込先・リンク・決済の可否)を書いたため、送らずに決まったお支払いの案内に差し替えました。\nユーザー: " + userId + "\n元の文(頭 200 字、数字は伏せた): " + orig.slice(0, 200).replace(/[0-9]{6,8}/g, "[番号]"), env.LINE_CHANNEL_TOKEN); } catch (_e) {}
+  }
+  if (!moneyReplaced && containsCompanyKeyword(userMessage) && !aiReply.includes("業者チェック")) {
     aiReply += "\n\n\u{1F4A1}\u300C\u696D\u8005\u30C1\u30A7\u30C3\u30AF: \u4F1A\u793E\u540D\u300D\u3068\u9001\u308B\u3068\u3001\u305D\u306E\u696D\u8005\u3092\u5373\u8ABF\u67FB\u3057\u307E\u3059\uFF01";
   }
-  if (newPhase === "CLOSING") {
+  if (newPhase === "CLOSING" && !moneyReplaced && !noPay) {
     const is55k = ["SVC-01", "SVC-02", "SVC-03"].includes(recommendedService);
     if (!is55k) {
       aiReply += `
@@ -621,15 +739,15 @@ ${market.summary}
 \u{1F447} \u30B5\u30F3\u30D7\u30EB\u78BA\u8A8D\u30FB\u7533\u8FBC\u307F
 https://shield.the-horizons-innovation.com/presentation.html
 
-\u300C\u7533\u3057\u8FBC\u307F\u307E\u3059\u300D\u3068\u9001\u308C\u3070\u632F\u8FBC\u5148\u3092\u3054\u6848\u5185\u3057\u307E\u3059\u{1F4B3}`;
+お支払いは PayPal(カード可)か銀行振込です。「申し込みます」と送っていただければ、お支払いのご案内をお送りします💳`;
     } else {
       aiReply += `
 
 \u{1F447} \u304A\u7533\u3057\u8FBC\u307F\u306F\u3053\u3061\u3089
 https://shield.the-horizons-innovation.com/presentation.html
 
-\u300C\u7533\u3057\u8FBC\u307F\u307E\u3059\u300D\u3068\u9001\u3063\u3066\u3044\u305F\u3060\u3051\u308C\u3070
-\u632F\u8FBC\u5148\u3092\u3054\u6848\u5185\u3057\u307E\u3059\u{1F4B3}`;
+「申し込みます」と送っていただければ
+お支払いのご案内(PayPal・銀行振込)をお送りします💳`;
     }
   }
   history.messages.push({ role: "assistant", content: aiReply });
@@ -723,10 +841,12 @@ kind: estimate=見積書、site_photo=現場や施工の写真(施工前・施�
   //   hearing には審査の材料として渡す(kira_decides: 返事は作らせない)。hearing が手続きの文(業種の問い等)を返したときだけ、それをそのまま送る。
   let summary = String(result.summary || "").replace(/[0-9０-９,，]+[ 　]*(万円|万|円)/g, "").replace(/[¥￥$][ 　]*[0-9０-９,，]+/g, "").trim();
   if (!summary) summary = "見積書";
-  let memberGid = null;
-  try { const _rec = await env.SEEN_STORE.get("partner:" + userId); if (_rec) memberGid = (JSON.parse(_rec).groupId) || null; } catch (_e) {}
+  // 2026-10-13 issue #13: in a 1 to 1, a failed read of the store's group skips the hand-off to hearing (no record
+  //   without its group). The owner line then says it was not handed over.
+  const _mg = gid ? { failed: false, gid: null } : await kiraMemberGid(env, userId);
+  const memberGid = _mg.gid;
   let hr = null;
-  if (env.KIRA_BRIDGE_KEY) {
+  if (env.KIRA_BRIDGE_KEY && !_mg.failed) {
     try {
       const br = await fetch("https://hearing.horizonshield.dev/kira-bridge", { method: "POST", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(10000) : undefined, headers: { "Content-Type": "application/json", "X-Bridge-Key": env.KIRA_BRIDGE_KEY }, body: JSON.stringify({ userId, text: summary, groupId: gid || memberGid, estimates: result.estimates, kira_decides: true }) });
       if (br.ok) { const data = await br.json(); if (data && data.ok) hr = kiraBridgeOut(data); }
@@ -757,8 +877,10 @@ __name(partnerMediaDescribe, "partnerMediaDescribe");
 //   ・使い道(掲載に使うか等)は約束しない。大賀へはまとめて 1 通(写真の保存と使い道は大賀が決める)。
 async function partnerMediaFinish(event, userId, env, kind, gid, entry) {
   const label = kind === "pdf" ? "ファイル" : "写真";
-  let memberGid = null;
-  if (!gid) { try { const _rec = await env.SEEN_STORE.get("partner:" + userId); if (_rec) memberGid = (JSON.parse(_rec).groupId) || null; } catch (_e) {} }
+  // 2026-10-13 issue #13: a failed read of the store's group leaves KIRA without that store's lessons, so KIRA does
+  //   not decide (the fixed receipt below is sent, and the owner gets the reading as before).
+  const _mg = gid ? { failed: false, gid: null } : await kiraMemberGid(env, userId);
+  const memberGid = _mg.gid;
   const scope = gid || memberGid || ("u:" + userId);
   const convKey = gid || ("dm:" + userId);
   await kiraConvAppend(env, convKey, "member", entry.line);
@@ -786,12 +908,13 @@ async function partnerMediaFinish(event, userId, env, kind, gid, entry) {
   if (proc) out = proc;
   else if (entries.every((x) => x.failed)) out = label + "を受け取りました。ありがとうございます。担当の大賀が確認します。";
   else {
-    r = await kiraPartnerDecide(env, scope, text, null, { dm: !gid, convKey, kind: "media" });
+    r = _mg.failed ? { ok: false, err: KIRA_CONTEXT_READ_FAIL } : await kiraPartnerDecide(env, scope, text, null, { dm: !gid, convKey, kind: "media" });
     if (r && r.ok && r.action !== "silent" && r.reply) out = r.reply;
     if (!out) out = label + "を受け取りました。ありがとうございます。担当の大賀が確認します。";
   }
-  try { await replyToLine(event.replyToken, out, env.LINE_CHANNEL_TOKEN); } catch (_e) {}
-  await kiraConvAppend(env, convKey, "kira", out);
+  const _ms = await replyToLine(event.replyToken, out, env.LINE_CHANNEL_TOKEN);
+  if (_ms.ok) await kiraConvAppend(env, convKey, "kira", out);
+  else await kiraSendFailed(env, _ms, gid ? "加盟店グループ(写真)" : "加盟店 1対1(写真)", gid || userId, text, out);
   let added = [];
   if (r && r.ok) added = await kiraLessonsAdd(env, scope, r.lessons, text);
   try {
@@ -949,8 +1072,8 @@ ${result.red_flags.slice(0, 2).map((f) => `\u30FB${f}`).join("\n")}${result.red_
 \u{1F447} \u4ECA\u3059\u3050\u7533\u3057\u8FBC\u3080
 https://shield.the-horizons-innovation.com
 
-\u300C\u7533\u3057\u8FBC\u307F\u307E\u3059\u300D\u3068\u9001\u308C\u3070
-\u632F\u8FBC\u5148\u3092\u3054\u6848\u5185\u3057\u307E\u3059\u{1F4B3}`;
+「申し込みます」と送れば
+お支払いのご案内(PayPal・銀行振込)をお送りします💳`;
     }
     replyMsg = adaptForPartner(replyMsg, partnerFlag);
     const senderLabel = partnerFlag ? (userId + " \u2605\u52A0\u76DF\u5E97") : userId;
@@ -1427,8 +1550,8 @@ ${result.red_flags.slice(0, 2).map((f) => `\u30FB${f}`).join("\n")}${result.red_
 \u{1F447} \u4ECA\u3059\u3050\u7533\u3057\u8FBC\u3080
 https://shield.the-horizons-innovation.com
 
-\u300C\u7533\u3057\u8FBC\u307F\u307E\u3059\u300D\u3068\u9001\u308C\u3070
-\u632F\u8FBC\u5148\u3092\u3054\u6848\u5185\u3057\u307E\u3059\u{1F4B3}`;
+「申し込みます」と送れば
+お支払いのご案内(PayPal・銀行振込)をお送りします💳`;
     }
     replyMsg = adaptForPartner(replyMsg, partnerFlag);
     const senderLabel = partnerFlag ? (userId + " \u2605\u52A0\u76DF\u5E97") : userId;
@@ -1461,20 +1584,21 @@ async function handleGyoshaCheck(companyName, replyToken, userId, env) {
     const response = await fetch(`https://hs-gyosha-check.oga-surf-project.workers.dev/check`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ company_name: companyName })
+      // 2026-10-13: /check reads { company } and answers { result: "<report text>" } (the risk level is inside the text).
+      body: JSON.stringify({ company: companyName })
     });
     const data = await response.json();
-    const risk = data.risk_level || "\u8ABF\u67FB\u4E2D";
-    const summary = data.summary || "\u73FE\u5728\u60C5\u5831\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002";
+    const report = data && typeof data.result === "string" ? data.result.trim() : "";
+    if (!response.ok || !report) throw new Error("gyosha-check status=" + response.status + " " + JSON.stringify(data).slice(0, 200));
     resultText = `\u{1F50D} \u696D\u8005\u8ABF\u67FB\u7D50\u679C
 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
 \u4F1A\u793E\u540D: ${companyName}
-\u30EA\u30B9\u30AF\u5224\u5B9A: ${risk}
 
-${summary}
+${report}
 
 \u6C17\u306B\u306A\u308B\u70B9\u304C\u3042\u308C\u3070\u3001\u898B\u7A4D\u66F8\u306E\u67FB\u5B9A\u3082\u304A\u3059\u3059\u3081\u3067\u3059\u{1F4A1}`;
-  } catch {
+  } catch (e) {
+    console.log("[gyosha] check failed " + String(e && e.message || e));
     resultText = `\u{1F50D}\u300C${companyName}\u300D\u3092\u8ABF\u67FB\u4E2D\u3067\u3059\u3002
 
 \u3088\u308A\u8A73\u3057\u3044\u8ABF\u67FB\u304C\u5FC5\u8981\u306A\u5834\u5408\u306F\u3001\u898B\u7A4D\u66F8\u306E\u67FB\u5B9A\u30B5\u30FC\u30D3\u30B9\u3092\u3054\u5229\u7528\u304F\u3060\u3055\u3044\u3002
@@ -1483,20 +1607,36 @@ ${summary}
   await replyToLine(replyToken, resultText, env.LINE_CHANNEL_TOKEN);
 }
 __name(handleGyoshaCheck, "handleGyoshaCheck");
+// 2026-11-06 v26 (峰尾さまの 11/5 の答えに返事が無かった件): 送信の結果を見ていなかった。
+//   LINE が断っても(返信の期限切れ・月の上限・宛先違い)呼んだ側は「送った」と記録し、毎時の拾い直しも
+//   「返事済み」と見て送り直さず、大賀さんへの知らせも出なかった。黙って止まる型である。
+//   これからは LINE の返事を確かめて { ok, status, msg, api } を返す。通信の失敗でも投げない。
+async function lineSend(api, payload, channelToken) {
+  let res;
+  try {
+    res = await fetch("https://api.line.me/v2/bot/message/" + api, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${channelToken}` },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    const m = String((e && e.message) || e).slice(0, 120);
+    console.error("[line] " + api + " network error " + m);
+    return { ok: false, status: 0, msg: m, api };
+  }
+  if (res.ok) return { ok: true, status: res.status, msg: "", api };
+  let msg = "";
+  try { const j = await res.json(); msg = String((j && j.message) || "").slice(0, 120); } catch (_e) {}
+  console.error("[line] " + api + " failed " + res.status + " " + msg);
+  return { ok: false, status: res.status, msg, api };
+}
+__name(lineSend, "lineSend");
 async function replyToLine(replyToken, text, channelToken) {
-  await fetch("https://api.line.me/v2/bot/message/reply", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${channelToken}` },
-    body: JSON.stringify({ replyToken, messages: [{ type: "text", text: text.slice(0, 5e3) }] })
-  });
+  return lineSend("reply", { replyToken, messages: [{ type: "text", text: String(text || "").slice(0, 5e3) }] }, channelToken);
 }
 __name(replyToLine, "replyToLine");
 async function pushToLine(userId, text, channelToken) {
-  await fetch("https://api.line.me/v2/bot/message/push", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${channelToken}` },
-    body: JSON.stringify({ to: userId, messages: [{ type: "text", text: text.slice(0, 5e3) }] })
-  });
+  return lineSend("push", { to: userId, messages: [{ type: "text", text: String(text || "").slice(0, 5e3) }] }, channelToken);
 }
 __name(pushToLine, "pushToLine");
 async function verifySignature(body, signature, channelSecret) {
@@ -1553,6 +1693,8 @@ async function touchDiagnosis(userId, env, partnerFlag) {
   if (partnerFlag) return;
   try {
     const history = await getHistory(userId, env);
+    // 2026-10-13 issue #13: never save a fresh record over a chat history that could not be read.
+    if (history === null) { console.log("[followup] touch skipped, history unreadable uid=" + userId); return; }
     const now = Date.now();
     if (!history.registeredAt) history.registeredAt = now;
     // new activity restarts the silence clock, and clears the ladder so the
@@ -1615,9 +1757,13 @@ async function runFollowups(env) {
       const userId = name.replace("chat:", "");
       if (userId === env.LINE_USER_ID) continue;
       // a member store is not a lead: never drip consumer copy at one
-      let isP = false;
-      try { isP = !!(await env.SEEN_STORE.get(`partner:${userId}`)); } catch (_e) {}
-      if (isP) continue;
+      // 2026-10-13 issue #13: if the flag cannot be read, skip this user this hour (never drip on a failed read).
+      const isP = await kvFlag(env, `partner:${userId}`);
+      if (isP !== "no") continue;
+      // v28: 人が返す相手には追客を送らない(読めない時も送らない)。
+      if ((await kvFlag(env, `human:${userId}`)) !== "no") continue;
+      // v28b: 申し送りのあるお客さまには追客を送らない(読めない時も送らない)。
+      if ((await kvFlag(env, `note:${userId}`)) !== "no") continue;
       const data = await env.SEEN_STORE.get(name);
       if (!data) continue;
       let history;
@@ -1665,7 +1811,10 @@ async function ingestPartnerSilently(userMessage, userId, groupId, env, kiraDeci
     const _b = await _r.text().catch(() => "");
     console.log("[bridge] resp " + _r.status + " gid=" + (groupId || "none") + " " + _b.slice(0, 150));
     if (!_r.ok) {
-      try { await pushToLine(env.LINE_USER_ID, "【KIRAから hearing への転送失敗】status=" + _r.status + " gid=" + (groupId || "none") + "。加盟店の回答が取り込めてない。要確認。", env.LINE_CHANNEL_TOKEN); } catch (_e2) {}
+      // 2026-10-13 issue #13: say which read failed when hearing names it (503 intake_read_failed / store_read_failed).
+      let _code = "";
+      try { const _ej = JSON.parse(_b); if (_ej && typeof _ej.error === "string") _code = " " + _ej.error.slice(0, 40); } catch (_e4) {}
+      try { await pushToLine(env.LINE_USER_ID, "【KIRAから hearing への転送失敗】status=" + _r.status + _code + " gid=" + (groupId || "none") + "。加盟店の回答が取り込めてない。要確認。", env.LINE_CHANNEL_TOKEN); } catch (_e2) {}
       return { reply: "" };
     }
     // 2026-09-30 hearing の窓口が決めた返事の文を返す(呼ばれた発言にだけ、呼び出し側が送る)。
@@ -1688,6 +1837,67 @@ function kiraBridgeOut(j) {
 //   誰の発言を引用したかは webhook では分からない(大賀が OA Manager から手で送った文の id は手元に無い)。
 //   加盟店グループでの引用返信は、こちらへの返事であることがほとんどなので、受け取りの一言と大賀への知らせに使う。
 const QUOTE_ACK_TEXT = "\u3054\u8fd4\u4fe1\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002\u5185\u5bb9\u3092\u78ba\u8a8d\u3057\u3066\u3001\u62c5\u5f53\u306e\u5927\u8cc0\u304b\u3089\u3042\u3089\u305f\u3081\u3066\u304a\u8fd4\u4e8b\u3057\u307e\u3059\u3002";
+// 2026-11-06 v26: 1 対 1 で黙ってよいのは、お礼や了解だけで閉じる発言のときだけ。それ以外は必ず一言返す。
+const ANSWER_ACK_TEXT = "ご回答ありがとうございます。いただいた内容は記録しました。";
+const KIRA_PURE_THANKS_RE = /^(?:(?:ありがとう(?:ございます|ございました)?|了解(?:です|しました)?|承知(?:しました|いたしました)?|よろしく(?:お願いします|お願いいたします)?|わかりました|分かりました|はい|OK|ok|オッケー)[。、!！\s]*)+$/;
+// 2026-11-06 v27 (TOshi「2度と止まんな」): LINE の月の送信通数を毎時見て、上限の手前で大賀さんに知らせる。
+//   上限に達すると push(ヒアリングの問い、大賀さんへの知らせ、拾い直し、夜のまとめ)が月末まで止まり、
+//   その知らせ自体も届かなくなる。だから 80% と 95% の手前で一度ずつ知らせる(月ごと、送れたら印)。
+//   Reply API は通数に数えないので、加盟店さんへの返信そのものは止まらない。
+const KIRA_QUOTA_STEPS = [95, 80];
+async function lineGetJson(path, channelToken) {
+  try {
+    const r = await fetch("https://api.line.me/v2/bot/message/" + path, { headers: { "Authorization": "Bearer " + channelToken } });
+    if (!r.ok) return { ok: false, status: r.status };
+    return { ok: true, body: await r.json() };
+  } catch (e) { return { ok: false, status: 0 }; }
+}
+async function kiraQuotaWatch(env, nowMs) {
+  const q = await lineGetJson("quota", env.LINE_CHANNEL_TOKEN);
+  const c = await lineGetJson("quota/consumption", env.LINE_CHANNEL_TOKEN);
+  if (!q.ok || !c.ok) { console.log("[quota] could not read quota " + (q.status || "") + " " + (c.status || "")); return null; }
+  const type = String((q.body && q.body.type) || "");
+  const limit = Number(q.body && q.body.value) || 0;
+  const used = Number(c.body && c.body.totalUsage) || 0;
+  const now = nowMs || Date.now();
+  const month = new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 7);
+  try { await env.SEEN_STORE.put("kira_line_quota", JSON.stringify({ at: new Date(now).toISOString(), month, type, limit, used }), { expirationTtl: 60 * 60 * 24 * 40 }); } catch (_e) {}
+  if (type !== "limited" || !(limit > 0)) return { type, limit, used, warned: null };
+  const pct = Math.floor(used * 100 / limit);
+  const step = KIRA_QUOTA_STEPS.find((s) => pct >= s);
+  if (!step) return { type, limit, used, warned: null };
+  const key = "kira_quota_warn:" + month + ":" + step;
+  const seen = await kvFlag(env, key);
+  if (seen !== "no") return { type, limit, used, warned: null };
+  const left = Math.max(0, limit - used);
+  const s = await pushToLine(env.LINE_USER_ID, "【LINE の月の通数 " + step + "% に達しました】今月 " + used + " / " + limit + " 通(残り " + left + " 通)。\n上限に達すると、月末まで次が止まります: ヒアリングの質問、KIRA から大賀さんへの知らせ、返事漏れの拾い直し、夜のまとめ。加盟店さんへの返信(Reply)は止まりません。\nプランを上げる: manager.line.biz → 設定 → 利用と請求 → 月額プラン → アップグレード(ライト 月5,000円・5,000通)", env.LINE_CHANNEL_TOKEN);
+  if (!s.ok) { await kiraNoteSendFail(env, s, "通数の知らせ"); return { type, limit, used, warned: null }; }
+  try { await env.SEEN_STORE.put(key, "1", { expirationTtl: 60 * 60 * 24 * 40 }); } catch (_e) {}
+  return { type, limit, used, warned: step };
+}
+// /health 用。最後に読んだ通数。読めなかったときは "unreadable"。
+async function kiraLineQuota(env) {
+  try { return JSON.parse((await env.SEEN_STORE.get("kira_line_quota")) || "null"); } catch (_e) { return "unreadable"; }
+}
+// /health 用。読めなかったときは null(無い)と言わず "unreadable" と返す(issue #13)。
+async function kiraLineLastFail(env) {
+  try { return JSON.parse((await env.SEEN_STORE.get("kira_line_last_fail")) || "null"); } catch (_e) { return "unreadable"; }
+}
+// 送れなかった最後の 1 件を KV に残す(/health に出す。本文と相手の ID は残さない)。
+async function kiraNoteSendFail(env, s, where) {
+  if (!s || s.ok) return;
+  try {
+    await env.SEEN_STORE.put("kira_line_last_fail", JSON.stringify({ at: new Date().toISOString(), api: s.api || "", status: s.status, msg: s.msg || "", where: String(where || "").slice(0, 40) }), { expirationTtl: 60 * 60 * 24 * 30 });
+  } catch (_e) {}
+}
+// 返事が届かなかった: 会話には「送った」と書かない(毎時の拾い直しが送り直す)。大賀さんへ知らせる。
+async function kiraSendFailed(env, s, where, who, text, out) {
+  await kiraNoteSendFail(env, s, where);
+  const t = String(text || ""), o = String(out || "");
+  try {
+    await pushToLine(env.LINE_USER_ID, "【" + where + " 返事が届いていません】LINE が受け付けませんでした(" + (s.api || "") + " " + s.status + (s.msg ? " " + s.msg : "") + ")。毎時の拾い直しで、おわびを付けて送り直します。\n" + (String(who || "").startsWith("C") ? "グループ: " : "ユーザーID: ") + who + "\n\n届いた発言:\n" + t.slice(0, 400) + (t.length > 400 ? "…" : "") + "\n\nKIRA の文(届いていない):\n" + o.slice(0, 400), env.LINE_CHANNEL_TOKEN);
+  } catch (_e) {}
+}
 // 社内の人への一言か。先頭が公式アカウント以外への @(LINE の mention で isSelf でない人が先頭)なら、こちら宛てではない。
 function isAsideToOther(event) {
   const m = event && event.message;
@@ -1716,6 +1926,9 @@ __name(ingestPartnerSilently, "ingestPartnerSilently");
 //   KIRA の頭脳(Claude)は会話で書き換わらない。育つのは「経験帳」= KV に書き足す覚え書きで、毎回それを読んでから返す。
 //   kira_lessons:<gid>   その店だけの覚え書き(好み・約束・事情・数字)。他の店や施主さんへの答えには使わない。
 //   kira_lessons:global  どの店にも通じる話し方・進め方(数字と店名は入れない)。大賀が 1 対 1 で「おぼえて」でも足せる。
+//                        2026-10-13 (concurrency audit K1) から、この列は読むだけ。新しい覚え書きは kira_lesson:<id> に 1 件 1 キー。
+//   kira_lesson:<id>     全体の覚え書き 1 件(id は時刻 14 桁 + "-" + 乱数、本文と書いた人は metadata にも入れる)。
+//   kira_lesson_del:<h>  古い列(kira_lessons:global)にしか無い覚え書きを消した印(h は本文の sha256 の先頭 32 桁)。読むときに外す。
 //   kira_gconv:<gid>     そのグループの直近の会話(12 件)。大賀が OA Manager から手で送った文は webhook に来ないので入らない。
 //   kira_digest:<日付>    自動で返した分のまとめ。毎晩 21 時台に 1 通だけ大賀へ送る。
 const KIRA_LESSONS_MAX_GROUP = 60, KIRA_LESSONS_MAX_GLOBAL = 40, KIRA_CONV_MAX = 12;
@@ -1732,15 +1945,16 @@ function kiraGlobalOk(l) {
   return !/[0-9０-９]/.test(l.t) && !KIRA_GLOBAL_DENY_RE.test(l.t);
 }
 // 決まりに合わない覚え書きを全体の帳から一度だけ外し、外した分を kira_lessons:global_removed に残して大賀さんに知らせる(決まりが変わったら印の版を上げる)。
+//   2026-10-13 K1: 外すときは古い列を書き直さず、1 件ずつ kiraGlobalLessonRemove(墓標か per-key の削除)で外す。
 const KIRA_SWEEP_MARK = "kira_global_swept:v20";
 async function kiraGlobalSweep(env) {
   if (await env.SEEN_STORE.get(KIRA_SWEEP_MARK)) return false;
-  const all = await kiraKvJson(env, "kira_lessons:global", []);
+  const all = await kiraGlobalLessons(env);
   const keep = all.filter(kiraGlobalOk), gone = all.filter((l) => !kiraGlobalOk(l));
   if (gone.length) {
-    const old = await kiraKvJson(env, "kira_lessons:global_removed", []);
-    await env.SEEN_STORE.put("kira_lessons:global_removed", JSON.stringify(old.concat(gone.map((l) => Object.assign({}, l, { removed_at: new Date().toISOString(), why: "v20 の決まりに合わない" }))).slice(-200)));
-    await env.SEEN_STORE.put("kira_lessons:global", JSON.stringify(keep));
+    const old = await kiraKvJsonStrict(env, "kira_lessons:global_removed", []);
+    await env.SEEN_STORE.put("kira_lessons:global_removed", JSON.stringify(old.concat(gone.map((l) => Object.assign({}, kiraLessonPlain(l), { removed_at: new Date().toISOString(), why: "v20 の決まりに合わない" }))).slice(-200)));
+    for (const l of gone) await kiraGlobalLessonRemove(env, l);
   }
   await env.SEEN_STORE.put(KIRA_SWEEP_MARK, String(Date.now()));
   try {
@@ -1767,13 +1981,54 @@ function kiraJstDay(d) { const t = new Date((d || Date.now()) + 9 * 3600 * 1000)
 async function kiraKvJson(env, key, dflt) {
   try { const v = await env.SEEN_STORE.get(key); return v ? JSON.parse(v) : dflt; } catch (_e) { return dflt; }
 }
+// 2026-10-13 issue #13: a KV read has three outcomes: found, absent, failed. A failed read is never "nothing stored".
+// kiraKvJsonStrict throws when the get fails, so a read-modify-write never puts a fresh list over data it could not read.
+async function kiraKvJsonStrict(env, key, dflt) {
+  const v = await env.SEEN_STORE.get(key);
+  if (!v) return dflt;
+  try { return JSON.parse(v); } catch (_e) { return dflt; }
+}
+// "yes" | "no" | "failed" for a presence flag such as partner:<uid> or groupPartner:<gid>.
+async function kvFlag(env, key) {
+  try { return (await env.SEEN_STORE.get(key)) ? "yes" : "no"; } catch (e) {
+    console.log("[kv] read failed key=" + key + " " + String(e && e.message || e));
+    return "failed";
+  }
+}
+// 2026-10-13 issue #13: the store's group from partner:<uid>, as { gid } or { failed: true }. A failed read is not
+//   "no group": using "u:<uid>" then would hide the store's own lessons from KIRA and file new ones in the wrong place.
+async function kiraMemberGid(env, userId) {
+  let rec;
+  try { rec = await env.SEEN_STORE.get("partner:" + userId); } catch (e) {
+    console.log("[kv] read failed key=partner:" + userId + " " + String(e && e.message || e));
+    return { failed: true, gid: null };
+  }
+  let gid = null;
+  try { if (rec) gid = (JSON.parse(rec).groupId) || null; } catch (_e) {}
+  return { failed: false, gid };
+}
+// 2026-10-13 issue #13: when what KIRA needs could not be read, send only the neutral receipt and give the text to the owner.
+async function kiraReadFailAck(env, replyToken, ackText, why, userId, text) {
+  if (replyToken) { const s = await replyToLine(replyToken, ackText, env.LINE_CHANNEL_TOKEN); await kiraNoteSendFail(env, s, "読み込み失敗の受け取り"); }
+  const t = String(text || "");
+  try {
+    await pushToLine(env.LINE_USER_ID, "【KIRA 要確認】(" + why + ")\nユーザーID: " + userId + (t ? "\n" + t.slice(0, 400) + (t.length > 400 ? "…" : "") : ""), env.LINE_CHANNEL_TOKEN);
+  } catch (_e) {}
+}
+const KIRA_CONTEXT_READ_FAIL = "経験帳か会話を今は読み込めなかった";
+// Owner-facing replies when a list could not be read (2026-10-13). Never "none found" on a failed read.
+const KIRA_READ_FAIL_GROUPS = "加盟店グループの一覧を今は読み込めませんでした。";
+const KIRA_READ_FAIL_DMS = "加盟店さんとの 1 対 1 の一覧を今は読み込めませんでした。";
+const KIRA_READ_FAIL_LESSONS = "経験帳を今は読み込めませんでした。";
+const KIRA_READ_FAIL_RELAY = "送り先の候補を今は読み込めませんでした。";
+const KIRA_READ_FAIL_RETRY = "少し時間をおいて、もう一度お試しください。";
 async function kiraConvAppend(env, gid, who, text) {
   if (!gid || !text) return;
   try {
-    const a = await kiraKvJson(env, "kira_gconv:" + gid, []);
+    const a = await kiraKvJsonStrict(env, "kira_gconv:" + gid, []);
     a.push({ who, text: String(text).slice(0, 600), at: new Date().toISOString() });
     await env.SEEN_STORE.put("kira_gconv:" + gid, JSON.stringify(a.slice(-KIRA_CONV_MAX)), { expirationTtl: 60 * 60 * 24 * 30 });
-  } catch (_e) {}
+  } catch (e) { console.log("[kira] conversation not appended (read or write failed) gid=" + gid + " " + String(e && e.message || e)); }
 }
 function kiraClean(s) {
   return String(s || "").replace(/[—–―─━‒−]/g, "、")
@@ -1814,9 +2069,17 @@ function kiraDecideContext(own, glob, conv, text, opts) {
 async function kiraPartnerDecide(env, gid, text, hearingHint, opts) {
   if (!env.ANTHROPIC_API_KEY) return { ok: false, err: "no_key" };
   const o = opts || {};
-  const own = await kiraKvJson(env, "kira_lessons:" + gid, []);
-  const glob = (await kiraKvJson(env, "kira_lessons:global", [])).filter(kiraGlobalOk);
-  const conv = await kiraKvJson(env, "kira_gconv:" + (o.convKey || gid), []);
+  // 2026-10-13 issue #13: if the lessons or the conversation cannot be read, KIRA does not answer as if it had
+  //   none. It returns not-ok, and every caller already has the not-ok path: the neutral receipt and the owner.
+  let own, glob, conv;
+  try {
+    own = await kiraKvJsonStrict(env, "kira_lessons:" + gid, []);
+    glob = (await kiraGlobalLessons(env)).filter(kiraGlobalOk);
+    conv = await kiraKvJsonStrict(env, "kira_gconv:" + (o.convKey || gid), []);
+  } catch (e) {
+    console.log("[kira] context read failed gid=" + gid + " " + String(e && e.message || e));
+    return { ok: false, err: KIRA_CONTEXT_READ_FAIL };
+  }
   const ctx = kiraDecideContext(own, glob, conv, text, o);
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), 20000);
@@ -1832,6 +2095,77 @@ async function kiraPartnerDecide(env, gid, text, hearingHint, opts) {
     return d || { ok: false, err: "bad_json" };
   } catch (e) { return { ok: false, err: String(e).slice(0, 60) }; } finally { clearTimeout(timer); }
 }
+// ===== 2026-10-13 concurrency audit K1: 全体の経験帳は 1 件 1 キー =====
+//   kira_lessons:global(1 つの JSON の列)は、全部のグループの webhook の自動追加と大賀さんの「おぼえて」「わすれて」が
+//   読んで書き戻していた。同時に走ると、後から書いた方が先の 1 件を黙って消したり、消したはずの覚え書きを戻したりする。
+//   これからは 1 件ごとに kira_lesson:<id> に書く(id は時刻 14 桁 + "-" + 乱数なので、prefix で list すると時刻順)。
+//   古い kira_lessons:global は読むだけで、書き直さない・消さない。消すときは
+//     kira_lesson:<id> の覚え書き   = そのキーを消す
+//     古い列にしか無い覚え書き     = kira_lesson_del:<sha256(本文) の先頭 32 桁> の墓標を置き、読むときに外す
+//   読み出しは「古い列(墓標を外す)+ kira_lesson:* を id 順」。どれか 1 つでも読めなければ throw(空とは扱わない、issue #13 と同じ)。
+//   戻し(rollback)の注意: この版より前のコードは kira_lesson:* と墓標を読まないので、戻すとこの版で足した分は見えず、
+//   消した分が戻って見える(KV には残る)。前のコードが古い列を書き直しても、この版の per-key は壊れない。
+const KIRA_LESSON_PREFIX = "kira_lesson:", KIRA_LESSON_DEL_PREFIX = "kira_lesson_del:";
+const KIRA_LESSON_META_MAX = 1000;
+async function kiraSha256Hex(s) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s)));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function kiraLessonDelHash(t) { return (await kiraSha256Hex(t)).slice(0, 32); }
+function kiraLessonId(now) {
+  const r = new Uint8Array(6); crypto.getRandomValues(r);
+  return String(now || Date.now()).padStart(14, "0") + "-" + Array.from(r, (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 10);
+}
+// list() を list_complete まで回す(覚え書きは 40 件までなので普段は 1 ページ)。
+async function kiraKvListAll(env, prefix) {
+  const keys = []; let cursor = null;
+  do {
+    const l = await env.SEEN_STORE.list(cursor ? { prefix, cursor } : { prefix });
+    for (const k of (l.keys || [])) keys.push(k);
+    cursor = l.list_complete === false && l.cursor ? l.cursor : null;
+  } while (cursor);
+  return keys;
+}
+// 読み手に見せる形(内部の印 _key / _blob を外す)。
+function kiraLessonPlain(l) { const o = Object.assign({}, l); delete o._key; delete o._blob; return o; }
+// 全体の経験帳の今の姿: 古い列(墓標の分を外す)に kira_lesson:* を id 順で続ける。各要素に _blob:true か _key:<キー名> を付けて返す。
+async function kiraGlobalLessons(env) {
+  const blob = await kiraKvJsonStrict(env, "kira_lessons:global", []);
+  const dels = new Set((await kiraKvListAll(env, KIRA_LESSON_DEL_PREFIX)).map((k) => k.name.slice(KIRA_LESSON_DEL_PREFIX.length)));
+  const out = [];
+  for (const l of (Array.isArray(blob) ? blob : [])) {
+    if (!l || typeof l.t !== "string") continue;
+    if (dels.size && dels.has(await kiraLessonDelHash(l.t))) continue;
+    out.push(Object.assign({}, l, { _blob: true }));
+  }
+  const keys = await kiraKvListAll(env, KIRA_LESSON_PREFIX);
+  keys.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const k of keys) {
+    let l = (k.metadata && typeof k.metadata.t === "string") ? k.metadata : null;
+    if (!l) l = await kiraKvJsonStrict(env, k.name, null);
+    if (!l || typeof l.t !== "string") continue;
+    out.push(Object.assign({}, l, { _key: k.name }));
+  }
+  return out;
+}
+// 1 件を自分のキーに書く。本文と書いた人は metadata にも入れる(list だけで読めるように。入らない大きさなら値だけ)。
+async function kiraGlobalLessonPut(env, rec) {
+  const key = KIRA_LESSON_PREFIX + kiraLessonId();
+  const body = JSON.stringify(rec);
+  const opts = {};
+  if (new TextEncoder().encode(body).length <= KIRA_LESSON_META_MAX) opts.metadata = rec;
+  await env.SEEN_STORE.put(key, body, opts);
+  return key;
+}
+// kiraGlobalLessons が返した 1 件を消す。per-key はキーを消す。古い列の分は墓標を置く(列は書き直さない)。
+async function kiraGlobalLessonRemove(env, l) {
+  if (l._key) { await env.SEEN_STORE.delete(l._key); return; }
+  await env.SEEN_STORE.put(KIRA_LESSON_DEL_PREFIX + (await kiraLessonDelHash(l.t)), JSON.stringify({ t: l.t, at: new Date().toISOString() }));
+}
+// 上限を超えた分だけ古い方から消す(前の slice(-max) と同じ向き)。all は今の姿に、足した 1 件を末尾に加えた列。
+async function kiraGlobalLessonsPrune(env, all, max) {
+  for (let i = 0; i < all.length - max; i++) await kiraGlobalLessonRemove(env, all[i]);
+}
 async function kiraLessonsAdd(env, gid, lessons, srcText) {
   const added = [];
   if (!Array.isArray(lessons) || !lessons.length) return added;
@@ -1839,15 +2173,25 @@ async function kiraLessonsAdd(env, gid, lessons, srcText) {
   for (const l of lessons) {
     // 数字や店ごとの事情は全体に上げない(加盟店の原価などが他所に漏れないように)。
     const toGlobal = l.scope === "global" && !/[0-9０-９]/.test(l.text) && !KIRA_GLOBAL_DENY_RE.test(l.text);
-    const key = toGlobal ? "kira_lessons:global" : "kira_lessons:" + gid;
+    const key = toGlobal ? KIRA_LESSON_PREFIX + "*" : "kira_lessons:" + gid;
     const max = toGlobal ? KIRA_LESSONS_MAX_GLOBAL : KIRA_LESSONS_MAX_GROUP;
     try {
-      const a = await kiraKvJson(env, key, []);
-      if (a.some((x) => x.t === l.text)) continue;
-      a.push({ t: l.text, at, by: "kira", src: toGlobal ? "" : src });
-      await env.SEEN_STORE.put(key, JSON.stringify(a.slice(-max)));
+      if (toGlobal) {
+        // K1: 全体は 1 件 1 キー。読むのは重複を避けるためだけで、列を書き戻さない。
+        const a = await kiraGlobalLessons(env);
+        if (a.some((x) => x.t === l.text)) continue;
+        const rec = { t: l.text, at, by: "kira", src: "" };
+        await kiraGlobalLessonPut(env, rec);
+        a.push(rec);
+        await kiraGlobalLessonsPrune(env, a, max);
+      } else {
+        const a = await kiraKvJsonStrict(env, key, []);
+        if (a.some((x) => x.t === l.text)) continue;
+        a.push({ t: l.text, at, by: "kira", src });
+        await env.SEEN_STORE.put(key, JSON.stringify(a.slice(-max)));
+      }
       added.push((toGlobal ? "全体: " : "この店: ") + l.text);
-    } catch (_e) {}
+    } catch (e) { console.log("[kira] lesson not added (read or write failed) key=" + key + " " + String(e && e.message || e)); }
   }
   return added;
 }
@@ -1859,10 +2203,10 @@ function kiraEscalateText(inText, r, forced, where) {
 async function kiraDigestAdd(env, item) {
   try {
     const key = "kira_digest:" + kiraJstDay();
-    const a = await kiraKvJson(env, key, []);
+    const a = await kiraKvJsonStrict(env, key, []);
     a.push(Object.assign({ at: new Date().toISOString() }, item, { in: String(item.in || "").slice(0, 200), out: String(item.out || "").slice(0, 300), lessons: Array.isArray(item.lessons) ? item.lessons.slice(0, 3) : [] }));
     await env.SEEN_STORE.put(key, JSON.stringify(a.slice(-50)), { expirationTtl: 60 * 60 * 24 * 7 });
-  } catch (_e) {}
+  } catch (e) { console.log("[kira] digest item not added (read or write failed) " + String(e && e.message || e)); }
 }
 async function sendKiraDigest(env, nowMs) {
   const now = nowMs || Date.now();
@@ -1870,19 +2214,20 @@ async function sendKiraDigest(env, nowMs) {
   if (jstHour !== 21) return false;
   const day = kiraJstDay(now);
   if (await env.SEEN_STORE.get("kira_digest_sent:" + day)) return false;
-  const a = await kiraKvJson(env, "kira_digest:" + day, []);
+  const a = await kiraKvJsonStrict(env, "kira_digest:" + day, []);
   await env.SEEN_STORE.put("kira_digest_sent:" + day, "1", { expirationTtl: 60 * 60 * 24 * 3 });
   if (!a.length) return false;
   const lines = a.map((x, i) => (i + 1) + ". [" + (x.where ? x.where + " " : "") + x.kind + "] " + x.in.replace(/\n/g, " ").slice(0, 80) + (x.out ? "\n   → " + x.out.replace(/\n/g, " ").slice(0, 120) : "") + ((x.lessons && x.lessons.length) ? "\n   覚えた: " + x.lessons.join(" / ").slice(0, 200) : ""));
   await pushToLine(env.LINE_USER_ID, "【KIRA 今日の加盟店とのやりとり " + a.length + " 件】\n" + lines.join("\n"), env.LINE_CHANNEL_TOKEN);
   return true;
 }
+// 2026-10-13: returns null when the list could not be read (callers must not say "none found").
 async function kiraPartnerGroups(env) {
   let ks = [];
   try {
     const l = await env.SEEN_STORE.list({ prefix: "groupPartner:" });
     ks = (l.keys || []).map((k) => k.name.slice("groupPartner:".length)).filter((g) => /^[CR][0-9a-f]{32}$/.test(g));
-  } catch (_e) {}
+  } catch (e) { console.log("[kv] list failed groupPartner: " + String(e && e.message || e)); return null; }
   let last = null;
   try { last = await env.SEEN_STORE.get("kira_last_gid"); } catch (_e) {}
   const out = [];
@@ -1903,7 +2248,11 @@ async function kiraRelayDo(env, replyToken, g, body, send) {
 async function kiraCatchUp(env, nowMs) {
   const now = nowMs || Date.now();
   let keys = [];
-  try { keys = ((await env.SEEN_STORE.list({ prefix: "kira_gconv:" })).keys || []).map((k) => k.name); } catch (_e) {}
+  // 2026-10-13 issue #13: a failed list is not "nothing to catch up". Log it and return null (0 means none were due).
+  try { keys = ((await env.SEEN_STORE.list({ prefix: "kira_gconv:" })).keys || []).map((k) => k.name); } catch (e) {
+    console.log("[catchup] list failed, retry next hour " + String(e && e.message || e));
+    return null;
+  }
   let sent = 0;
   for (const name of keys) {
     if (sent >= 5) break;
@@ -1919,24 +2268,45 @@ async function kiraCatchUp(env, nowMs) {
     const age = now - Date.parse(last.at);
     if (!(age >= 10 * 60 * 1000 && age <= 3 * 24 * 3600 * 1000)) continue;
     const doneKey = "kira_catchup:" + convKey + ":" + last.at;
-    let done = null;
-    try { done = await env.SEEN_STORE.get(doneKey); } catch (_e) {}
-    if (done) continue;
-    try { await env.SEEN_STORE.put(doneKey, "1", { expirationTtl: 60 * 60 * 24 * 7 }); } catch (_e) {}
+    // 2026-10-13: if the sent mark cannot be read, skip (a duplicate late reply to a store is worse than one hour more).
+    const done = await kvFlag(env, doneKey);
+    if (done !== "no") continue;
+    // 2026-11-06 v26: 済みの印は送れてから付ける(前は送る前に付けていたので、LINE が断ると二度と送り直さなかった)。
+    //   送れなければ回数を数え、3 回までは次の巡回で送り直す。
+    const tryKey = "kira_catchup_try:" + convKey + ":" + last.at;
+    // 回数を読めなかったら 0 回とは扱わず、この巡回ではとばす(issue #13: 読めないことと無いことを分ける)。
+    let tries = 0;
+    try { tries = parseInt((await env.SEEN_STORE.get(tryKey)) || "0", 10) || 0; } catch (_e) { tries = -1; }
+    if (tries < 0 || tries >= 3) continue;
+    const markDone = async () => { try { await env.SEEN_STORE.put(doneKey, "1", { expirationTtl: 60 * 60 * 24 * 7 }); } catch (_e) {} };
     let i = conv.length - 1;
     while (i > 0 && conv[i - 1].who === "member") i--;
     const pending = conv.slice(i).map((c) => c.text).join("\n").slice(0, 1500);
-    let scope = to;
+    let scope = to, mgFailed = false;
     if (isDm) {
-      scope = "u:" + to;
-      try { const _rec = await env.SEEN_STORE.get("partner:" + to); if (_rec) scope = (JSON.parse(_rec).groupId) || scope; } catch (_e) {}
+      const _mg = await kiraMemberGid(env, to);
+      // 2026-10-13 issue #13: a failed read of the store's group is not "no group": KIRA does not decide, the owner is told.
+      mgFailed = _mg.failed;
+      scope = _mg.gid || ("u:" + to);
     }
-    const r = await kiraPartnerDecide(env, scope, pending, null, { dm: isDm, convKey, kind: "late" });
+    const r = mgFailed ? { ok: false, err: KIRA_CONTEXT_READ_FAIL } : await kiraPartnerDecide(env, scope, pending, null, { dm: isDm, convKey, kind: "late" });
     const where = isDm ? "1対1" : "グループ";
+    // v26: 1 対 1 は、お礼や了解だけで閉じる発言の他は黙らない。
+    if (r && r.ok && isDm && r.action === "silent" && !KIRA_PURE_THANKS_RE.test(String(last.text || "").trim())) {
+      r.action = "reply"; r.reply = QUOTE_ACK_TEXT;
+    }
     if (r && r.ok && r.action !== "silent" && r.reply) {
       // 予行で KIRA がおわびを落とした(「前後の写真をいただきました」だけ)。遅れて届く返事には、必ずおわびを頭に付ける。
       if (!/(遅く|遅れ|失礼|申し訳)/.test(r.reply)) r.reply = "お返事が遅くなり失礼しました。" + r.reply;
-      try { await pushToLine(to, r.reply, env.LINE_CHANNEL_TOKEN); } catch (_e) { continue; }
+      const s = await pushToLine(to, r.reply, env.LINE_CHANNEL_TOKEN);
+      if (!s.ok) {
+        try { await env.SEEN_STORE.put(tryKey, String(tries + 1), { expirationTtl: 60 * 60 * 24 * 7 }); } catch (_e) {}
+        await kiraNoteSendFail(env, s, "拾い直し " + where);
+        const lastTry = tries + 1 >= 3;
+        try { await pushToLine(env.LINE_USER_ID, "【KIRA 拾い直しも届いていません(" + where + ")】LINE が受け付けませんでした(push " + s.status + (s.msg ? " " + s.msg : "") + ")。" + (lastTry ? "3 回送れなかったので、自動ではもう送りません。手で返してください。" : "次の巡回でもう一度送ります(" + (tries + 1) + "/3)。") + "\n" + (isDm ? "ユーザーID: " : "グループ: ") + to + "\n\n届いていた発言:\n" + pending.slice(0, 600), env.LINE_CHANNEL_TOKEN); } catch (_e) {}
+        continue;
+      }
+      await markDone();
       await kiraConvAppend(env, convKey, "kira", r.reply);
       sent++;
       const added = await kiraLessonsAdd(env, scope, r.lessons, pending);
@@ -1944,22 +2314,32 @@ async function kiraCatchUp(env, nowMs) {
       try { await pushToLine(env.LINE_USER_ID, "【KIRA 返事漏れの拾い直し(" + where + ")】" + (r.action === "escalate" || force ? "大賀さんの判断が要る話です。" : "") + "\n" + (isDm ? "ユーザーID: " : "グループ: ") + to + "\n\n届いていた発言:\n" + pending.slice(0, 600) + "\n\nKIRA が送った文:\n" + r.reply, env.LINE_CHANNEL_TOKEN); } catch (_e) {}
       await kiraDigestAdd(env, { gid: scope, where, kind: "late-" + r.action, in: pending, out: r.reply, lessons: added });
     } else if (!(r && r.ok)) {
+      await markDone();
       try { await pushToLine(env.LINE_USER_ID, "【KIRA 返事漏れ 要確認(" + where + ")】KIRA が返事を作れなかった(" + ((r && r.err) || "?") + ")。\n" + (isDm ? "ユーザーID: " : "グループ: ") + to + "\n" + pending.slice(0, 600), env.LINE_CHANNEL_TOKEN); } catch (_e) {}
+    } else {
+      await markDone();
     }
   }
   return sent;
 }
 // 2026-10-05 v21: 加盟店さんとの 1 対 1 の相手(KIRA が会話を持っている相手)を、直近の発言が新しい順に返す。名前は LINE のプロフィールから。
+// 2026-10-13: returns null when the list could not be read (callers must not say "none found").
 async function kiraPartnerDms(env) {
   let ids = [];
   try {
     const l = await env.SEEN_STORE.list({ prefix: "kira_gconv:dm:" });
     ids = (l.keys || []).map((k) => k.name.slice("kira_gconv:dm:".length)).filter((u) => /^U[0-9a-f]{32}$/.test(u));
-  } catch (_e) {}
+  } catch (e) { console.log("[kv] list failed kira_gconv:dm: " + String(e && e.message || e)); return null; }
   const out = [];
   for (const uid of ids) {
     if (uid === env.LINE_USER_ID) continue;
-    const conv = await kiraKvJson(env, "kira_gconv:dm:" + uid, []);
+    // 2026-10-13 issue #13: a conversation that cannot be read would sort as "never spoke" and could drop out of
+    //   the top 10. The list is then not what it says (newest first), so the whole list counts as unread.
+    let conv;
+    try { conv = await kiraKvJsonStrict(env, "kira_gconv:dm:" + uid, []); } catch (e) {
+      console.log("[kv] read failed kira_gconv:dm:" + uid + " " + String(e && e.message || e));
+      return null;
+    }
     const lastMember = conv.filter((c) => c.who === "member").slice(-1)[0];
     out.push({ gid: uid, conv: "dm:" + uid, at: (lastMember && lastMember.at) || "", last: lastMember ? String(lastMember.text).slice(0, 30) : "" });
   }
@@ -1984,17 +2364,268 @@ async function kiraGroupName(env, gid) {
   } catch (_e) {}
   return "加盟店グループ";
 }
+// 2026-11-25 v28b: 大賀さんの合図は、言い回しの揺れを受ける。
+//   23:35 JST、「振り込みの誤りを探す」が「振込先の誤りを探す」と一字違いで合図と見なされず、お客さま向けの
+//   お支払いの案内が大賀さんに返った。全角は NFKC で半角にし、空白は無視し、振込・振り込み・振込み・口座、
+//   誤り・間違い、探す・調べる、を受ける。相手の ID は大文字でも受けて小文字にそろえ、「ユーザー:」が付いていても読む。
+//   合図らしいのに形が合わない文は、お客さま向けの返事に回さず、合図の一覧を返す(ownerCmdHelpText)。
+var OWNER_CMD_HELP = "大賀さんの合図(全角・空白・言い回しの揺れは受けます)\n"
+  + "・振込先の誤りを探す … AI が振込先を書いた会話を探す\n"
+  + "・人が返す U… … その相手に KIRA は返さず、届いた物を大賀さんへ回す(90 日)\n"
+  + "・KIRAに戻す U… … KIRA の返事に戻す\n"
+  + "・人が返す 名前 … 名前でも受ける(1 人に決まる時だけ)。KIRAに戻す 名前 も同じ\n"
+  + "・人が返す一覧\n"
+  + "・会話の一覧 … お客さまの会話を、LINE の名前つきで新しい順に\n"
+  + "・申し送り U…(か名前) 本文 … その方への返事で KIRA に守らせる事(90 日)。「無料」「支払い不要」と書けば、お支払いの問いに案内を出さない\n"
+  + "・申し送り U…(か名前) … 今の申し送りを見る / 申し送りを消す U…(か名前)\n"
+  + "・経験帳 / おぼえて 本文 / わすれて 番号\n"
+  + "・グループへ 本文 / 記録 本文 / グループ一覧\n"
+  + "・1対1へ 本文 / 1対1記録 本文 / 1対1一覧\n"
+  + "U… は U で始まる 33 文字の ID です(お知らせの「ユーザー:」の後ろ)。";
+// 2026-11-25 v28b: 申し送りに「無料」「支払い不要」などがあるお客さまには、お支払いの案内を出さない。
+var NOTE_NO_PAY_RE = /(無料|支払い?不要|お支払いは不要|支払いは不要|料金不要|代金不要|料金はいただ(か|き)ません|お代はいただ(か|き)ません|いただかない)/;
+var NOTE_NO_PAY_TEXT = "今回のお支払いは不要です(担当の大賀から承っております)。\nご不明な点は、このままメッセージをお送りください。";
+function ownerCmdNorm(t) {
+  let s = String(t || "");
+  try { s = s.normalize("NFKC"); } catch (_e) {}
+  return s.replace(/\s+/g, "");
+}
+function ownerCmdMatch(t, kind) {
+  const n = ownerCmdNorm(t);
+  if (!n || n.length > 80) return null;
+  const um = n.match(/U[0-9a-fA-F]{32}(?![0-9a-zA-Z])/);
+  const uid = um ? "U" + um[0].slice(1).toLowerCase() : null;
+  const head = (um ? n.replace(um[0], "") : n).replace(/ユーザー(ID)?:?/gi, "");
+  if (kind === "scan") {
+    return !um && /(誤り|誤|間違|まちが|あやまり)/.test(head) && /(探|さが|調べ|しらべ|検索|見つけ)/.test(head) && /(振|ふりこ|口座|入金)/.test(head) ? [n] : null;
+  }
+  if (kind === "list") {
+    return !um && /^(人が返す|人がかえす|ひとがかえす|人間が返す|手動)の?(一覧|いちらん|リスト|相手)を?(見せて|出して|ください)?$/.test(head) ? [n] : null;
+  }
+  if (kind === "convlist") {
+    return !um && /^(会話|お客さま|お客様|お客|客)の?(一覧|いちらん|リスト)を?(見せて|出して|ください)?$/.test(head) ? [n] : null;
+  }
+  if (kind === "human") {
+    return uid && /^を?(人が返す|人がかえす|ひとがかえす|人間が返す|人が対応|人で返す|手で返す|手動|KIRAを止める|キラを止める)(に|にする|にして|で|する|して)?$/i.test(head) ? [n, uid] : null;
+  }
+  if (kind === "back") {
+    return uid && /^を?(KIRAに戻す|KIRAへ戻す|キラに戻す|キラへ戻す|自動に戻す|KIRAに戻して|キラに戻して)$/i.test(head) ? [n, uid] : null;
+  }
+  return null;
+}
+function ownerCmdHelpText(t) {
+  const n = ownerCmdNorm(t);
+  if (!n || n.length > 80) return null;
+  if (/^(合図|合図一覧|合図の一覧|ヘルプ|help|使い方|コマンド)$/i.test(n)) return OWNER_CMD_HELP;
+  if (/(人が返す|人がかえす|KIRAに戻す|キラに戻す|申し送り|誤りを探|間違いを探|誤りを調べ|間違いを調べ|誤りをさが|間違いをさが)/i.test(n)) return "合図の形が読み取れませんでした。\n" + OWNER_CMD_HELP;
+  return null;
+}
+// 2026-11-25 v28b: 「人が返す 山口」「山口さんを人が返す」の様に、ID の代わりに名前で書いた合図を読む。
+function ownerCmdName(t, kind) {
+  const n = ownerCmdNorm(t);
+  if (!n || n.length > 40 || /U[0-9a-fA-F]{32}/.test(n)) return null;
+  const W = kind === "human"
+    ? "(?:人が返す|人がかえす|ひとがかえす|人間が返す|人が対応|人で返す|手で返す|手動|KIRAを止める|キラを止める)"
+    : "(?:KIRAに戻す|KIRAへ戻す|キラに戻す|キラへ戻す|自動に戻す)";
+  const T = "(?:に|にする|にして|で|する|して)?";
+  let m = n.match(new RegExp("^" + W + T + ":?(.{1,20})$", "i"));
+  let name = m ? m[1] : null;
+  if (!name) { m = n.match(new RegExp("^(.{1,20}?)を" + W + T + "$", "i")); name = m ? m[1] : null; }
+  if (!name) return null;
+  name = name.replace(/(さん|様|さま|氏)$/, "");
+  if (!name || /^(一覧|いちらん|リスト|相手)$/.test(name)) return null;
+  return { name };
+}
+// 2026-11-25 v28b: お客さまの LINE の名前(プロフィール)。読めない時は null。
+async function kiraConsumerName(env, uid) {
+  try {
+    const r = await fetch("https://api.line.me/v2/bot/profile/" + encodeURIComponent(uid), { headers: { "Authorization": "Bearer " + env.LINE_CHANNEL_TOKEN } });
+    if (r && r.ok) {
+      const j = await r.json();
+      if (j && j.displayName) return String(j.displayName);
+    }
+  } catch (_e) {}
+  return null;
+}
+// 2026-11-25 v28b: お客さまの会話(chat:*、大賀さん自身を除く)を、最後の発言が新しい順に読む。
+//   一覧を読めない時は投げる(呼ぶ側が「読めなかった」と返す)。1 件ずつ読めない物は数だけ数える。
+async function kiraConsumerConvs(env) {
+  const ks = await kiraKvListAll(env, "chat:");
+  const list = [];
+  let unread = 0;
+  for (const k of ks) {
+    const uid = k.name.slice(5);
+    if (!/^U[0-9a-f]{32}$/.test(uid) || uid === env.LINE_USER_ID) continue;
+    let h = null;
+    try { h = JSON.parse((await env.SEEN_STORE.get(k.name)) || "null"); } catch (e) { unread++; continue; }
+    if (!h || !Array.isArray(h.messages)) continue;
+    list.push({ uid, h, at: Number(h.lastEventAt || h.registeredAt || 0) });
+  }
+  list.sort((a, b) => b.at - a.at);
+  return { list, unread };
+}
+async function ownerFindByName(env, name) {
+  const want = ownerCmdNorm(name).toLowerCase();
+  const c = await kiraConsumerConvs(env);
+  const found = [];
+  for (const x of c.list.slice(0, 30)) {
+    const nm = await kiraConsumerName(env, x.uid);
+    if (nm && ownerCmdNorm(nm).toLowerCase().includes(want)) found.push({ uid: x.uid, name: nm });
+  }
+  return found;
+}
+function kiraJst(ms) {
+  if (!ms) return "不明";
+  const d = new Date(Number(ms) + 9 * 3600e3);
+  const p = (x) => String(x).padStart(2, "0");
+  return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
+}
+// 2026-11-25 v28b: 見つけた会話の、お金の細目のあたりを短く出す(番号は伏せる)。
+function kiraMoneySnippet(s) {
+  const t = String(s || "");
+  const m = t.match(BANKLIKE_RE) || t.match(/準備中/) || t.match(/paypal\.com[^\s]*/i);
+  const i = m ? Math.max(0, m.index - 20) : 0;
+  return t.slice(i, i + 70).replace(/[0-9]{6,8}/g, "[番号]").replace(/\s+/g, " ");
+}
 // 大賀さんの 1 対 1 だけで使える経験帳の口: 「経験帳」で一覧、「おぼえて ...」で全体に足す、「わすれて 番号」で全体から消す。
 async function handleOwnerLessonCommand(text, replyToken, env) {
   const t = String(text || "").trim();
   let m;
+  // 2026-11-25 v28: 人が返す相手(KIRA は返さず、届いた文と写真を大賀さんに回す)。
+  if ((m = ownerCmdMatch(t, "human"))) {
+    try { await env.SEEN_STORE.put("human:" + m[1], JSON.stringify({ since: Date.now(), by: "owner" }), { expirationTtl: 60 * 60 * 24 * 90 }); } catch (e) {
+      await replyToLine(replyToken, "記録できませんでした(読み書きの失敗)。少し置いてもう一度送ってください。", env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
+    await replyToLine(replyToken, "以後 " + m[1] + " には KIRA は返さず、届いた文と写真を大賀さんに回します(90 日)。戻すときは「KIRAに戻す " + m[1] + "」。", env.LINE_CHANNEL_TOKEN);
+    return true;
+  }
+  if ((m = ownerCmdMatch(t, "back"))) {
+    try { await env.SEEN_STORE.delete("human:" + m[1]); } catch (e) {
+      await replyToLine(replyToken, "戻せませんでした(読み書きの失敗)。少し置いてもう一度送ってください。", env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
+    await replyToLine(replyToken, m[1] + " を KIRA に戻しました。", env.LINE_CHANNEL_TOKEN);
+    return true;
+  }
+  if (ownerCmdMatch(t, "list")) {
+    let ks;
+    try { ks = await kiraKvListAll(env, "human:"); } catch (e) {
+      await replyToLine(replyToken, "一覧を読めませんでした。少し置いてもう一度送ってください。", env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
+    await replyToLine(replyToken, ks.length ? "人が返す相手:\n" + ks.map((k, i) => (i + 1) + ". " + k.name.slice(6)).join("\n") : "人が返す相手はいません。", env.LINE_CHANNEL_TOKEN);
+    return true;
+  }
+  // 2026-11-25 v28: AI が振込先らしき物を書いた会話を探す(会話の記録 chat:* は最大 20 発言、30 日)。見つけた相手は「人が返す」で止める。
+  if (ownerCmdMatch(t, "scan")) {
+    let ks;
+    try { ks = await kiraKvListAll(env, "chat:"); } catch (e) {
+      await replyToLine(replyToken, "会話の一覧を読めませんでした。少し置いてもう一度送ってください。", env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
+    const b = parseBankInfo(env);
+    const hits = [];
+    let unread = 0;
+    for (const k of ks) {
+      let h = null;
+      try { h = JSON.parse((await env.SEEN_STORE.get(k.name)) || "null"); } catch (e) { unread++; continue; }
+      if (!h || !Array.isArray(h.messages)) continue;
+      const bad = h.messages.find((x) => x && x.role === "assistant" && typeof x.content === "string" && aiWroteMoneyDetails(x.content)
+        && !(b && x.content.includes(b.bank) && x.content.includes(b.number)));
+      if (bad) hits.push({ uid: k.name.slice(5), snip: kiraMoneySnippet(bad.content), n: h.messages.filter((x) => x && x.role === "assistant" && typeof x.content === "string" && aiWroteMoneyDetails(x.content) && !(b && x.content.includes(b.bank) && x.content.includes(b.number))).length });
+    }
+    const lines = [];
+    for (const x of hits.slice(0, 20)) {
+      const nm = await kiraConsumerName(env, x.uid);
+      lines.push("・" + (nm ? nm + " さん" : "(名前を読めない)") + " " + x.uid + "(該当 " + x.n + " 件)\n  「…" + x.snip + "…」");
+    }
+    const head = "会話 " + ks.length + " 件を見た(読めなかった物 " + unread + " 件)。";
+    await replyToLine(replyToken, hits.length
+      ? head + "\nAI が振込先・決済の細目を書いた会話 " + hits.length + " 件:\n" + lines.join("\n") + (hits.length > 20 ? "\n…ほか " + (hits.length - 20) + " 件" : "") + "\n\n止めるときは「人が返す U…」か「人が返す 名前」"
+      : head + "\nAI が振込先・決済の細目を書いた会話は見つかりませんでした。", env.LINE_CHANNEL_TOKEN);
+    return true;
+  }
+  // 2026-11-25 v28b: 申し送り。大賀さんが、そのお客さまへの返事で KIRA に守らせる事を書いておく(note:<uid>、90 日)。
+  //   「申し送り U…(か名前) 本文」で残す、「申し送り U…(か名前)」で見る、「申し送りを消す U…(か名前)」で消す。
+  //   本文に「無料」「支払い不要」などがあれば、お支払いの問いには案内を出さず NOTE_NO_PAY_TEXT を返す。
+  {
+    let s0 = String(t || "");
+    try { s0 = s0.normalize("NFKC"); } catch (_e) {}
+    s0 = s0.trim();
+    const mn = s0.match(/^申し送り(を消す|を削除|消す)?[\s:]*(U[0-9a-fA-F]{32}|[^\s:]{1,20})(?:[\s:]+([\s\S]{1,500}))?$/);
+    if (mn) {
+      const del = !!mn[1];
+      let uid = null, nm = null;
+      if (/^U[0-9a-fA-F]{32}$/.test(mn[2])) uid = "U" + mn[2].slice(1).toLowerCase();
+      else {
+        const nameIn = mn[2].replace(/(さん|様|さま|氏)$/, "");
+        let found;
+        try { found = await ownerFindByName(env, nameIn); } catch (e) {
+          await replyToLine(replyToken, "会話の一覧を読めませんでした。少し置いてもう一度送ってください。", env.LINE_CHANNEL_TOKEN);
+          return true;
+        }
+        if (found.length !== 1) {
+          await replyToLine(replyToken, found.length
+            ? "名前に「" + nameIn + "」を含むお客さまが " + found.length + " 人います。ID で送ってください:\n" + found.slice(0, 10).map((x, j) => (j + 1) + ". " + x.name + " さん " + x.uid).join("\n")
+            : "名前に「" + nameIn + "」を含むお客さまは、最近 30 日の会話の中に見つかりませんでした。「会話の一覧」で ID を確かめて「申し送り U… 本文」と送ってください。", env.LINE_CHANNEL_TOKEN);
+          return true;
+        }
+        uid = found[0].uid; nm = found[0].name;
+      }
+      const label = nm ? nm + " さん(" + uid + ")" : uid;
+      try {
+        if (del) {
+          await env.SEEN_STORE.delete("note:" + uid);
+          await replyToLine(replyToken, label + " への申し送りを消しました。", env.LINE_CHANNEL_TOKEN);
+        } else if (mn[3] && mn[3].trim()) {
+          const text = mn[3].trim().slice(0, 500);
+          await env.SEEN_STORE.put("note:" + uid, JSON.stringify({ text, at: Date.now(), by: "owner" }), { expirationTtl: 60 * 60 * 24 * 90 });
+          await replyToLine(replyToken, label + " への申し送りを残しました(90 日)。KIRA はこの方への返事でこれを守り、追客も送りません" + (NOTE_NO_PAY_RE.test(text) ? "。お支払いの問いには、案内を出さず「今回のお支払いは不要です」と返します" : "") + "。\n「" + text + "」", env.LINE_CHANNEL_TOKEN);
+        } else {
+          const cur = await env.SEEN_STORE.get("note:" + uid);
+          const j = cur ? JSON.parse(cur) : null;
+          await replyToLine(replyToken, j && j.text ? label + " への申し送り:\n「" + j.text + "」" : label + " への申し送りはありません。", env.LINE_CHANNEL_TOKEN);
+        }
+      } catch (e) {
+        await replyToLine(replyToken, "申し送りを読み書きできませんでした。少し置いてもう一度送ってください。", env.LINE_CHANNEL_TOKEN);
+      }
+      return true;
+    }
+  }
+  // 2026-11-25 v28b: お客さまの会話を、LINE の名前つきで新しい順に出す(ID を探さずに「人が返す」を送れるように)。
+  if (ownerCmdMatch(t, "convlist")) {
+    let c;
+    try { c = await kiraConsumerConvs(env); } catch (e) {
+      await replyToLine(replyToken, "会話の一覧を読めませんでした。少し置いてもう一度送ってください。", env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
+    const rows = [];
+    let i = 0;
+    for (const x of c.list.slice(0, 20)) {
+      i++;
+      const nm = await kiraConsumerName(env, x.uid);
+      let hm = "no";
+      try { hm = (await env.SEEN_STORE.get("human:" + x.uid)) ? "yes" : "no"; } catch (_e) { hm = "?"; }
+      rows.push(i + ". " + (nm ? nm + " さん" : "(名前を読めない)") + (hm === "yes" ? " [人が返す]" : hm === "?" ? " [人が返すか読めない]" : "") + "\n   " + x.uid + "  発言 " + x.h.messages.length + "・最後 " + kiraJst(x.at));
+    }
+    await replyToLine(replyToken, c.list.length
+      ? "お客さまの会話 " + c.list.length + " 件(最近 30 日、新しい順" + (c.list.length > 20 ? "、上の 20 件" : "") + (c.unread ? "、読めなかった物 " + c.unread + " 件" : "") + "):\n" + rows.join("\n") + "\n\n止めるときは「人が返す U…」か「人が返す 名前」"
+      : "お客さまの会話はありません(最近 30 日" + (c.unread ? "、読めなかった物 " + c.unread + " 件" : "") + ")。", env.LINE_CHANNEL_TOKEN);
+    return true;
+  }
   if (/^経験帳$/.test(t)) {
-    const g = await kiraKvJson(env, "kira_lessons:global", []);
-    let groups = 0, items = 0;
+    let g, groups = 0, items = 0;
     try {
-      const l = await env.SEEN_STORE.list({ prefix: "kira_lessons:" });
-      for (const k of (l.keys || [])) { if (k.name === "kira_lessons:global") continue; groups++; items += (await kiraKvJson(env, k.name, [])).length; }
-    } catch (_e) {}
+      g = await kiraGlobalLessons(env);
+      const l = await kiraKvListAll(env, "kira_lessons:");
+      // kira_lessons:global と kira_lessons:global_removed は店ではない。
+      for (const k of l) { if (k.name.startsWith("kira_lessons:global")) continue; groups++; items += (await kiraKvJsonStrict(env, k.name, [])).length; }
+    } catch (e) {
+      console.log("[lessons] read failed " + String(e && e.message || e));
+      await replyToLine(replyToken, KIRA_READ_FAIL_LESSONS + KIRA_READ_FAIL_RETRY, env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
     const body = g.length ? g.map((x, i) => (i + 1) + ". " + x.t + (x.by === "owner" ? "(大賀)" : "")).join("\n") : "(まだ無い)";
     await replyToLine(replyToken, "【経験帳 全体 " + g.length + " 件】\n" + body + "\n\n店ごと: " + groups + " 店、" + items + " 件(店の中だけで使う)", env.LINE_CHANNEL_TOKEN);
     return true;
@@ -2007,6 +2638,10 @@ async function handleOwnerLessonCommand(text, replyToken, env) {
   if ((m = t.match(/^(グループへ|記録)[\s\u3000:：]*([\s\S]+)$/))) {
     const send = m[1] === "グループへ", body = m[2].trim().slice(0, 4000);
     const groups = await kiraPartnerGroups(env);
+    if (groups === null) {
+      await replyToLine(replyToken, KIRA_READ_FAIL_GROUPS + "何も送っていません。" + KIRA_READ_FAIL_RETRY, env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
     if (!groups.length) {
       await replyToLine(replyToken, "送り先の加盟店グループが見つかりませんでした。何も送っていません。", env.LINE_CHANNEL_TOKEN);
       return true;
@@ -2021,6 +2656,10 @@ async function handleOwnerLessonCommand(text, replyToken, env) {
   if ((m = t.match(/^(1対1へ|１対１へ|1対1記録|１対１記録)[\s\u3000:：]*([\s\S]+)$/))) {
     const send = /へ$/.test(m[1]), body = m[2].trim().slice(0, 4000);
     const dms = await kiraPartnerDms(env);
+    if (dms === null) {
+      await replyToLine(replyToken, KIRA_READ_FAIL_DMS + "何も送っていません。" + KIRA_READ_FAIL_RETRY, env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
     if (!dms.length) {
       await replyToLine(replyToken, "KIRA が会話を持っている加盟店さんの 1 対 1 が見つかりませんでした。何も送っていません。", env.LINE_CHANNEL_TOKEN);
       return true;
@@ -2031,11 +2670,19 @@ async function handleOwnerLessonCommand(text, replyToken, env) {
   }
   if (/^(1対1一覧|１対１一覧)$/.test(t)) {
     const dms = await kiraPartnerDms(env);
+    if (dms === null) { await replyToLine(replyToken, KIRA_READ_FAIL_DMS + KIRA_READ_FAIL_RETRY, env.LINE_CHANNEL_TOKEN); return true; }
     await replyToLine(replyToken, dms.length ? "加盟店さんとの 1 対 1(新しい順):\n" + dms.map((d, i) => (i + 1) + ". " + d.name + (d.last ? "(直近: " + d.last + ")" : "")).join("\n") : "まだありません。", env.LINE_CHANNEL_TOKEN);
     return true;
   }
   if ((m = t.match(/^([0-9０-９]{1,2})$/))) {
-    const pend = await kiraKvJson(env, "kira_relay_pending", null);
+    // 2026-10-13 issue #13: a failed read of the pending relay is not "nothing pending" (the number would fall through
+    //   to the consumer chat and the owner would never learn it was not sent).
+    let pend;
+    try { pend = await kiraKvJsonStrict(env, "kira_relay_pending", null); } catch (e) {
+      console.log("[relay] read failed " + String(e && e.message || e));
+      await replyToLine(replyToken, KIRA_READ_FAIL_RELAY + "何も送っていません。" + KIRA_READ_FAIL_RETRY, env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
     if (!pend) return false;
     const list = pend.dm ? (pend.targets || []) : (pend.groups || []);
     const n = parseInt(m[1].replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)), 10);
@@ -2050,28 +2697,76 @@ async function handleOwnerLessonCommand(text, replyToken, env) {
   }
   if (/^グループ一覧$/.test(t)) {
     const groups = await kiraPartnerGroups(env);
+    if (groups === null) { await replyToLine(replyToken, KIRA_READ_FAIL_GROUPS + KIRA_READ_FAIL_RETRY, env.LINE_CHANNEL_TOKEN); return true; }
     await replyToLine(replyToken, groups.length ? "加盟店グループ " + groups.length + " つ:\n" + groups.map((g, i) => (i + 1) + ". " + g.name + (g.last ? "(直近に発言あり)" : "")).join("\n") : "加盟店グループはまだ見つかっていません。", env.LINE_CHANNEL_TOKEN);
     return true;
   }
   if ((m = t.match(/^おぼえて[\s　:：]*([\s\S]+)$/))) {
-    const a = await kiraKvJson(env, "kira_lessons:global", []);
-    a.push({ t: m[1].trim().slice(0, 200), at: new Date().toISOString(), by: "owner" });
-    await env.SEEN_STORE.put("kira_lessons:global", JSON.stringify(a.slice(-KIRA_LESSONS_MAX_GLOBAL)));
+    // K1 (2026-10-13): 1 件を自分のキーに書く。古い列は読むだけ(重複の数え方と上限のため)で、書き戻さない。
+    let a;
+    try { a = await kiraGlobalLessons(env); } catch (e) {
+      console.log("[lessons] read failed " + String(e && e.message || e));
+      await replyToLine(replyToken, KIRA_READ_FAIL_LESSONS + "何も変えていません。" + KIRA_READ_FAIL_RETRY, env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
+    const rec = { t: m[1].trim().slice(0, 200), at: new Date().toISOString(), by: "owner" };
+    await kiraGlobalLessonPut(env, rec);
+    a.push(rec);
+    await kiraGlobalLessonsPrune(env, a, KIRA_LESSONS_MAX_GLOBAL);
     await replyToLine(replyToken, "経験帳に足しました(全体 " + Math.min(a.length, KIRA_LESSONS_MAX_GLOBAL) + " 件)。", env.LINE_CHANNEL_TOKEN);
     return true;
   }
   if ((m = t.match(/^わすれて[\s　]*([0-9０-９]+)$/))) {
     const n = parseInt(m[1].replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)), 10);
-    const a = await kiraKvJson(env, "kira_lessons:global", []);
+    let a;
+    try { a = await kiraGlobalLessons(env); } catch (e) {
+      console.log("[lessons] read failed " + String(e && e.message || e));
+      await replyToLine(replyToken, KIRA_READ_FAIL_LESSONS + "何も変えていません。" + KIRA_READ_FAIL_RETRY, env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
     if (n >= 1 && n <= a.length) {
-      const [gone] = a.splice(n - 1, 1);
-      await env.SEEN_STORE.put("kira_lessons:global", JSON.stringify(a));
+      // K1: per-key はそのキーを消す。古い列の分は墓標を置く(列は書き直さない)。
+      const gone = a[n - 1];
+      await kiraGlobalLessonRemove(env, gone);
       await replyToLine(replyToken, "消しました: " + gone.t, env.LINE_CHANNEL_TOKEN);
     } else {
       await replyToLine(replyToken, "その番号はありません(全体 " + a.length + " 件)。", env.LINE_CHANNEL_TOKEN);
     }
     return true;
   }
+  // 2026-11-25 v28b: 「人が返す 山口」の様に名前でも受ける。名前が 1 人に決まる時だけ記録し、2 人以上なら ID を出して選んでもらう。
+  const byH = ownerCmdName(t, "human");
+  const byB = byH ? null : ownerCmdName(t, "back");
+  if (byH || byB) {
+    const kind = byH ? "human" : "back";
+    const nameIn = (byH || byB).name;
+    let found;
+    try { found = await ownerFindByName(env, nameIn); } catch (e) {
+      await replyToLine(replyToken, "会話の一覧を読めませんでした。少し置いてもう一度送ってください。", env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
+    if (found.length !== 1) {
+      await replyToLine(replyToken, found.length
+        ? "名前に「" + nameIn + "」を含むお客さまが " + found.length + " 人います。ID で送ってください:\n" + found.slice(0, 10).map((x, j) => (j + 1) + ". " + x.name + " さん " + x.uid).join("\n")
+        : "名前に「" + nameIn + "」を含むお客さまは、最近 30 日の会話の中に見つかりませんでした。「会話の一覧」で ID を確かめて「" + (kind === "human" ? "人が返す" : "KIRAに戻す") + " U…」と送ってください。", env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
+    const x = found[0];
+    try {
+      if (kind === "human") await env.SEEN_STORE.put("human:" + x.uid, JSON.stringify({ since: Date.now(), by: "owner" }), { expirationTtl: 60 * 60 * 24 * 90 });
+      else await env.SEEN_STORE.delete("human:" + x.uid);
+    } catch (e) {
+      await replyToLine(replyToken, "記録できませんでした(読み書きの失敗)。少し置いてもう一度送ってください。", env.LINE_CHANNEL_TOKEN);
+      return true;
+    }
+    await replyToLine(replyToken, kind === "human"
+      ? "以後 " + x.name + " さん(" + x.uid + ")には KIRA は返さず、届いた文と写真を大賀さんに回します(90 日)。戻すときは「KIRAに戻す " + x.uid + "」。"
+      : x.name + " さん(" + x.uid + ")を KIRA に戻しました。", env.LINE_CHANNEL_TOKEN);
+    return true;
+  }
+  // 2026-11-25 v28b: 合図らしいのに形が合わない文は、お客さま向けの返事に回さず、合図の一覧を返す。
+  const help = ownerCmdHelpText(t);
+  if (help) { await replyToLine(replyToken, help, env.LINE_CHANNEL_TOKEN); return true; }
   return false;
 }
 async function isPartner(userId, text, env) {
@@ -2092,6 +2787,8 @@ async function isPartner(userId, text, env) {
     if (rec) return { partner: true, justJoined: false };
   } catch (e) {
     console.error("partner get error:", e.message);
+    // 2026-10-13 issue #13: unknown, not "not a partner". Callers check failed first.
+    return { partner: false, justJoined: false, failed: true };
   }
   return { partner: false, justJoined: false };
 }
@@ -2109,13 +2806,19 @@ async function handlePartnerMessage(userMessage, replyToken, userId, justJoined,
     if (seen) { console.log("[dm] skip redelivery mid=" + messageId); return; }
     try { await env.SEEN_STORE.put("kira_seen_msg:" + messageId, "1", { expirationTtl: 60 * 60 * 24 * 2 }); } catch (_e) {}
   }
-  let memberGid = null;
-  try { const _rec = await env.SEEN_STORE.get("partner:" + userId); if (_rec) { memberGid = (JSON.parse(_rec).groupId) || null; } } catch (_e) {}
+  // 2026-10-13 issue #13: if the store's group cannot be read, do not guess a scope (wrong lessons, wrong hearing record).
+  const _mg = await kiraMemberGid(env, userId);
+  if (_mg.failed) {
+    await kiraReadFailAck(env, replyToken, QUOTE_ACK_TEXT, "加盟店 1対1: 所属グループを今は読み込めなかったため、KIRA は返していません。ヒアリングにも渡していません", userId, userMessage);
+    return;
+  }
+  const memberGid = _mg.gid;
   const scope = memberGid || ("u:" + userId);
   const convKey = "dm:" + userId;
   // Yakumo自動ヒアリング(hs-hearing)へ橋渡し。2026-08-19 patch42: 橋が落ちたら、落ちたと言う。理由も残す。
   let hr = null;
   let bridgeFail = env.KIRA_BRIDGE_KEY ? null : "KIRA_BRIDGE_KEY が未設定";
+  let bridgeReadFail = "";
   if (env.KIRA_BRIDGE_KEY) {
     try {
       const br = await fetch("https://hearing.horizonshield.dev/kira-bridge", {
@@ -2128,7 +2831,12 @@ async function handlePartnerMessage(userMessage, replyToken, userId, justJoined,
         if (data && data.ok) hr = kiraBridgeOut(data);
         else bridgeFail = "hearing の応答を使えなかった (ok でない)";
       } else {
-        bridgeFail = "hearing の応答を使えなかった (status " + br.status + ")";
+        // 2026-10-13 issue #13: hearing answers 503 <x>_read_failed when it could not read the conversation's intake
+        //   or store (it wrote nothing). Then KIRA does not decide either: the neutral receipt, and the owner is told.
+        let code = "";
+        try { const ej = await br.json(); if (ej && typeof ej.error === "string") code = ej.error.slice(0, 40); } catch (_e) {}
+        if (br.status === 503 && /^[a-z_]+_read_failed$/.test(code)) bridgeReadFail = code;
+        bridgeFail = "hearing の応答を使えなかった (status " + br.status + (code ? " " + code : "") + ")";
         console.error("kira-bridge non-ok:", br.status);
       }
     } catch (e) {
@@ -2136,13 +2844,18 @@ async function handlePartnerMessage(userMessage, replyToken, userId, justJoined,
       console.error("kira-bridge error:", e.message);
     }
   }
+  if (bridgeReadFail) {
+    await kiraReadFailAck(env, replyToken, QUOTE_ACK_TEXT, "加盟店 1対1: hearing が記録を今は読み込めなかった (" + bridgeReadFail + ") ため、KIRA は返していません。本文はヒアリングの記録に入っていません", userId, userMessage);
+    return;
+  }
   // 手続きの一歩(kind の無い hearing の文)は、そのまま送る。業種の問いや登録の案内を KIRA が言い換えると手続きが崩れる。
   // 2026-10-05 v18: hearing が kind も文も返さない(人待ち等)ときに黙っていた(峰尾さまの「before」「アフター」に返事なし)。文が無ければ KIRA が決める。
   if (hr && !hr.kind && hr.reply) {
     await kiraConvAppend(env, convKey, "member", userMessage);
     if (hr.reply) {
-      await replyToLine(replyToken, hr.reply, env.LINE_CHANNEL_TOKEN);
-      await kiraConvAppend(env, convKey, "kira", hr.reply);
+      const s = await replyToLine(replyToken, hr.reply, env.LINE_CHANNEL_TOKEN);
+      if (s.ok) await kiraConvAppend(env, convKey, "kira", hr.reply);
+      else await kiraSendFailed(env, s, "加盟店 1対1", userId, userMessage, hr.reply);
     }
     if (justJoined) {
       await pushToLine(env.LINE_USER_ID, "\u{1F91D}【加盟店から連絡(1対1)】\nユーザーID: " + userId + "\n\n" + userMessage.slice(0, 600) + "\n\n※Yakumo自動ヒアリングが対応中です(対応不要)。", env.LINE_CHANNEL_TOKEN);
@@ -2170,9 +2883,16 @@ TEL\uFF1A0463-74-5917
   await kiraConvAppend(env, convKey, "member", userMessage);
   const r = await kiraPartnerDecide(env, scope, userMessage, null, { dm: true, convKey, kind: hr && hr.kind, asked: hr && hr.asked, facts: hr && hr.facts });
   if (r && r.ok) {
+    // 2026-11-06 v26: 1 対 1 では、お礼や了解だけで閉じる発言の他は黙らない(峰尾さまの 11/5 の答えに返事が無かった件)。
+    //   答えには「ご回答ありがとうございます」を、それ以外には受け取りの一言を返す。
+    if (r.action === "silent" && !KIRA_PURE_THANKS_RE.test(String(userMessage || "").trim())) {
+      r.action = "reply";
+      r.reply = (hr && /^answer/.test(String(hr.kind || ""))) ? ANSWER_ACK_TEXT : QUOTE_ACK_TEXT;
+    }
     if (r.action !== "silent" && r.reply) {
-      await replyToLine(replyToken, r.reply, env.LINE_CHANNEL_TOKEN);
-      await kiraConvAppend(env, convKey, "kira", r.reply);
+      const s = await replyToLine(replyToken, r.reply, env.LINE_CHANNEL_TOKEN);
+      if (s.ok) await kiraConvAppend(env, convKey, "kira", r.reply);
+      else await kiraSendFailed(env, s, "加盟店 1対1", userId, userMessage, r.reply);
     } else if (r.action === "silent") {
       await kiraConvAppend(env, convKey, "silent", "(返さなかった)");
     }
@@ -2185,8 +2905,9 @@ TEL\uFF1A0463-74-5917
     console.log("[dm] kira " + r.action + (force ? "+force" : "") + " uid=" + userId);
   } else {
     // KIRA が考えられなかった。黙って止めない: 受け取りの一言を返し、本文は大賀へ。
-    await replyToLine(replyToken, QUOTE_ACK_TEXT, env.LINE_CHANNEL_TOKEN);
-    try { await pushToLine(env.LINE_USER_ID, "【加盟店 1対1 要確認】(KIRA が返事を作れなかった: " + ((r && r.err) || "?") + ")\nユーザーID: " + userId + "\n" + userMessage.slice(0, 400) + (userMessage.length > 400 ? "…" : ""), env.LINE_CHANNEL_TOKEN); } catch (_e) {}
+    const s0 = await replyToLine(replyToken, QUOTE_ACK_TEXT, env.LINE_CHANNEL_TOKEN);
+    await kiraNoteSendFail(env, s0, "加盟店 1対1 受け取りの一言");
+    try { await pushToLine(env.LINE_USER_ID, "【加盟店 1対1 要確認】" + (s0.ok ? "" : "(受け取りの一言も届いていません: " + s0.status + (s0.msg ? " " + s0.msg : "") + ")") + "(KIRA が返事を作れなかった: " + ((r && r.err) || "?") + ")\nユーザーID: " + userId + "\n" + userMessage.slice(0, 400) + (userMessage.length > 400 ? "…" : ""), env.LINE_CHANNEL_TOKEN); } catch (_e) {}
   }
   if (!hr) {
     // 返事は KIRA が出したが、ヒアリングの記録には入っていない。大賀に知らせる。

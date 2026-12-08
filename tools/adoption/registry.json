@@ -1,11 +1,12 @@
 {
   "schema": "hs-adoption-registry-v1",
-  "what_this_is": "The hand-kept half of the weekly adoption count: implementations written by people who do not work for this project that reproduced our bytes or verdicts. Each row names one public place where the reproduction can be read. tools/adoption/count_adoption.py checks every link still answers and counts the rows; it adds nothing by itself. Add a row only with a link a stranger can open.",
+  "what_this_is": "The hand-kept half of the weekly adoption count: implementations written by people who do not work for this project that reproduced our bytes or verdicts. Each row names one public place where the reproduction can be read. Each row has a kind: implementation (code of the author's own that reproduced our bytes or verdicts), reproduction (a rerun of our own code that matched) or integration (our vectors or records taken into someone else's tests or mapping). Only implementations feed the implementation count; the other kinds are reported apart. tools/adoption/count_adoption.py checks every link still answers and counts the rows; it adds nothing by itself. Add a row only with a link a stranger can open.",
   "our_identities": [
     "horizonshield.dev",
     "the-horizons-innovation.com",
     "ogasurfproject-jpg",
-    "ogasurfproject-jpg.github.io"
+    "ogasurfproject-jpg.github.io",
+    "github.com/ogasurfproject-jpg"
   ],
   "our_names": [
     "HORIZON SHIELD",
@@ -19,6 +20,7 @@
     {
       "who": "kuangmi-bit",
       "author": "kuangmi-bit",
+      "kind": "implementation",
       "subject": "a2a-card-canonical-form",
       "what": "An independent Go implementation reproduced the @a2a-js/sdk canonical form of the pinned HORIZON SHIELD gate card byte for byte (6410 bytes), offline from the committed fixture",
       "evidence": "https://github.com/a2aproject/a2a-go/issues/445#issuecomment-5879965988",
@@ -27,14 +29,16 @@
     {
       "who": "kuangmi-bit",
       "author": "kuangmi-bit",
+      "kind": "implementation",
       "subject": "a2a-card-sign-v01",
       "what": "Scored a2a-sdk and a2a-python#1287 against the 24 signed vectors with an own harness that verifies the ES256 signatures directly against testkey_jwks.json, after reproducing MANIFEST.observed",
       "evidence": "https://github.com/a2aproject/A2A/issues/2122#issuecomment-5937659218",
       "date": "2026-10-01"
     },
     {
-      "who": "Sankalp Gilda (astrogilda)",
+      "who": "astrogilda",
       "author": "astrogilda",
+      "kind": "implementation",
       "subject": "a2a-card-sign-v01",
       "what": "A verifier written only from A2A section 8.4.1 and the proto markings, sharing no code with the generator or the scorer: all 24 vectors come out as labelled, no false accepts",
       "evidence": "https://github.com/a2aproject/A2A/issues/2122#issuecomment-5936546281",
@@ -43,6 +47,7 @@
     {
       "who": "aeoess",
       "author": "aeoess",
+      "kind": "implementation",
       "subject": "a2a-card-sign-v01",
       "what": "Reproduced the s3 unknown-field results with an own harness at f427e46, including an experimental retain variant that scores 11/11 and rejects S3-T-011",
       "evidence": "https://github.com/a2aproject/A2A/issues/2122#issuecomment-5940903881",
@@ -51,14 +56,16 @@
     {
       "who": "Agenstry",
       "author": "agenstry.com",
+      "kind": "implementation",
       "subject": "agent-card-signature",
       "what": "Re-verified the gate's agent card signature with their own verifier, 10/10, recording the digest our signing tool printed",
       "evidence": "https://agenstry.com/agents/gate.horizonshield.dev",
       "date": "2026-09-28"
     },
     {
-      "who": "Sankalp Gilda (astrogilda), Probity AI",
+      "who": "astrogilda, Probity AI",
       "author": "astrogilda",
+      "kind": "implementation",
       "subject": "a2a-card-sign-v01",
       "what": "A separately implemented retained-field consumer, run against all 13 s3-unknown-fields cases: every outcome matches the a2a-go column of MANIFEST.observed, S3-D-012 accepted through its retained-form signature, S3-T-011 and S3-D-013 refused",
       "evidence": "https://github.com/probityai/agent-evidence-vectors/pull/34",
@@ -67,14 +74,16 @@
     {
       "who": "aeoess",
       "author": "aeoess",
+      "kind": "implementation",
       "subject": "a2a-card-sign-v01",
       "what": "Published a served-scope verifier entry point for a2a-python that canonicalizes the received JSON and keeps members outside the schema (canonicalize_served_agent_card, create_served_card_signature_verifier, candidate/served-scope-1278 at 2491248); pinned as its own MANIFEST.observed column, all 37 vectors as labelled under rule-1-served-scope and unknown-retain, no false accepts",
       "evidence": "https://github.com/a2aproject/A2A/issues/2122#issuecomment-5946262435",
       "date": "2026-10-02"
     },
     {
-      "who": "Sankalp Gilda (astrogilda), Probity AI",
+      "who": "astrogilda, Probity AI",
       "author": "astrogilda",
+      "kind": "implementation",
       "subject": "a2a-card-sign-v01",
       "what": "A separately implemented received-JSON consumer, run against all five s4-dual-name cases under both dual-name-tolerate and dual-name-refuse: every outcome as labelled, including S4-REJECT-005 refused under both, with the corpus digests checked before execution",
       "evidence": "https://github.com/probityai/agent-evidence-vectors/pull/42",
@@ -83,6 +92,7 @@
     {
       "who": "kuangmi-bit",
       "author": "kuangmi-bit",
+      "kind": "implementation",
       "subject": "nenrin-provenance",
       "what": "A NENRIN provenance verifier in Python written from the spec alone, without reading our source: reproduced all five interop-v0 verdict signatures and the 21 digests, and reported five places where the spec was unclear or wrong",
       "evidence": "https://github.com/a2aproject/A2A/discussions/1631#discussioncomment-18738206",
@@ -91,6 +101,7 @@
     {
       "who": "kuangmi-bit",
       "author": "kuangmi-bit",
+      "kind": "implementation",
       "subject": "nenrin-provenance",
       "what": "A second, separate verifier built from the text of VERIFIER.md alone: 18 of 18 on interop-v0 and interop-v0.1 (8 of 18 for the build from the older text), then the 36 fixtures of interop-v0.2/edge (merged as PR #30), whose expectations it cut",
       "evidence": "https://github.com/a2aproject/A2A/discussions/1631#discussioncomment-18739314",
@@ -99,6 +110,7 @@
     {
       "who": "babyblueviper1",
       "author": "babyblueviper1",
+      "kind": "implementation",
       "subject": "musubi-approval-v2",
       "what": "A reference verifier of his own for pinned-approver approvals (a2a-approval-v2 with approver_key in the signed bytes) and 9 vectors; MUSUBI settle v1.10 adopted the fields and both implementations agree 9 of 9",
       "evidence": "https://github.com/ogasurfproject-jpg/horizon-shield/issues/29#issuecomment-5987427704",
@@ -107,30 +119,124 @@
     {
       "who": "a2aproject/a2a-python (reviewed and merged by Iwaniukooo11)",
       "author": "a2aproject/a2a-python",
+      "kind": "integration",
       "subject": "a2a-card-sign-v01",
       "what": "The official Python SDK merged the five s0-control vectors of a2a-card-sign-v01 into its own test suite: its canonicalizer reproduces canonical_utf8_hex byte for byte for one card signed by a2a-sdk, @a2a-js/sdk, a2a-go and a reference signer, the four signatures verify, the card edited after signing is rejected, and its CI runs them on every change",
       "evidence": "https://github.com/a2aproject/a2a-python/pull/1286",
       "date": "2026-10-07"
     },
     {
+      "who": "a2aproject/a2a-dotnet (#637)",
+      "author": "a2aproject/a2a-dotnet",
+      "kind": "integration",
+      "subject": "a2a-card-sign-v01",
+      "what": "The official .NET SDK took the same five s0-control vectors into its own test suite when it added Agent Card signing (specification section 8.4), with no pull request from this project: its signing_interop_vectors.json is byte for byte the file in a2a-python (sha256 cc43f2495e76cea0650929ec1aeea153db6d83c03cf6a45261a4fe4f52fdd862), the test key is hs-interop-test-v1, and its tests check that each card verifies as served, that its canonical payload is canonical_utf8_hex byte for byte, and that the card edited after signing does not verify",
+      "evidence": "https://github.com/a2aproject/a2a-dotnet/pull/637",
+      "date": "2026-12-04"
+    },
+    {
+      "who": "babyblueviper1/invinoveritas (#13, #14)",
+      "author": "babyblueviper1",
+      "kind": "integration",
+      "subject": "check-payment-v1",
+      "what": "The author's CI runs examples/payment-receipt/check_payment.py on check-payment-v1 on every change to the checker, through the TSUNAGI board's reusable workflow (tsunagi-conformance.yml) pinned to a full commit of this repository and scored by the board's referee (#13, 2026-12-06, pin 5d061d7f, seven cases). Since #14 the pin is cb362fad, which holds the two refuse cases derived from the author's OneSource case with the author's agreement: run 47959210867 at c4d921b reproduced 9 of 9 (board.json sha256 5cc9bcdb63db5aa6...). The answers are this project's outside reader's, not the author's. The author agreed on 2026-12-08 that the run and the workflow be listed",
+      "evidence": "https://github.com/babyblueviper1/invinoveritas/actions/runs/47959210867",
+      "date": "2026-12-06"
+    },
+    {
       "who": "luiksksk",
       "author": "luiksksk",
+      "kind": "implementation",
       "subject": "trace-intake",
       "what": "A clean-room TRACE intake verifier in Node.js, written from trace-bind-v0/SPEC.md section 2 without reading the JavaScript, Python or Go implementations; it reproduces all 28 cases of trace-intake-v0 and the TSUNAGI board scores it from the author's own repository every night (row luiksksk-nenrin-trace-intake-cleanroom)",
       "evidence": "https://github.com/ogasurfproject-jpg/horizon-shield/pull/38",
       "date": "2026-10-09"
     },
     {
-      "who": "Sankalp Gilda (astrogilda), Probity AI",
+      "who": "astrogilda, Probity AI",
       "author": "astrogilda",
+      "kind": "implementation",
       "subject": "nenrin-witness-reader",
       "what": "A second reader for signed NENRIN witness records, written by Probity from the record format without the producer reader: it verifies two outside walks (pipavlo82 and kuangmi-bit, ledger entry 73) under separately pinned keys, checks the signed target URL exactly and keeps true, false and null assertions apart; 62 tests, and a second operator (HORIZON SHIELD) reran it with the same answers",
       "evidence": "https://github.com/probityai/agent-evidence-atlas/blob/2bff38d8c13f7038d8d773bc77e44ab4f160751a/examples/nenrin-witness-pair/README.md",
       "date": "2026-10-09"
+    },
+    {
+      "who": "giskard09",
+      "author": "giskard09",
+      "kind": "implementation",
+      "subject": "a2a-card-sign-v01",
+      "what": "Ran an own RFC 8785 canonicalizer (jcs.py) blind against all 44 a2a-card-sign-v01 vectors at a2a-tck#246 8aa795b: byte-exact agreement on all 26 vectors governed by the served-as-is, unknown-retain and dual-name-tolerate readings, including the dual-signature transition case S3-D-012; the other 18 need AgentCard-aware pruning that a pure canonicalizer does not do. Shows the section 8.4.1 disagreement is about which bytes are covered, not RFC 8785",
+      "evidence": "https://github.com/a2aproject/a2a-tck/pull/246#issuecomment-6133531509",
+      "date": "2026-10-12"
+    },
+    {
+      "who": "Poke-nushi, VATE",
+      "author": "Poke-nushi",
+      "kind": "reproduction",
+      "subject": "nenrin-provenance",
+      "what": "Reran the published NENRIN verifiers on the three VATE S3 cases at bfde94be9d80 with npm nenrin-verify 0.5.1 and PyPI nenrin-verify 0.5.3: all six complete outputs byte-identical to ours, and the generator reproduced the three bundles and the manifest byte for byte. Also implemented and checked locally a crosswalk against VATE b3b6d4f that keeps the target mismatch as separate relationships and the missing receipt as not_assessed (to be published; then refereed on the TSUNAGI board at a pinned commit)",
+      "evidence": "https://github.com/Poke-nushi/Verifiable-Agent-Trust-Envelope/issues/84#issuecomment-6155572648",
+      "date": "2026-10-13"
+    },
+    {
+      "who": "kuangmi-bit",
+      "author": "kuangmi-bit",
+      "kind": "implementation",
+      "subject": "nenrin-action-presence",
+      "what": "Froze the section 5 degenerate-action rule of provenance-v0/VERIFIER.md as interop-v0.2/action-presence (missing, null, false, 0 and \"\" fail E1; {} is compared like any other action) and carried an independent reader for it (107e31f5). In pipavlo82's check (horizon-shield#29), that unmodified reader, run on 2026-10-10, refused all three own \"__proto__\" mutations that the JS reference and the Python port accepted: an outside reader was right where the reference was wrong",
+      "evidence": "https://github.com/ogasurfproject-jpg/horizon-shield/pull/40",
+      "date": "2026-10-11"
+    },
+    {
+      "who": "astrogilda, Probity AI",
+      "author": "astrogilda",
+      "kind": "implementation",
+      "subject": "nenrin-action-presence",
+      "what": "The Atlas action-presence reader (agent-evidence-atlas 51ccbfdc, interop/action-presence), written by Probity: 9/9 against the expected verdict signatures of nenrin-interop-v0.2-action-presence; registered on the TSUNAGI board, which pins the reader and dependency manifest digests and scores it from Atlas's default branch every night",
+      "evidence": "https://github.com/ogasurfproject-jpg/horizon-shield/pull/42",
+      "date": "2026-10-12"
+    },
+    {
+      "who": "babyblueviper1",
+      "author": "babyblueviper1",
+      "kind": "implementation",
+      "subject": "nenrin-provenance",
+      "what": "A clean-room NENRIN provenance verifier (babyblueviper1/preaction-governance-conformance, code last changed 134c048 on 2026-10-09) scored by the TSUNAGI board: survivors 9/9 and own-proto 7/7 at 9d4cf2c7. It keeps every own non-derived key in the preimage, so it refused the own \"__proto__\" cases before they were reported, the second outside reader to do so",
+      "evidence": "https://github.com/ogasurfproject-jpg/horizon-shield/pull/44",
+      "date": "2026-10-15"
+    },
+    {
+      "who": "astrogilda, Probity AI",
+      "author": "astrogilda",
+      "kind": "implementation",
+      "subject": "a2a-card-walk",
+      "what": "Walked the gate.horizonshield.dev Agent Card with Probity's own verifier and key in the NENRIN witness envelope (agent-evidence-atlas 47f6b059, interop/a2a-card-walk, key pinned in walk-key.json, offline recheck with walk.py verify): signature 0 (hs-2026-09) verifies over RFC 8785 of the served card with signatures removed, and signature 1 does not verify over that payload. Our walk client had recorded the signature as read, not verified",
+      "evidence": "https://github.com/probityai/agent-evidence-vectors/issues/55#issuecomment-6203981315",
+      "date": "2026-10-15"
+    },
+    {
+      "who": "astrogilda, Probity AI",
+      "author": "astrogilda",
+      "kind": "reproduction",
+      "subject": "priorseal-reader-v0",
+      "what": "Reran our PriorSeal exact-call v1.0.1 reader (horizon-shield bfde94be9d80, workers/hs-ledger/nenrin/priorseal-reader-v0) against PriorSeal 2ff89d86: 89 fields equal, 0 different and 13 not comparable, the same as our run, with report.json byte-identical apart from the Python version it records. The reader is ours and is answer-exposed (the expected results were read before it was written)",
+      "evidence": "https://github.com/probityai/agent-evidence/issues/30#issuecomment-6247270386",
+      "date": "2026-10-13"
+    },
+    {
+      "who": "kuangmi-bit",
+      "author": "kuangmi-bit",
+      "kind": "implementation",
+      "subject": "vate-nenrin-s3-crosswalk",
+      "what": "Read the NENRIN half of the VATE S3 crosswalk (pinned 79a9f91a) with a verifier we did not write (4203123): verdicts, refusal codes and findings agree with npm 0.5.1 and PyPI 0.5.3 on all three cases (6/6), and all 33 relationship rows match tools/tsunagi/expected/vate-nenrin-s3-crosswalk-v0.json; refusal reason strings are the author's own wording. Poke-nushi reproduced the result on macOS arm64, byte-identical to the published SHA-256",
+      "evidence": "https://github.com/ogasurfproject-jpg/horizon-shield/issues/29#issuecomment-6201950453",
+      "date": "2026-10-15"
     }
   ],
   "open_calls": {
-    "nenrin-provenance": "A NENRIN provenance verifier by a further author, in any language, that reproduces the verdict signatures of interop-v0, interop-v0.1 and interop-v0.2/edge. Two so far, both by kuangmi-bit: workers/hs-ledger/nenrin/interop-v0/INTEROP.md"
+    "nenrin-provenance": "A NENRIN provenance verifier by a further author, in any language, that reproduces the verdict signatures of interop-v0, interop-v0.1 and interop-v0.2/edge. Two so far, both by kuangmi-bit: workers/hs-ledger/nenrin/interop-v0/INTEROP.md",
+    "nenrin-interop-v0.3-survivors": "Point any NENRIN provenance verifier, in any language, at the nine survivors vectors and post the result: npx nenrin-tsunagi run nenrin-interop-v0.3-survivors -- \"<your verifier command> {in} {out}\". The reference takes one command after npm install nenrin-verify@0.5.2 (papers/nenrin-stack/README.md, section Rerun it from outside; replication package doi:10.5281/zenodo.23344510)"
   },
   "published_contracts": [
     {

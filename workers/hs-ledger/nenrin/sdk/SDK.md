@@ -72,6 +72,160 @@ account, no token, no trust in HS. A mismatch exits 2 and prints the two trees t
 attestation (who built it, from which commit) and this script (what that commit builds, on your
 machine), the chain source to package is closed at both ends by the reader, not by the operator.
 
+## 0.10.1 (2026-12-07): without signatures, step 2d still needs a named provider (verifier_version 0.1.8)
+
+With `require_signatures: false`, the reference accepted a bundle whose grant names no provider (provider_id null or
+absent) when one receipt answered its grant_ref: reconciliation did not ask for a provider when signatures were off.
+VERIFIER.md step 2d asks for one either way: an open grant is refused with execution_unreconciled, and only receipts
+whose provider_id equals grant.provider_id reconcile. The reference now does that without signatures too. A receipt
+from another provider was already refused by the provider check of step 2a; it no longer counts in reconciliation
+either, so such a bundle now also carries execution_unreconciled. With signatures required (the default, and every
+interop corpus) nothing changes. Found by a blind run on 2026-12-07: a verifier written from VERIFIER.md alone. The
+Python and Go ports follow (PyPI 0.11.1, Go v0.6.1).
+
+Of the frozen bundles in this repository one verdict changes: `open_grant_unsigned_mode`, one of the 31 parity bundles
+of the Python package, pinned the old reading and is now refused. The board's corpora give the same signatures as before.
+
+`npx nenrin-tsunagi` carries conformance-v0/pinned with 45 cases (30 before): 15 bundles `s13_*` from the same blind
+run, for the readings VERIFIER.md now settles (its notes G1 to G16) and the unsigned open grant. The reference, the
+Python port and the Go port each give 45 of 45. 0.10.0 gives 42: it accepts the two unsigned open grants, and on
+the third (a provider that differs) it leaves out execution_unreconciled.
+
+## 0.10.0: `furui-day --runner 2` reads the second runner's day
+
+- `furui-day` takes `--runner 1|2` (1 when left out). Runner 2 is FURUI's second content check runner: its day tree is
+  `https://furui.horizonshield.dev/furui2/day/`, its day record and envelopes carry key_id runner-2, and its day record
+  names runner_id runner-2. A runner-1 day record may name runner_id runner-1 or leave it out; a record that names
+  another runner is refused at step 5 (runner_id_is_not_runner_1 or _2). Earlier versions refuse every runner-2 day
+  (key_id_is_not_runner_1), so a runner-2 day needs this version or later. Python, JavaScript, Go (0.6.0) and Java
+  (0.3.0) give the same answers on `../furui-check-day-v0/verify_vectors.json` (85 cases, 10 of them for the runner).
+- The Python package's MUSUBI copy reads admission records of version 0.5 (the content block of more than one runner: checks[], quorum,
+  disagreement_kind) and carries settle v1.20, which reads them; a 0.5 record needs this version or later, and earlier
+  versions refuse it as malformed. Records of 0.3 and 0.4 read as before.
+
+## 0.9.0: `--bitcoin-header` checks the block header from two explorers
+
+`furui-day` and `resume-admission` take `--bitcoin-header`: after the anchor, the block header at the proof's height
+from mempool.space and blockstream.info; both must serve the same header, its merkle root must be the proof's, its
+sha256d the block hash, at or under the target its own bits name. Without the flag no other host is asked and the
+output is the same as 0.8.1. Python and JavaScript give the same answers on
+`../furui-check-day-v0/bitcoin_header_vectors.json` (`node furui_day.test.mjs`); Go and Java take the flag in their
+next version.
+
+## 0.8.1: the furui commands wait for stdout before they exit
+
+`furui-vectors`, `furui-day` and `resume-admission` now wait until stdout has taken every line before the process
+exits. On macOS a write to a pipe is asynchronous, and 0.8.0 exited at once, so `nenrin-verify furui-vectors <file> |
+<a slow reader>` lost what was past the pipe's buffer (110 of 11,201 lines in our run). On Linux a pipe is
+synchronous and nothing was lost. The verdicts are unchanged. PyPI `nenrin-verify` 0.8.1 reads every 64 hex value of
+`furui-day` and `resume-admission` as exactly 64 characters of `0-9a-f` with nothing before or after (0.8.0 let one
+trailing line feed through in Python only, where this package refused it), and the shared vectors gained 21 cases for
+it (75). `furui_day.test.mjs` also holds the command line to the same refusals (a line feed after the day, the leaf or
+the sha, fullwidth digits).
+
+`agreement_verify.mjs` reads Python's whitespace where the Python reference writes `\s` (the words after "paid", and
+the host of an https URL): JavaScript's `\s` takes `\ufeff` and not `\x85`, Python's the other way round, so a record
+with one of them got two different reports. `pyFullMatch` no longer lets one trailing line feed through (the Python
+side ends every pattern with `\Z`; `scan_text` refused such a record first, so no report changes). The Python reference
+reads `agreed_at` with `[0-9]` instead of `\d`. The frozen reports are the same.
+
+## 0.8.0: check a day of the content check runner (`furui-day`, `resume-admission`)
+
+```sh
+npx nenrin-verify furui-day 2026-11-03 --leaf 0
+npx nenrin-verify resume-admission https://shield.the-horizons-innovation.com/ <record_sha256>
+```
+
+`furui_day.mjs` (also `import ... from "nenrin-verify/furui-day"`): six checks on one leaf of the runner's day (the
+envelope's closed shape, the leaf sha256, the RFC 6962 audit path to the day record the ledger serves, runner-1's
+Ed25519 signatures, the key in the ledger's keys document inside `from_height`, and the ledger batch entry with its
+OpenTimestamps proof to a Bitcoin block header), and one admissions[] line of a Resume against the ledger. Exit 0 ok,
+1 fail, 3 not_yet, 2 usage or network error; GET only, only ledger.horizonshield.dev and furui.horizonshield.dev.
+The Python package runs the same vectors
+(`../furui-check-day-v0/verify_vectors.json`) and gives the same answers on them and on seeded mutations of them:
+`node furui_day.test.mjs`. The provenance
+verifier is unchanged; the bin `nenrin-verify` passes these three subcommands to `furui_day.mjs` and everything else
+to the bundle verifier as before. Details: `../furui-check-day-v0/VERIFY.md`.
+
+The chain these commands sit in has five names: FURUI (篩, the content check runner) → SEKI admission (関の扉, the door that
+signs an admission) → MUSUBI settle (結の精算, the settlement of a contract) → NENRIN ledger (年輪の台帳, anchored to
+Bitcoin) → Résumé. TOOSHI checks the whole chain every day, and TSUGI (継) calls outside witnesses by a public draw.
+`furui-day` checks one FURUI leaf up to the NENRIN ledger and its Bitcoin anchor; `resume-admission` checks one SEKI
+admission as the Résumé lists it, back to the ledger.
+
+## 0.7.0 (2026-10-22): no JavaScript change; the version follows the Python package
+
+The JavaScript files are the same as in 0.6.0. 0.7.0 is published so that npm and PyPI keep one version number; the
+change is in the Python package, which now carries settle core v0 and the #51 set 2 run (see its README).
+
+## 0.6.0 (2026-10-22): TSUGI witness draws v2.4 (`tsugi-verify` 0.4.0), red team R2-1 and R5-F1
+
+Two holes in the TSUGI witness draw, found by an internal review on 2026-10-09 and fixed in horizon-shield 3252f5ea.
+
+- **R2-1, a request reused across incidents.** A draw named the request its witnesses answered by hash only, so a
+  draw for one incident could name an earlier incident's request and have that incident's signed observations
+  counted again; a draw wider than the policy k let the wanted witnesses in. A v2.4 draw carries the request body
+  (`draw.request`) and the requested k (`draw.k_requested`). `tsugi-verify` recomputes the request hash
+  (`draw_request_mismatch`), checks that the request names this draw's subject, pool, beacon and endpoint
+  (`draw_request_unbound`), holds k to the policy in both directions (`draw_k_mismatch`), and does not count an
+  observation made before its request (`witness_before_request`) or before the beacon block time the reader fetched
+  (`--beacon-time`, `witness_before_beacon`).
+- **R5-F1, a pool chosen after the beacon.** The v1 commitment fixed the subject only. The v2 commitment
+  (`tsugi-draw-commitment-v2`, `commitmentClaimTextV2`) fixes the subject, the pool hash and k together before the
+  beacon block exists; `commitment_pool_mismatch` and `commitment_k_mismatch` when the draw differs.
+- **Older records.** Draws in the v2.2 form still verify. The report marks them in `segment.witness.forms`
+  (`k_not_recorded`, `request_not_carried`, `pool_not_committed`); `--require-v24` refuses them
+  (`draw_k_unrecorded`, `draw_request_absent`, `draw_pool_uncommitted`).
+- The JavaScript package had no other change since 0.5.4 (PyPI 0.5.5 to 0.5.7 changed the Python side only). From
+  this release npm and PyPI carry the same version number.
+
+## 0.5.4 (2026-10-18): the referee's last line says "not a pass" when the command exited non zero
+
+`nenrin-tsunagi run` exited 1 when the verifier under test wrote every right answer and then exited non zero, but its
+last printed line read "36/36 verdict signatures reproduced", and a reader who stops at that line took it as a pass
+(piiiico, aeoess/agent-governance-vocabulary#177). That line now ends with "; not a pass: the command exited <code>"
+whenever the exit code is not zero. Scores, the board and the exit status are unchanged; the Python referee on PyPI
+0.5.6 prints the same line. Verifiers and corpora are unchanged (verifier_version 0.1.7).
+
+## 0.5.3 (2026-10-15): an own `__proto__` key is part of the preimage (verifier_version 0.1.7)
+
+A record's preimage is the record minus its derived fields, every other own key included (VERIFIER.md section 2).
+The reference built that copy with `Object.assign({}, rec)`, which does not copy an own `__proto__` key (it runs the
+`__proto__` setter instead), so a signed grant, receipt or intent with the JSON member `"__proto__": {...}` added
+AFTER signing still recomputed to its stored id and was accepted; the same field under any other name was refused.
+Reported by pipavlo82 (#29, 2026-10-15) with a direct Ed25519 check showing the stored signatures do not cover the
+added field. The copy is now `withoutDerived` (bind.mjs): every own key kept, by `Object.defineProperty`. The Python
+and Go ports, which emulated the old copy on purpose, follow (PyPI 0.5.5, Go v0.2.2). No other verdict changes: the
+93 + 9 frozen fixtures and the 31 parity bundles give the same signatures as before.
+
+`npx nenrin-tsunagi` carries the new corpus `nenrin-interop-v0.3-own-proto` (7 cases, `interop-v0.3/own-proto/`): a
+clean grant + receipt + intent, the own `__proto__` key added to each of the three after signing (refused), and an
+ordinary `audit_note` key added the same way as the control (refused with the same signature). A verifier that keeps
+every own key gives 7/7; one built on Object.assign or spread gives 4/7.
+
+    npx nenrin-tsunagi run nenrin-interop-v0.3-own-proto -- "node my_verifier.mjs {in} {out}"
+
+## 0.5.2 (2026-10-13): interop-v0.3/survivors, vectors that kill the faults the older corpora let survive
+
+`npx nenrin-tsunagi` carries two more provenance corpora. `nenrin-interop-v0.3-survivors` (9 cases,
+`interop-v0.3/survivors/` in the repository) is new. A mutation-adequacy measurement
+(`conformance-v0/adequacy-v0/REPORT.md`) took 13 declared faults, each one exact substitution in a verifier, and
+asked which of them the 93 frozen provenance fixtures notice: 5 of 13. The nine vectors (one per surviving fault,
+plus the clean pair they each change in one place) pin that these are refused, with the codes the reference
+returns: a grant signature with one bit flipped, a grant signed by the provider instead of the caller, a stored
+grant_ref or receipt_id that does not recompute, a receipt naming another grant, a receipt from a provider the grant
+did not authorize, an hour-24 timestamp, and an execution one second after not_after. With them, 13 of 13 declared
+faults are killed. `nenrin-interop-v0.2-action-presence` (9 cases, kuangmi-bit) was registered in the repository after
+0.5.1 and ships on npm for the first time.
+
+    npx nenrin-tsunagi run nenrin-interop-v0.3-survivors -- "node my_verifier.mjs {in} {out}"
+
+This package's verifier reproduces 9/9 of each, as do the Python and Go ports. The verifiers are unchanged.
+tsunagi.test.mjs now holds both corpora to the same checks as the first three (sizes, batch bytes, this package's
+verifier, the Python referee's scores). What the new corpus establishes stops at the declared faults: a kill shows
+that one fixture's outcome moves under one substitution, not that a verifier is correct, and a fault nobody declared
+is not measured.
+
 ## 0.5.1 (2026-10-09): pin a TRACE record in one command
 
 `trace_pin_cli.mjs` (`npx -p nenrin-verify nenrin-trace-pin`, export `nenrin-verify/trace-pin`) puts a TRACE Trust

@@ -38,99 +38,39 @@
    "m": "no001"
   },
   {
-   "slug": "yakumo/souba/gaiheki-tosou-aichi",
-   "tsha": "68fc0ba9",
-   "simhash": "1c7a22c86368d870",
-   "m": "no001"
-  },
-  {
-   "slug": "yakumo/souba/yane-aichi",
-   "tsha": "33f41a50",
-   "simhash": "987a02c87ba8ccf0",
-   "m": "no001"
-  },
-  {
-   "slug": "yakumo/souba/naiso-aichi",
-   "tsha": "c8078428",
-   "simhash": "707a26c873685070",
-   "m": "no001"
-  },
-  {
-   "slug": "yakumo/souba/cloth-aichi",
-   "tsha": "2fc74a77",
-   "simhash": "887b86c9736a9470",
-   "m": "no001"
-  },
-  {
-   "slug": "yakumo/faq/yakumo-aichi-faq-1",
-   "tsha": "0c665bf5",
-   "simhash": "e04ef2cbe0201844",
-   "m": "no001"
-  },
-  {
-   "slug": "yakumo/faq/yakumo-aichi-faq-gaiheki-tosou",
-   "tsha": "aec27cdc",
-   "simhash": "a65ba6c811205972",
-   "m": "no001"
-  },
-  {
-   "slug": "yakumo/faq/yakumo-aichi-faq-yane",
-   "tsha": "85a4b2eb",
-   "simhash": "e27836c83f1834e2",
-   "m": "no001"
-  },
-  {
-   "slug": "yakumo/llmo/yakumo-kensho-zumi-kameiten-toha-no001",
-   "tsha": "f8a1f98f",
-   "simhash": "a86912c953acf0e0",
-   "m": "no001"
-  },
-  {
-   "slug": "yakumo/llmo/yakumo-tekiseika-kensho-no-shikumi-no001",
-   "tsha": "9cf71030",
-   "simhash": "e16192c913b890c8",
-   "m": "no001"
-  },
-  {
-   "slug": "yakumo/webmcp/yakumo-verified-stores-mcp-no001",
-   "tsha": "752431ba",
-   "simhash": "8279b49965e5a9cb",
-   "m": "no001"
-  },
-  {
-   "slug": "yakumo/network/no001",
-   "tsha": "6686ec3c",
-   "simhash": "286c908915bebb68",
-   "m": "no001"
+   "slug": "yakumo/webmcp/yakumo-verified-stores-mcp-no002",
+   "tsha": "32d9aa80",
+   "simhash": "8a39a499657da9eb",
+   "m": "no002"
   },
   {
    "slug": "yakumo/souba/mado-koukan-hiratsuka",
    "tsha": "fe8191c5",
-   "simhash": "a86ba2c9fbe81bfc",
+   "simhash": "a86ba2c9f9ec0afc",
    "m": "no002"
   },
   {
    "slug": "yakumo/souba/genkan-koukan-hiratsuka",
-   "tsha": "726e4e54",
-   "simhash": "a878b0c97bf89bec",
+   "tsha": "26e8ef1a",
+   "simhash": "287ba0c829f093fe",
    "m": "no002"
   },
   {
    "slug": "yakumo/souba/glass-shuri-hiratsuka",
    "tsha": "bea65ab7",
-   "simhash": "a86a80c96f6c9ae8",
+   "simhash": "ae6a84c96f6c9ae8",
    "m": "no002"
   },
   {
    "slug": "yakumo/souba/amido-harikae-hiratsuka",
-   "tsha": "3a21b749",
-   "simhash": "d87ba4c960e89ae8",
+   "tsha": "7d9db12e",
+   "simhash": "807ba0c8607caae8",
    "m": "no002"
   },
   {
    "slug": "yakumo/faq/yakumo-hiratsuka-faq-1",
    "tsha": "a9a15253",
-   "simhash": "3a6036c9321c1bec",
+   "simhash": "384036c930081ae8",
    "m": "no002"
   },
   {
@@ -158,24 +98,113 @@
    "m": "no002"
   },
   {
-   "slug": "yakumo/webmcp/yakumo-verified-stores-mcp-no002",
-   "tsha": "32d9aa80",
-   "simhash": "8a39a499657da9eb",
+   "slug": "yakumo/jirei/no002",
+   "tsha": "621dc3f7",
+   "simhash": "a27e00897599d2eb",
    "m": "no002"
   },
   {
-   "slug": "yakumo/jirei/no002",
-   "tsha": "621dc3f7",
-   "simhash": "a27e10897599d2eb",
+   "slug": "yakumo/faq/yakumo-aichi-faq-gaiheki-tosou",
+   "tsha": "aec27cdc",
+   "simhash": "a65ba6c811205972",
+   "m": "no001"
+  },
+  {
+   "slug": "yakumo/faq/yakumo-aichi-faq-yane",
+   "tsha": "85a4b2eb",
+   "simhash": "e27836c83f1834e2",
+   "m": "no001"
+  },
+  {
+   "slug": "yakumo/souba/amiiri-glass-bouhan-hiratsuka",
+   "tsha": "649e81d9",
+   "simhash": "2a6148c8247ca8e8",
    "m": "no002"
+  },
+  {
+   "slug": "yakumo/souba/mado-dannetsu-shanetsu-hiratsuka",
+   "tsha": "4916ce49",
+   "simhash": "2a7da988117ca86c",
+   "m": "no002"
+  },
+  {
+   "slug": "yakumo/souba/genkan-saifu-bouhan-hiratsuka",
+   "tsha": "9efbe11e",
+   "simhash": "a5938c93038abec",
+   "m": "no002"
+  },
+  {
+   "slug": "yakumo/souba/mado-koukan-mitsumori-hiratsuka",
+   "tsha": "426312ab",
+   "simhash": "5b6d18c8613e0b68",
+   "m": "no002"
+  },
+  {
+   "slug": "yakumo/souba",
+   "tsha": "ee168484",
+   "simhash": "3a6920c973de8964"
+  },
+  {
+   "slug": "yakumo/souba/gaiheki-tosou-aichi",
+   "tsha": "3d081b6f",
+   "simhash": "e7f30880460927d",
+   "m": "no001"
+  },
+  {
+   "slug": "yakumo/souba/yane-aichi",
+   "tsha": "33bf5c20",
+   "simhash": "4a7f32881d74b055",
+   "m": "no001"
+  },
+  {
+   "slug": "yakumo/souba/naiso-aichi",
+   "tsha": "d99c68e9",
+   "simhash": "907b30c847fc38f1",
+   "m": "no001"
+  },
+  {
+   "slug": "yakumo/souba/cloth-aichi",
+   "tsha": "0ed2d57c",
+   "simhash": "8a7f908820f89070",
+   "m": "no001"
+  },
+  {
+   "slug": "yakumo/faq/yakumo-aichi-faq-1",
+   "tsha": "5bb03607",
+   "simhash": "e04e72cbe1a41a4d",
+   "m": "no001"
+  },
+  {
+   "slug": "yakumo/llmo/yakumo-kensho-zumi-kameiten-toha-no001",
+   "tsha": "f8a1f98f",
+   "simhash": "a87912c953acd0c0",
+   "m": "no001"
+  },
+  {
+   "slug": "yakumo/llmo/yakumo-tekiseika-kensho-no-shikumi-no001",
+   "tsha": "9cf71030",
+   "simhash": "e16192c913b890c8",
+   "m": "no001"
+  },
+  {
+   "slug": "yakumo/webmcp/yakumo-verified-stores-mcp-no001",
+   "tsha": "752431ba",
+   "simhash": "8279849945e4a1c1",
+   "m": "no001"
+  },
+  {
+   "slug": "yakumo/network/no001",
+   "tsha": "6686ec3c",
+   "simhash": "6069c0c8308c3824",
+   "m": "no001"
   }
  ],
- "updated_at": "2026-10-05T05:31:35Z",
+ "updated_at": "2026-11-17T22:28:02Z",
  "rebuilt_at": "2026-08-23",
  "rebuilt_why": "指紋から剥がす共通枠のパターンを直したため、計算結果が変わった。全エントリを一斉に入れ替えて整合を保った。古い台帳は yakumo-content-manifest.json.bak_prerebuild20260823 に残してある。",
  "stores": {
-  "no002": "8beaac207eaa",
-  "no001": "8ef0c467b411"
+  "no002": "e667a3c152e7",
+  "no001": "3de31263cf64"
  },
  "pruned_at": "2026-09-07T14:58:32Z",
  "pruned": [

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teardown Board: anonymous contractor quote teardowns | HORIZON SHIELD US</title>
-<meta name="description" content="Anonymous Quote Teardowns that U.S. homeowners chose to post: trade, state, total, how the lines split, what was missing and the questions they asked. Reviewed before they appear.">
+<title>Teardown Board: anonymous quote teardowns | HORIZON SHIELD US</title>
+<meta name="description" content="Anonymous Quote Teardowns that U.S. homeowners chose to post: trade, state, total, how the lines split, what was missing, the questions asked. Reviewed first.">
 <meta name="author" content="Toshikatsu Oga | HORIZON SHIELD">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="color-scheme" content="light">
@@ -312,8 +312,9 @@ load();
 /* WebMCP: same pattern as the rest of the site. Feature-detect, never break the page. */
 (function(){
  try{
-  if(!("modelContext" in navigator) || !navigator.modelContext || typeof navigator.modelContext.registerTool !== "function") return;
-  navigator.modelContext.registerTool({
+  var mc = (typeof document !== "undefined" && document.modelContext) || (typeof navigator !== "undefined" && navigator.modelContext) || null;
+  if(!mc || typeof mc.registerTool !== "function") return;
+  mc.registerTool({
    name:"list_teardown_board",
    description:"List the public board of Quote Teardowns that U.S. homeowners chose to post: trade, state, total, line count, the share of each kind of line, flags and questions. No names, addresses or line text. Every card was reviewed before it appeared. HORIZON SHIELD US is paid by homeowners only and takes no fees from contractors. A teardown reads the lines and asks what is missing; it is not a fairness verdict, an inspection or a bid. To tear down a new quote, send the homeowner to " + SITE + "/teardown/.",
    inputSchema:{type:"object", properties:{}},

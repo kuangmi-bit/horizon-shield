@@ -8,8 +8,10 @@
 // The core is shared with python (workers/hs-ledger/nenrin/resume-v1, byte-match 21/21); the worker only
 // injects its own Web Crypto hasher. No node imports in the core, so this bundles as is.
 import { ed25519PointOk } from "./ed25519_point.mjs";
-import { walkChain, exportRow, boundHeadRecord, markerSha, CHAIN_SCHEMA, CHAIN_ROOT, CHAIN_FIELDS, CHAIN_RECIPE, HEAD_FIELDS, HEAD_RECIPE } from "./chain_v1.mjs";
-import { assembleResume as assembleResumeV1, Reject as ResumeReject, checkMeasurement as resumeCheckMeasurement } from "../nenrin/resume-v1/resume_v1.mjs";
+import { servedKeyB64 } from "./ssh_ed25519.mjs";
+import { walkChain, exportRow, boundHeadRecord, markerSha, CHAIN_SCHEMA, CHAIN_ROOT, CHAIN_FIELDS, CHAIN_RECIPE, HEAD_FIELDS, HEAD_RECIPE, HEAD_HOLD, HEAD_HOLD_WHY } from "./chain_v1.mjs";
+import { appendEntry, sequencerSeq, LEDGER_SEQUENCER } from "./ledger_append.mjs";
+import { assembleResume as assembleResumeV1, Reject as ResumeReject, checkMeasurement as resumeCheckMeasurement, admissionLine as resumeAdmissionLine } from "../nenrin/resume-v1/resume_v1.mjs";
 import { resumeToTrustSignal, toA2ATrustSignal } from "../nenrin/trust-signal-v1/trust_signal_v1.mjs";
 import { handleTaskWitness, handleTaskTrustSignal, anchorTaskWitnessPool, handleTaskEvidence } from "../nenrin/task-delegation-bind-v0/task_ledger_v0.mjs";
 // record-privacy-v1 (2026-09-28): the measured party's own reply, shown beside the measurement. See nenrin/response-v0.
@@ -18,6 +20,8 @@ import { handleTracePin, anchorTracePinPool } from "../nenrin/trace-pin-v0/trace
 import { handleVouchPin, anchorVouchPinPool } from "../nenrin/vouch-pin-v0/vouch_pin_v0.mjs";
 // slot-witness-v0 (2026-10-10): NENRIN reads an issuer's one-receipt-per-request slot (invinoveritas decision receipts) as an outside witness.
 import { handleSlotWitness, watchSlots, anchorSlotWitnessPool } from "../nenrin/slot-witness-v0/slot_witness_v0.mjs";
+// slot-log copy (2026-10-11): an outside copy of the issuer's daily Bitcoin-stamped slot log, at its author's request.
+import { handleSlotLog, copySlotLog } from "../nenrin/slot-witness-v0/slot_log_copy.mjs";
 // Agreement intake v0 (2026-09-16). Records that two agents both signed the same bytes.
 // The verifier (nenrin/agreement-v0/agreement_verify.mjs) is offline and untouched; this only
 // wires it to the world. Boundary ops/AGREEMENT_INTAKE_v0_BOUNDARY.md, decisions
@@ -32,6 +36,18 @@ export { AgreementDedupeDO } from "../nenrin/agreement-v0/agreement_intake.mjs";
 // a2a-admission-v0 and a2a-revocation-v0 (2026-10-10). The relying party runs admit() at its own door and signs; this
 // ledger stores what was signed and anchors it with the agreement pool's daily batch. It renders no decision.
 import { handleAdmissionIntake, handleRevocationIntake, handleStoredGet, admissionSelfDescription } from "../nenrin/musubi-v0/admission_intake.mjs";
+// The refund sandbox admission door (2026-11-07, aeoess/agent-governance-vocabulary#193). Unlike the routes of this ledger it
+// decides, so it keeps apart: its own path (/sandbox/refund), its own Durable Object, its own key. ../nenrin/refund-door-v0.
+import { handleRefundSandbox, RefundDoorDO, BASE as REFUND_BASE } from "../nenrin/refund-door-v0/refund_door_worker.mjs";
+export { RefundDoorDO };
+// furui-check-day-v0 (2026-11-02): a content check runner's signed daily root, into the same public pool and daily batch.
+import { handleFuruiDayIntake, handleFuruiDayGet, furuiDaySelfDescription, KEYS_PATH as FURUI_KEYS_PATH, FURUI_DAY_SCHEMA } from "../nenrin/furui-check-day-v0/furui_check_day_intake.mjs";
+import { FURUI_CHECK_KEYS } from "../nenrin/furui-check-day-v0/furui_check_keys.mjs";
+// 2026-11-03: the agreement intake's rows (MUSUBI contracts and agreements) in the Résumé's agreements[]
+import { intakeAgreementRows, intakeRowsToRead, intakeAnswerFromKv, INTAKE_KV_PREFIX } from "../nenrin/resume-v1/intake_rows.mjs";
+// 2026-12-02: an agreement row is listed only when the verifier found it attributable (key_urls_checked true)
+import { reportAttributes, restsOnPublicLabelKey, ATTRIBUTION_WITHHELD, DETAIL_REPORT as ATTRIBUTION_DETAIL_REPORT, DETAIL_PUBLIC_LABEL as ATTRIBUTION_DETAIL_PUBLIC_LABEL } from "../nenrin/resume-v1/attribution.mjs";
+import { WorkerEntrypoint } from "cloudflare:workers";
 
 const enc = new TextEncoder();
 
@@ -62,10 +78,10 @@ const CARD_SIGNATURE = {
   "jku": "https://ledger.horizonshield.dev/.well-known/jwks.json",
   "alg": "ES256",
   "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJocy0yMDI2LTA5Iiwiamt1IjoiaHR0cHM6Ly9sZWRnZXIuaG9yaXpvbnNoaWVsZC5kZXYvLndlbGwta25vd24vandrcy5qc29uIn0",
-  "signature": "T85LuiES6KgTLUtxTZqlHvMCNQgekIf5MI3dK2sWuroYEE0vtTffHAu1kWhDCc4IClfiVkiIHPX6Ge0BP7QQng",
+  "signature": "w_HwG_7y52wyz2jb6UJ-OYUaDA9qpgPvIDpVCo-f39i15HLuCDJohsDosrMkIVh6FfvkuFt8k2SfyyAuW2ONlw",
   "plain": {
     "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJocy0yMDI2LTA5Iiwiamt1IjoiaHR0cHM6Ly9sZWRnZXIuaG9yaXpvbnNoaWVsZC5kZXYvLndlbGwta25vd24vandrcy5qc29uIn0",
-    "signature": "K9Q3tTQYBTXCa0xwfheJGkp1WsD2KF3mVot4mY3iEK2OGqYCRTbKfNoEZzkVu79NXPnCD5TH2jfmB9SSDlDQIA"
+    "signature": "BlJFYTuAFqx-AEz0ulppT7ude2m8ZiKK2IugexhkpijHVZTYSPbE5x9IEujesB8d4A17M8ylnLlFmR3UTtmKnw"
   },
   "jwk": {
     "kty": "EC",
@@ -76,8 +92,8 @@ const CARD_SIGNATURE = {
     "alg": "ES256",
     "use": "sig"
   },
-  "canonical_sha256": "d9cf967d3b33c4b4c6935c2600c5bccb13dad1999d3c02842939b3cd47ea083a",
-  "jcs_sha256": "d33a7febed5fd9d85d471e5a4a4e88ee61528ddc692a3c2ef0a963b669d98d2c"
+  "canonical_sha256": "54fa206b7348722394ffb942a7b34cab425e510cdba04f4f9d23a557dc42aa2e",
+  "jcs_sha256": "43074a90951b526bde64de05a01cc0a44451201842ca4148fb330a41c47cdf55"
 };
 /* @@CARD_SIGNATURE_END */
 const CARD_CANONICAL_ORIGIN = "https://ledger.horizonshield.dev";
@@ -232,6 +248,64 @@ function b64ToBytes(b64) {
   return out;
 }
 const getEntry = async (env, n) => { const r = await env.LEDGER.get(`entry:${n}`); return r ? JSON.parse(r) : null; };
+// 2026-12-02 (resume_fast_v1). GET /resume read its KV one key at a time: up to 400 entries, then one get for every record
+// a batch in them lists, with nothing between it and the 1,000 operations one invocation may make (measured 2026-12-01:
+// 2.6 to 42.9 s for one Résumé). kvGetMany reads the same keys with the binding's bulk get: up to KV_BULK_KEYS keys a
+// call, each call one operation, the values the same strings, a key that is not there null. Where the binding does not
+// answer an array of keys with a map of strings (a mock, the Cloud Run copy, an older runtime), or a bulk call fails
+// (a response over 25 MB is refused), every key is read on its own, as before. ops is the number of KV calls made.
+// 2026-12-03: the namespace and the keys a call are parameters (default: this ledger's own KV, 100 keys), so the
+// Résumé can read the agreement intake's KV the same way (resume_intake_kv_v1); every read of the ledger's own KV is
+// unchanged.
+const KV_BULK_KEYS = 100;
+// The agreement intake's KV holds whole records: 40 keys a call is 20 records, each a bytes value and a meta value. The
+// intake refuses a body over 65,536 bytes before it stores anything (MAX_RAW_BYTES of hs-agreement-intake, for
+// agreements and contracts alike), and a meta is its own small JSON (the verdict, the parties, the versions), so a call
+// answers well under 2 MiB, far below the 25 MiB a bulk get may answer. MAX_BYTES (262,144 characters, resume-v1/
+// intake_rows.mjs) is this ledger's own check after reading, not the intake's limit. If a call fails anyway, kvGetMany
+// reads those keys one by one, and if the whole read fails every row goes through AGREEMENT_INTAKE as before.
+const INTAKE_KV_BULK_KEYS = 40;
+async function kvGetMany(env, keys, ns = env.LEDGER, perCall = KV_BULK_KEYS) {
+  const uniq = [...new Set(keys)];
+  const out = new Map();
+  if (!uniq.length) return { map: out, bulk: true, ops: 0 };
+  const chunks = [];
+  for (let i = 0; i < uniq.length; i += perCall) chunks.push(uniq.slice(i, i + perCall));
+  let bulk = true;
+  try {
+    const maps = await Promise.all(chunks.map((c) => ns.get(c)));
+    for (let i = 0; i < chunks.length && bulk; i++) {
+      const m = maps[i];
+      if (m === null || typeof m !== "object" || typeof m.get !== "function" || typeof m.has !== "function") { bulk = false; break; }
+      for (const k of chunks[i]) {
+        const v = m.get(k);
+        if (!m.has(k) || (v !== null && typeof v !== "string")) { bulk = false; break; }
+        out.set(k, v);
+      }
+    }
+  } catch { bulk = false; }
+  if (bulk) return { map: out, bulk: true, ops: chunks.length };
+  out.clear();
+  const vals = await Promise.all(uniq.map((k) => ns.get(k)));
+  uniq.forEach((k, i) => out.set(k, vals[i] === undefined ? null : vals[i]));
+  return { map: out, bulk: false, ops: uniq.length };
+}
+// 2026-10-13. The chain walk read entry:1..n one after another; at n = 95 GET /ledger/head took about 20 s in production
+// (one KV round trip per entry). The entries are now read up front, ENTRY_PREFETCH_PARALLEL at a time, and the walk reads
+// from that map. The walk itself, its order, its hashing and a missing entry breaking the chain are unchanged: an entry
+// that is absent in KV is absent in the map (null), and a failed read throws as the sequential get threw.
+const ENTRY_PREFETCH_PARALLEL = 24;
+const LEDGER_CHAIN_READ = "prefetch-parallel-20261013";
+async function entryGetter(env, upTo) {
+  const got = new Map();
+  for (let start = 1; start <= upTo; start += ENTRY_PREFETCH_PARALLEL) {
+    const ns = [];
+    for (let n = start; n < start + ENTRY_PREFETCH_PARALLEL && n <= upTo; n++) ns.push(n);
+    const rows = await Promise.all(ns.map((n) => getEntry(env, n)));
+    ns.forEach((n, i) => got.set(n, rows[i]));
+  }
+  return async (n) => (got.has(n) ? got.get(n) : getEntry(env, n));
+}
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // ---- NENRIN Phase 2: witness intake (entry #19 の実装) ----
@@ -252,6 +326,67 @@ const WITNESS_KEY_FETCH_MS = 5000;
 
 function witnessHost(u) {
   try { const x = new URL(u); return x.protocol === "https:" ? x.hostname.toLowerCase() : null; } catch (_e) { return null; }
+}
+
+// 2026-10-16. The identity a key_url confers. For an ordinary host it is the host, as before. A host that serves many
+// people's files is not anyone's domain, so it cannot be an identity on its own:
+//   raw.githubusercontent.com/<owner>/<repo>/<branch or tag>/<path> confers github.com/<owner>, because only that account
+//   (or its organisation's members) can change a file on a named branch or tag of its repository. A commit SHA as the
+//   ref is refused: GitHub serves commits pushed to any fork under the parent repository's path, so a SHA path proves
+//   nothing about who wrote the file.
+//   Other shared GitHub hosts are refused outright.
+// Before this, a key served from raw.githubusercontent.com would have counted under the identity
+// "raw.githubusercontent.com", shared by everyone. No ledger record carries that identity (checked 2026-10-16).
+const WITNESS_GITHUB_RAW = "raw.githubusercontent.com";
+// Hosts where many unrelated people publish files under different paths. A key there says nothing about who owns the
+// host, so none of them can be a witness identity. (A host with one owner per subdomain, like <you>.github.io or
+// <project>.pages.dev, is fine: the subdomain is the identity.) Kept as a list because the danger is a known class.
+const WITNESS_SHARED_HOSTS = [
+  "github.com", "gist.github.com", "gist.githubusercontent.com", "objects.githubusercontent.com", "codeload.github.com",
+  "user-images.githubusercontent.com", "camo.githubusercontent.com", "media.githubusercontent.com",
+  "gitlab.com", "bitbucket.org", "codeberg.org", "gitee.com", "git.sr.ht", "huggingface.co",
+  "cdn.jsdelivr.net", "fastly.jsdelivr.net", "unpkg.com", "esm.sh", "raw.githack.com", "rawcdn.githack.com", "cdn.statically.io",
+  "storage.googleapis.com", "storage.cloud.google.com", "firebasestorage.googleapis.com", "s3.amazonaws.com",
+  "drive.google.com", "docs.google.com", "sites.google.com", "dl.dropboxusercontent.com", "www.dropbox.com", "dropbox.com",
+  "onedrive.live.com", "1drv.ms", "pastebin.com", "paste.ee", "hastebin.com", "web.archive.org", "archive.org",
+  "npmjs.com", "www.npmjs.com", "registry.npmjs.org", "pypi.org", "files.pythonhosted.org", "medium.com", "notion.site"
+];
+function witnessSharedHost(host) {
+  if (WITNESS_SHARED_HOSTS.includes(host)) return true;
+  if (/^s3[.-](?:[a-z0-9-]+\.)?amazonaws\.com$/.test(host)) return true;   // path-style S3 endpoints
+  return false;
+}
+const WITNESS_OUR_GITHUB_OWNERS = ["ogasurfproject-jpg"];
+// 2026-11-08. This project's own domains. A key served from one of them, or from a name under one, is this project
+// signing. On a record that walked one of these names or this ledger it is refused as self_witness (the operator cannot
+// witness its own records). On a record about anyone else it is kept and batched, but never counted (count_reason
+// "operator") and it takes no first-count slot, so it cannot pass for an outside witness. A trailing dot names the same
+// host and is read the same; upper case and a port are already gone from URL.hostname.
+const WITNESS_OUR_DOMAINS = ["horizonshield.dev", "the-horizons-innovation.com", "ogasurfproject-jpg.github.io", "oga-surf-project.workers.dev"];
+function witnessOurDomain(host) {
+  const h = String(host || "").replace(/\.$/, "");
+  return WITNESS_OUR_DOMAINS.some((d) => h === d || h.endsWith("." + d));
+}
+// The host a walked URL names, whatever its scheme (an http base still names that host).
+function witnessAnyHost(u) {
+  try { return new URL(u).hostname.toLowerCase().replace(/\.$/, ""); } catch (_e) { return ""; }
+}
+function witnessKeyIdentity(keyUrl) {
+  const host = witnessHost(keyUrl);
+  if (!host) return { ok: false, why: "witness.key_url must be an https URL under the witness's own domain" };
+  if (witnessSharedHost(host)) return { ok: false, why: host + " serves many people's files and is not a witness identity; use raw.githubusercontent.com/<owner>/<repo>/<branch>/<path> or a domain of your own" };
+  if (host !== WITNESS_GITHUB_RAW) return { ok: true, host, identity: host, github_owner: null };
+  let parts;
+  try { const u = new URL(keyUrl); if (u.search || u.hash) return { ok: false, why: "a GitHub key_url takes no query or fragment" }; parts = u.pathname.split("/").filter(Boolean); } catch (_e) { return { ok: false, why: "bad key_url" }; }
+  const owner = parts[0] || "", repo = parts[1] || "";
+  let ref, rest;
+  if (parts[2] === "refs" && (parts[3] === "heads" || parts[3] === "tags")) { ref = parts[4] || ""; rest = parts.slice(5); }
+  else { ref = parts[2] || ""; rest = parts.slice(3); }
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner)) return { ok: false, why: "a GitHub key_url must name the owner account: raw.githubusercontent.com/<owner>/<repo>/<branch>/<path>" };
+  if (!repo || !ref || rest.length === 0) return { ok: false, why: "a GitHub key_url must be raw.githubusercontent.com/<owner>/<repo>/<branch or tag>/<path to the key file>" };
+  if (/^[0-9a-fA-F]{7,64}$/.test(ref)) return { ok: false, why: "a commit SHA cannot be the ref of a GitHub key_url: GitHub serves commits from any fork under the parent repository's path, so it proves nothing about who wrote the file; name a branch or a tag" };
+  const lower = owner.toLowerCase();
+  return { ok: true, host, identity: "github.com/" + lower, github_owner: lower };
 }
 
 function witnessEndpointOf(r) {
@@ -300,22 +435,23 @@ function witnessValidate(recordCanonical) {
       if (req.method !== undefined && req.method !== "REDACTED") return { ok: false, reason_code: "path_leaks_tool", why: "hash-only mode: request.method must be REDACTED" };
     }
   }
-  let keyUrl = null, keyHost = null;
+  let keyUrl = null, keyHost = null, keyIdentity = null, githubOwner = null;
   if (w.key_url !== undefined) {
-    keyHost = witnessHost(w.key_url);
-    if (!keyHost) return { ok: false, reason_code: "bad_key_url", why: "witness.key_url must be an https URL under the witness's own domain" };
+    const ki = typeof w.key_url === "string" ? witnessKeyIdentity(w.key_url) : { ok: false, why: "witness.key_url must be a string" };
+    if (!ki.ok) return { ok: false, reason_code: "bad_key_url", why: ki.why };
+    keyHost = ki.host; keyIdentity = ki.identity; githubOwner = ki.github_owner;
     keyUrl = w.key_url;
   }
   const endpoint = witnessEndpointOf(r);
   return { ok: true, purpose: r.purpose, witness_name: w.name, vantage: w.vantage, mode, v11, key_url: keyUrl, key_host: keyHost,
-           endpoint, base: r.base, disclaimer_present: v11 };
+           key_identity: keyIdentity, github_owner: githubOwner, endpoint, base: r.base, disclaimer_present: v11 };
 }
 
 // v1.1: the key a signed record presents must also be served from the witness's own domain. That domain,
 // not the string in witness.name, is the witness's identity. Fetched fresh on every submission (2026-10-09, red team
 // R1-1): a 24-hour cache kept accepting a stolen key and refusing the owner's new one for a day after a rotation.
 // Submissions are capped per day, so one fetch each is cheap; a fetch that fails is never answered from an old key.
-async function witnessFetchDomainKey(env, keyUrl) {
+async function witnessFetchDomainKey(env, keyUrl, { ssh = false } = {}) {
   try {
     const host = (() => { try { return new URL(keyUrl).hostname.toLowerCase(); } catch (_e) { return ""; } })();
     const opts = { headers: { accept: "application/json" }, redirect: "manual" };
@@ -329,9 +465,11 @@ async function witnessFetchDomainKey(env, keyUrl) {
     }
     if (res.status >= 300 && res.status < 400) return { ok: false, why: "key_url redirected (" + res.status + "); a key_url must serve the key directly under the party's own domain, not via redirect" };
     if (!res.ok) return { ok: false, why: "key_url answered " + res.status };
-    const j = await res.json().catch(() => null);
-    const k = j && typeof j.public_key_ed25519_b64 === "string" ? j.public_key_ed25519_b64 : null;
-    if (!k) return { ok: false, why: "key_url did not serve {public_key_ed25519_b64}" };
+    // 2026-11-07: for a witness (POST /witness only), also one OpenSSH line "ssh-ed25519 <base64> [comment]"
+    // (src/ssh_ed25519.mjs), read to the same 32 bytes. The other intakes that use this fetch read the JSON as before.
+    const text = await res.text().catch(() => null);
+    const k = servedKeyB64(text, { ssh });
+    if (!k) return { ok: false, why: ssh ? "key_url did not serve {public_key_ed25519_b64} or one ssh-ed25519 line" : "key_url did not serve {public_key_ed25519_b64}" };
     return { ok: true, key: k, cached: false };
   } catch (e) {
     return { ok: false, why: "key_url unreachable: " + String(e && e.message || e) };
@@ -353,6 +491,28 @@ async function agreementRateLimit(env, request) {
     const n = Number((await env.LEDGER.get(lk)) || 0);
     if (n >= AGREEMENT_DAILY_PER_NETWORK) return { ok: false, error: "daily_per_network_cap_reached", cap: AGREEMENT_DAILY_PER_NETWORK, scope: "network" };
     await env.LEDGER.put("agr:count:" + day, String(g + 1), { expirationTtl: 90000 });
+    await env.LEDGER.put(lk, String(n + 1), { expirationTtl: 90000 });
+    return { ok: true };
+  } catch (_e) {
+    return { ok: true }; // a spam counter must never take down the intake
+  }
+}
+
+// POST /furui-check-day (2026-11-02): a runner writes one record a day, so the caps are small. Counted before anything is
+// parsed, as /agreement counts. Global 50 a day, 10 a day per network (the salted /24 or /48 of the caller, as above).
+const FURUI_DAY_DAILY_GLOBAL = 50, FURUI_DAY_DAILY_PER_NETWORK = 10;
+async function furuiDayRateLimit(env, request) {
+  try {
+    const day = netDay();
+    const g = Number((await env.LEDGER.get("fcd:count:" + day)) || 0);
+    if (g >= FURUI_DAY_DAILY_GLOBAL) return { ok: false, error: "daily_global_cap_reached", cap: FURUI_DAY_DAILY_GLOBAL, scope: "global" };
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const pre = netPrefix(ip) || ("raw:" + ip);
+    const mark = (await sha256hex((await netSalt(env, day)) + "|" + pre)).slice(0, 32);
+    const lk = "fcd:net:" + day + ":" + mark;
+    const n = Number((await env.LEDGER.get(lk)) || 0);
+    if (n >= FURUI_DAY_DAILY_PER_NETWORK) return { ok: false, error: "daily_per_network_cap_reached", cap: FURUI_DAY_DAILY_PER_NETWORK, scope: "network" };
+    await env.LEDGER.put("fcd:count:" + day, String(g + 1), { expirationTtl: 90000 });
     await env.LEDGER.put(lk, String(n + 1), { expirationTtl: 90000 });
     return { ok: true };
   } catch (_e) {
@@ -395,7 +555,11 @@ async function witnessVerifySig(recordCanonical, sigB64, pubB64) {
 // 台帳の entry・錨・証人プール・輪の数え方は 1 バイトも動かさん。動くのは GET /witness の中身だけ。
 const NET_COUNTING_SINCE = "2026-09-15";
 const NET_TTL_SECONDS = 60 * 60 * 48;
-const NET_FACES = ["witness", "a2a"];
+const NET_FACES = ["witness", "a2a", "tooshi"];
+// 2026-11-03. tooshi: the networks that filed an accepted TOOSHI witness record (POST /witness, purpose "tooshi-day-v0: <day>",
+// tools/tooshi/tooshi_daily.py --witness). Marked by the intake after the record is stored, so a refused record leaves no
+// mark here (the witness face above still counts every POST, as before). Same salt, same hash, same 48 hours.
+const NET_TOOSHI_PURPOSE = /^tooshi-day-v0: \d{4}-\d{2}-\d{2}$/;
 
 function netPrefix(ip) {
   if (typeof ip !== "string" || !ip) return null;
@@ -455,6 +619,18 @@ function noteSubmitterNetwork(env, ctx, request) {
   } catch (_e) { /* same */ }
 }
 
+async function noteNetworkFace(env, request, face) {
+  try {
+    const prefix = netPrefix(request.headers.get("cf-connecting-ip"));
+    if (!prefix || !env || !env.LEDGER) return;
+    const day = netDay();
+    const salt = await netSalt(env, day);
+    const h = (await sha256hex(salt + "|" + prefix)).slice(0, 32);
+    const k = netMarkPrefix(day, face) + h;
+    if (!(await env.LEDGER.get(k))) await env.LEDGER.put(k, "1", { expirationTtl: NET_TTL_SECONDS });
+  } catch (_e) { /* 計数の失敗で台帳を止めない */ }
+}
+
 async function netCountLive(env, day) {
   const countPrefix = async (p) => {
     let n = 0, cursor;
@@ -506,7 +682,7 @@ async function netReport(env, n) {
   }
   return {
     counting_since: NET_COUNTING_SINCE,
-    faces: { witness: "POST /witness", a2a: "POST /a2a" },
+    faces: { witness: "POST /witness", a2a: "POST /a2a", tooshi: "POST /witness, accepted records with purpose tooshi-day-v0 (TOOSHI witnesses, tools/tooshi/tooshi_daily.py --witness)" },
     days_counted: days_counted,
     max_networks_in_a_day: max,
     by_day: by_day,
@@ -553,15 +729,22 @@ function witnessSelfDescription(origin) {
     },
     signature: "Optional Ed25519 over the exact record_canonical bytes (signature_ed25519_b64 + public_key_ed25519_b64). Present and invalid: rejected. Absent: accepted and recorded as signed: false. " +
                "v1.1: when the record carries witness.key_url (https, under the witness's domain), the same public key must be served there as {public_key_ed25519_b64}; " +
-               "the domain then becomes the witness's identity (signed_domain). A key_url under the walked agent's own domain is refused as self_witness.",
+               "the domain then becomes the witness's identity (signed_domain). A key_url under the walked agent's own domain is refused as self_witness. " +
+               "2026-11-08: a key_url under this project's own domains (horizonshield.dev, the-horizons-innovation.com, ogasurfproject-jpg.github.io, oga-surf-project.workers.dev and every name under them) " +
+               "is refused as self_witness when the record walked one of those names or this ledger; on a record about anyone else it is kept and batched but never counted (counted: false, count_reason: operator). " +
+               "2026-10-16: with no domain of your own, serve the key from a repository you own at raw.githubusercontent.com/<owner>/<repo>/<branch or tag>/<path>; signed_domain is then github.com/<owner>. " +
+               "A commit SHA as the ref is refused (GitHub serves fork commits under the parent's path), and other shared GitHub hosts are refused. " +
+               "2026-11-07: the key_url may instead serve one OpenSSH public key line, ssh-ed25519 <base64> [comment] (the file ssh-keygen writes), read to the same 32-byte key; the record is still signed with plain Ed25519 over record_canonical, not with ssh-keygen -Y sign.",
     conduct_v1_1: {
       spec: "section 11 of https://gate.horizonshield.dev/ext/conduct/v1 (served since gate 0.4.0, 2026-09-07; same URI as conduct-v1, every added field optional; the JSON at that URI carries spec_markdown_sha256)",
       record_fields: "mode (full | hash-only | commitment), establishes[], does_not_establish[] (both required when mode is present), " +
                      "witness.key_url (optional), commitment (required in commitment mode), vantage_limitation (optional)",
       refusals: ["disclaimer_missing", "bad_mode", "bad_commitment", "path_leaks_tool", "bad_key_url", "key_url_mismatch", "key_url_unreachable", "self_witness", "signature_invalid"],
+      github_key_url: "raw.githubusercontent.com/<owner>/<repo>/<branch or tag>/<path> serving {public_key_ed25519_b64}; identity github.com/<owner>; a commit SHA ref is refused",
       counting: "every accepted record is stored; per (witness identity, walked endpoint, UTC day) only the first is counted: true. " +
                 "The identity is signed_domain when the record is domain-signed, else name:<witness.name>. The pool and the batch carry counted for every record; " +
-                "nothing is hidden by the cap, only the ring's counts respect it.",
+                "nothing is hidden by the cap, only the ring's counts respect it. " +
+                "A record signed with a key served from this project's own domains is stored with counted: false and count_reason operator, and takes no first-count slot.",
       not_established: "acceptance here proves that a record of this shape was filed at this time; it does not prove that the walk happened, that the endpoint answered as described, or who the witness is beyond signed_domain when present"
     },
     privacy: "No IP addresses are stored. Rate counters use a 16-hex prefix of sha256(ip) and expire within 25 hours.",
@@ -576,6 +759,18 @@ function witnessSelfDescription(origin) {
 // simultaneously, not just to the estimate JSON or to a concatenation of upstream params.
 // v0 records (entries created before the fix) are still readable but flagged as v0.
 const V1_REQUIRED = ["schema","issued_at","work_id","input_sha256","reference_bundle_sha256","reference_bundle_version","algorithm_commit","algorithm_url","thresholds_sha256","result_sha256","pdf_sha256","verifier_recipe_url"];
+// 2026-10-13. The schema a record names for itself, when it is not one of the estimate-era schemas; "" otherwise.
+// /cite and /verify call a record by this name, as the receipt page and the JIDEC MCP server already do, so a
+// NENRIN batch is never described as a v0 estimate entry. parseClaimSchema stays as it is: append validation uses it.
+function namedRecordSchema(record_canonical) {
+  try {
+    const j = JSON.parse(record_canonical || "");
+    if (j && typeof j === "object" && !Array.isArray(j) && typeof j.schema === "string" && j.schema &&
+        j.schema !== "jidec-claim-v1" && j.schema !== "jidec-path-v1") return j.schema;
+  } catch {}
+  return "";
+}
+
 function parseClaimSchema(record_canonical) {
   try {
     const j = JSON.parse(record_canonical);
@@ -671,11 +866,30 @@ function receiptHtml(e, origin, env) {
     : "";
   const ots = `${origin}/ledger/${e.n}/ots`;
   const sch = e.schema || parseClaimSchema(e.record_canonical).schema;
+  // 2026-10-13. A record that names its own schema (a NENRIN batch, a head checkpoint, ...) was labelled
+  // "schema v0 · concept-proof" with a note about estimate JSON, which is wrong for it. Name the record's
+  // schema instead and point at the record's own establishes / does_not_establish.
+  let recSchema = "";
+  try { const j = JSON.parse(e.record_canonical || ""); if (j && typeof j === "object" && !Array.isArray(j) && typeof j.schema === "string" && j.schema !== "jidec-claim-v1") recSchema = j.schema; } catch {}
+  const named = sch !== "v1" && recSchema !== "";
+  // 2026-10-30. A plain-text record (a plan, a pin, a score record: anything that is not JSON) was shown as
+  // "schema v0 · concept-proof" with the note "only the estimate JSON is hashed". Both are wrong for it: there is
+  // no estimate, and the claim hash covers every byte of the record. Reported on #194 by an outside witness,
+  // Federico Blanco (invinoveritas), credited by name with his consent (LinkedIn, 2026-10-30).
+  const plain = !named && sch !== "v1" && parseClaimSchema(e.record_canonical).schema === "v0-plain";
   const schBadge = sch === "v1"
     ? `<span class="badge v1">schema v1 · independently verifiable</span>`
+    : named
+    ? `<span class="badge v1">record schema ${esc(recSchema)}</span>`
+    : plain
+    ? `<span class="badge v1">plain-text record</span>`
     : `<span class="badge v0">schema v0 · concept-proof (see SPEC v1)</span>`;
   const verifyLink = sch === "v1"
     ? `<div class="card"><div class="k">Machine-readable verification recipe</div><div class="v"><a href="${origin}/verify/${e.n}">${origin}/verify/${e.n}</a></div><div class="sub" style="margin-top:.4rem">Lists every artifact a third party must fetch and hash to independently reproduce this audit, no trust in HORIZON SHIELD required.</div></div>`
+    : named
+    ? `<div class="card"><div class="k">Record</div><div class="sub">This entry is a ${esc(recSchema)} record. Its bytes, shown below, are what the claim hash commits to; what the record establishes and does not establish is written inside it. The Bitcoin anchor bounds it from above in time and settles nothing else.</div></div>`
+    : plain
+    ? `<div class="card"><div class="k">Record</div><div class="sub">This entry is a plain-text record. The claim is the SHA-256 of all the record bytes shown below, exactly as the raw route serves them; nothing is left out of the hash. What the record says it establishes, and what it does not, is written inside it. The Bitcoin anchor bounds it from above in time and settles nothing else.</div></div>`
     : `<div class="card"><div class="k">Schema note</div><div class="sub">This entry uses the v0 schema (only the estimate JSON is hashed). Independent verification per SPEC v1 §3 is available on entries #2 and later. This entry remains a valid timestamp proof for its content at the recorded time.</div></div>`;
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JIDEC Ledger #${e.n}: HORIZON SHIELD</title><style>
@@ -843,6 +1057,20 @@ const PRIVACY = {
 // 管理ルート：計測対象から外す。
 const AE_SKIP = new Set(["/ledger/append", "/reference/pin", "/ledger/pending", "/witness/anchor"]);
 
+// The agreement intake serves a record's bytes by its sha (GET /contract/{sha}, /agreement/{sha}). Read through the service
+// binding: a fetch to another worker on the same zone by its public host does not reach it.
+async function intakeBytes(env, u) {
+  const svc = env && env.AGREEMENT_INTAKE;
+  if (!svc || typeof svc.fetch !== "function") return { ok: false, detail: "no_binding" };
+  try {
+    const r = await svc.fetch(new Request(u, { headers: { accept: "application/json" } }));
+    if (r.status !== 200) return { ok: false, detail: "http_" + r.status };
+    return { ok: true, text: await r.text() };
+  } catch {
+    return { ok: false, detail: "fetch_failed" };
+  }
+}
+
 // パスを固定語彙に落とす。ここが可変語を返すとカーディナリティが爆発するので、
 // 番号もSHAも必ず捨てる。未知のパスは "other" にまとめる（404 の山として見える）。
 function routeLabel(p, url) {
@@ -870,6 +1098,14 @@ function routeLabel(p, url) {
     const f = url.searchParams.get("format");
     return f === "raw" ? "entry-raw" : f === "json" ? "entry-json" : "entry";
   }
+  // 2026-11-03: the content check runner's day record and its keys, and the admission, revocation and agreement records
+  // by sha. One closed word each; the sha itself is never recorded.
+  if (p === "/furui-check-day" || /^\/furui-check-day\/[0-9a-f]{64}$/i.test(p)) return "furui-day";
+  if (p === "/.well-known/furui-check-keys.json") return "furui-keys";
+  if (p === "/admission" || /^\/admission\/[0-9a-f]{64}$/i.test(p)) return "admission";
+  if (p === "/revocation" || /^\/revocation\/[0-9a-f]{64}$/i.test(p)) return "revocation";
+  if (p === "/agreement" || /^\/agreement\/[0-9a-f]{64}$/i.test(p)) return "agreement";
+  if (p === "/sandbox/refund" || p.startsWith("/sandbox/refund/")) return "refund-door";
   return "other";
 }
 
@@ -933,6 +1169,11 @@ const apiCatalog = (origin) => ({
         { href: origin + "/cite/{citation}", title: "resolve and verify any citation", type: "application/json" },
         { href: origin + "/verify/{n}", title: "executable verification recipe for a v1 claim", type: "application/json" },
         { href: origin + "/reference/{sha}", title: "content-addressed pinned reference bundle", type: "application/json" },
+        { href: origin + "/resume?endpoint={url}", title: "Résumé of an endpoint: anchored conduct, agreements[] and admissions[]", type: "application/json" },
+        { href: origin + "/admission/{canonical_sha256}", title: "admission record (a2a-admission-v0) by its sha256, with its anchoring status", type: "application/json" },
+        { href: origin + "/agreement/{canonical_sha256}", title: "agreement record by its sha256, with its anchoring status", type: "application/json" },
+        { href: origin + "/furui-check-day/{canonical_sha256}", title: "a content check runner's signed daily root (furui-check-day-v0) by its sha256", type: "application/json" },
+        { href: origin + "/.well-known/furui-check-keys.json", title: "the content check runner's public keys, as this ledger serves them", type: "application/json" },
         { href: origin + "/.well-known/agent-card.json", title: "A2A agent card", type: "application/json" },
         { href: origin + "/a2a", title: "A2A JSON-RPC endpoint (SendMessage, 1.0; message/send, 0.3)", type: "application/json" },
         { href: MCP_ORIGIN + "/mcp", title: "Model Context Protocol endpoint", type: "application/json" },
@@ -948,8 +1189,8 @@ const apiCatalog = (origin) => ({
 const agentCard = (origin) => ({
   name: "HORIZON SHIELD JIDEC",
   description:
-    "Bitcoin-anchored public verification ledger for construction-estimate audits. Resolves a citation to the exact anchored bytes, recomputes their hash, and reports the Bitcoin anchoring status, so that a third party can confirm a result without trusting HORIZON SHIELD.",
-  version: "1.1.0",
+    "Bitcoin-anchored public verification ledger for construction-estimate audits. Resolves a citation to the exact anchored bytes, recomputes their hash, and reports the Bitcoin anchoring status, so that a third party can confirm a result without trusting HORIZON SHIELD. It also serves, read-only by sha256: admission records (a2a-admission-v0; version 0.4 carries a content check block of fields only), a content check runner's signed daily root (furui-check-day-v0, verified under the keys at /.well-known/furui-check-keys.json), and the Résumé of an endpoint (/resume?endpoint=), whose admissions[] lists the anchored admissions of the relying party on that endpoint's host.",
+  version: "1.2.0",
   documentationUrl: origin + "/llms.txt",
   iconUrl: null,
   capabilities: { streaming: false, pushNotifications: false, stateTransitionHistory: false, extensions: [conductExtension()] },
@@ -981,7 +1222,8 @@ const agentCard = (origin) => ({
   security: [],
   supportsAuthenticatedExtendedCard: false,
   // Non-A2A discovery pointers, kept outside the required fields on purpose.
-  additionalDiscovery: { apiCatalog: origin + "/.well-known/api-catalog", mcp: MCP_ORIGIN + "/mcp" },
+  additionalDiscovery: { apiCatalog: origin + "/.well-known/api-catalog", mcp: MCP_ORIGIN + "/mcp", resume: origin + "/resume?endpoint={url}",
+    admission: origin + "/admission/{canonical_sha256}", furuiCheckDay: origin + "/furui-check-day/{canonical_sha256}", furuiCheckKeys: origin + FURUI_KEYS_PATH },
 });
 
 const securityTxt = (origin) =>
@@ -1014,9 +1256,16 @@ const robotsTxt = (origin) =>
     "# Cloudflare Content Signals.",
     "Content-signal: search=yes, ai-input=yes, ai-train=yes",
     "",
-    "Sitemap: " + origin + "/llms.txt",
+    "# Orientation for agents sent here to verify: " + origin + "/llms.txt",
+    "Sitemap: " + origin + "/sitemap.xml",
     "",
   ].join("\n");
+
+// 2026-11-19: the Sitemap line named llms.txt, which is Markdown, not a sitemap. /sitemap.xml lists the root page, the
+// page this host answers as HTML to a browser or a crawler. No lastmod: the page carries no date of its own.
+const sitemapXml = (origin) =>
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  "  <url><loc>" + origin + "/</loc></url>\n</urlset>\n";
 
 // llms.txt. Its measured value is NOT AI search (97% of published files are
 // never requested, and Google states it does not use them). Its measured value
@@ -1079,6 +1328,33 @@ is a three-step byte-level recipe: fetch, hash, check the timestamp. That is les
 than a full audit reproduction, and the route says so rather than pretending
 otherwise. Either way our assertion is not needed.
 
+## 5. Admissions, the Résumé and the daily check record
+
+A door that admits an agent's action writes an admission record
+(a2a-admission-v0) and sends it here. Version 0.4 carries a content check block
+of fields only: a salted commitment to the content, the digest of the check,
+the rule set, the decision and the marks. No content text is in the record.
+
+- \`GET ${origin}/admission/{canonical_sha256}\`, the stored admission bytes and
+  their anchoring status. \`GET ${origin}/admission\` describes the intake.
+- \`GET ${origin}/resume?endpoint={url}\`, the Résumé of an endpoint. Its
+  \`admissions[]\` lists the anchored admissions whose relying party is on that
+  endpoint's host (record_sha256, ledger_n, decision, the closed part of a 0.4
+  content block, revoked; no text). \`agreements[]\` lists the anchored agreements
+  the verifier found attributable to the parties' domains (key_urls_checked);
+  any other is named in not_counted as attribution_withheld.
+- \`GET ${origin}/furui-check-day/{canonical_sha256}\`, a content check runner's
+  signed daily root (furui-check-day-v0): the RFC 6962 root of the day's signed
+  check envelopes and their count, nothing else. \`GET ${origin}/furui-check-day\`
+  describes the format and the intake.
+- \`GET ${origin}/.well-known/furui-check-keys.json\`, the runner's public keys
+  as this ledger serves them. A day record is accepted only under a key listed here.
+
+The runner serves each envelope of a closed day, with its audit path to the
+day's root, for 7 days: https://furui.horizonshield.dev/furui/day/{YYYY-MM-DD}/leaf/{i}.
+How these records connect is written up at
+https://github.com/ogasurfproject-jpg/horizon-shield/blob/main/workers/hs-ledger/nenrin/furui-check-day-v0/README.md
+
 ## Endpoints
 
 - ${origin}/health, service descriptor
@@ -1087,6 +1363,10 @@ otherwise. Either way our assertion is not needed.
 - ${origin}/cite/{citation}, resolve and verify any citation
 - ${origin}/verify/{n}, executable verification recipe
 - ${origin}/paths/{sha}/replay, re-observe an anchored path and report drift
+- ${origin}/resume?endpoint={url}, the Résumé of an endpoint (agreements[], admissions[])
+- ${origin}/admission/{canonical_sha256}, an admission record by sha
+- ${origin}/furui-check-day/{canonical_sha256}, a runner's signed daily root by sha
+- ${origin}/.well-known/furui-check-keys.json, the runner's public keys
 - ${origin}/.well-known/api-catalog, RFC 9727 catalog of the above
 - ${MCP_ORIGIN}/mcp, Model Context Protocol endpoint (read-only tools)
 
@@ -1261,8 +1541,11 @@ async function citationCard(env, origin, citation) {
     obj = JSON.parse(e.record_canonical);
     kind = obj && obj.schema === "jidec-path-v1" ? "jidec-path-v1"
          : obj && obj.schema === "jidec-claim-v1" ? "jidec-claim-v1"
-         : "v0";
+         : namedRecordSchema(e.record_canonical) || "v0";
   } catch { obj = null; }
+  // 2026-10-30: a plain-text record is not an estimate (estimates are JSON), so it gets its own note and the
+  // general limits, not "predates the v1 schemas" and "the estimate is fair".
+  const estimateEra = kind === "jidec-path-v1" || kind === "jidec-claim-v1" || kind === "v0";
 
   const bitcoin =
     e.ots_status === "confirmed" && e.bitcoin_block
@@ -1287,8 +1570,12 @@ async function citationCard(env, origin, citation) {
   } else if (kind === "jidec-claim-v1" && obj) {
     card.claim = {};
     for (const k of ["work_id", "input_sha256", "reference_bundle_sha256", "algorithm_commit", "thresholds_sha256", "result_sha256", "pdf_sha256", "issued_at"]) card.claim[k] = obj[k];
-  } else {
+  } else if (estimateEra) {
     card.note = "This entry predates the v1 schemas. Its bytes are still anchored and hash-checkable.";
+  } else if (kind === "v0-plain") {
+    card.note = "This entry is a plain-text record. The claim is the SHA-256 of all its bytes, as the raw route serves them; what it does and does not establish is written inside the record itself.";
+  } else {
+    card.note = "This entry is a " + kind + " record. Its bytes are anchored and hash-checkable; what it does and does not establish is written inside the record itself.";
   }
 
   card.trust_note = match
@@ -1298,9 +1585,12 @@ async function citationCard(env, origin, citation) {
       ". Do not take our word for it, run the command in `reproduce`."
     : "INTEGRITY FAILURE: the stored bytes do NOT hash to the cited id. Do not rely on this citation.";
 
-  card.limits =
-    "Proves: these exact bytes existed at or before the anchored time and have not changed. " +
-    "Does not prove: that the estimate is fair, that the input data is true, or that HORIZON SHIELD is competent.";
+  card.limits = estimateEra
+    ? "Proves: these exact bytes existed at or before the anchored time and have not changed. " +
+      "Does not prove: that the estimate is fair, that the input data is true, or that HORIZON SHIELD is competent."
+    : "Proves: these exact bytes existed at or before the anchored time and have not changed. " +
+      "Does not prove: that any assertion inside the record is true, or that HORIZON SHIELD is competent. " +
+      "Read the record's own fields for what it claims and what it says it does not establish.";
 
   return card;
 }
@@ -1432,16 +1722,17 @@ async function handle(request, env) {
     const p = url.pathname.replace(/\/+$/, "") || "/";
     const origin = url.origin;
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
+    if (p === REFUND_BASE || p.startsWith(REFUND_BASE + "/")) return handleRefundSandbox(request, env, url);
 
     if (p === "/" || p === "/health")
-      return json({ ok: true, service: "hs-ledger", ledger: "JIDEC", anchor: "Bitcoin via OpenTimestamps", claim_schema: "jidec-claim-v1", path_schema: "jidec-path-v1", spec: "SPEC_HASH_INDEPENDENCE_v1.md (entry #2); JIDEC_PATH_SPEC_v1.md (entry #5)", routes: ["/ledger", "/ledger/head", "/ledger/export.jsonl", "/ledger/{n}", "/ledger/{n}/ots", "/verify/{n}", "/reference/{sha}", "/paths", "/paths/{sha}", "/paths/{sha}/replay", "/paths/query", "/witness", "/witness/pending", "/witness/{sha}", "/resume?endpoint={url}", "/trust-signal?endpoint={url}", "/agreement", "/agreement/pending", "/agreement/{canonical_sha256}", "/admission", "/admission/{canonical_sha256}", "/revocation", "/revocation/{canonical_sha256}", "/evidence/trace", "/evidence/vouch", "/evidence/vouch/{sha}", "/evidence/vouch/id/{credential id}", "/evidence/slot", "/evidence/slot/{sha}", "/evidence/slot/s/{request_slot}"], discovery: { api_catalog: "/.well-known/api-catalog", agent_card: "/.well-known/agent-card.json", jwks: "/.well-known/jwks.json", security_txt: "/.well-known/security.txt", llms_txt: "/llms.txt", a2a: "/a2a", cite: "/cite/{citation}", precedence: "/precedence/{citation}", mcp: MCP_ORIGIN + "/mcp" }, transparency: TRANSPARENCY, privacy: PRIVACY });
+      return json({ ok: true, service: "hs-ledger", ledger: "JIDEC", anchor: "Bitcoin via OpenTimestamps", claim_schema: "jidec-claim-v1", path_schema: "jidec-path-v1", spec: "SPEC_HASH_INDEPENDENCE_v1.md (entry #2); JIDEC_PATH_SPEC_v1.md (entry #5)", routes: ["/ledger", "/ledger/head", "/ledger/export.jsonl", "/ledger/{n}", "/ledger/{n}/ots", "/verify/{n}", "/reference/{sha}", "/paths", "/paths/{sha}", "/paths/{sha}/replay", "/paths/query", "/witness", "/witness/pending", "/witness/{sha}", "/resume?endpoint={url}", "/trust-signal?endpoint={url}", "/agreement", "/agreement/pending", "/agreement/{canonical_sha256}", "/admission", "/admission/{canonical_sha256}", "/revocation", "/revocation/{canonical_sha256}", "/furui-check-day", "/furui-check-day/{canonical_sha256}", "/.well-known/furui-check-keys.json", "/evidence/trace", "/evidence/vouch", "/evidence/vouch/{sha}", "/evidence/vouch/id/{credential id}", "/evidence/slot", "/evidence/slot/{sha}", "/evidence/slot/s/{request_slot}", "/evidence/slot-log", "/evidence/slot-log/{date}", "/evidence/slot-log/{date}.ots"], discovery: { api_catalog: "/.well-known/api-catalog", agent_card: "/.well-known/agent-card.json", jwks: "/.well-known/jwks.json", security_txt: "/.well-known/security.txt", llms_txt: "/llms.txt", a2a: "/a2a", cite: "/cite/{citation}", precedence: "/precedence/{citation}", mcp: MCP_ORIGIN + "/mcp" }, transparency: TRANSPARENCY, privacy: PRIVACY, sequencer: LEDGER_SEQUENCER, chain_read: LEDGER_CHAIN_READ, checkpoint_range: CHECKPOINT_RANGE });
 
     /* ---------------------- 看板 routes (additive, read-only) ---------------------- */
 
     if (p === "/.well-known/api-catalog" && request.method === "GET") {
       // RFC 9727 の既定は application/linkset+json である。既定は変えない。
       // ただし 2026-07-26 の実測で、その Content-Type を「バイナリ」として扱い本文を
-      // 読めない取得クライアントが実在することが分かった（番人の点検⑭でも同じ結果）。
+      // 読めない取得クライアントが実在することが分かった（別の取得クライアントで試しても同じ結果）。
       // 親看板が読めないのは発見可能性にとって致命的なので、明示的に JSON を求めてきた
       // クライアントには同じ本文を application/json で返す。Vary: Accept を必ず付ける。
       const body = JSON.stringify(apiCatalog(origin), null, 2);
@@ -1469,6 +1760,9 @@ async function handle(request, env) {
 
     if (p === "/robots.txt" && request.method === "GET")
       return new Response(robotsTxt(origin), { headers: { "content-type": "text/plain; charset=utf-8", ...CORS } });
+
+    if (p === "/sitemap.xml" && request.method === "GET")
+      return new Response(sitemapXml(origin), { headers: { "content-type": "application/xml; charset=utf-8", ...CORS } });
 
     if (p === "/llms.txt" && request.method === "GET")
       return new Response(llmsTxt(origin), { headers: { "content-type": "text/markdown; charset=utf-8", ...CORS } });
@@ -1538,6 +1832,7 @@ async function handle(request, env) {
     { const _rs = await handleResponse(p, request, url, env, responseDeps(env), origin); if (_rs) return _rs; }
     { const _tp = await handleTracePin(p, request, url, env, origin); if (_tp) return _tp; }
     { const _vp = await handleVouchPin(p, request, url, env, origin); if (_vp) return _vp; }
+    { const _sl = await handleSlotLog(p, request, url, env, origin); if (_sl) return _sl; }
     { const _sw = await handleSlotWitness(p, request, url, env, origin); if (_sw) return _sw; }
 
     if (p === "/witness" && request.method === "GET") {
@@ -1582,7 +1877,7 @@ async function handle(request, env) {
         if (!signed) return json({ error: "signature_invalid", reason_code: "signature_invalid", note: "a present signature must verify; omit it to submit unsigned" }, 422);
       }
       // v1.1 domain binding. A key_url without a signature binds nothing and is refused as such.
-      let signedDomain = null;
+      let signedDomain = null, operatorKey = false;
       if (v.key_url) {
         if (!signed) return json({ error: "key_url_without_signature", reason_code: "bad_key_url", note: "witness.key_url only means something on a signed record" }, 422);
         const walkedHosts = [witnessHost(v.base), witnessHost(v.endpoint)].filter(Boolean);
@@ -1590,11 +1885,19 @@ async function handle(request, env) {
           return json({ error: "self_witness", reason_code: "self_witness", note: "a key served from the walked agent's own domain cannot witness that agent" }, 422);
         if (v.key_host === witnessHost(origin))
           return json({ error: "self_witness", reason_code: "self_witness", note: "the ledger's own domain is not a witness domain" }, 422);
-        const dk = await witnessFetchDomainKey(env, v.key_url);
+        if (v.github_owner && WITNESS_OUR_GITHUB_OWNERS.includes(v.github_owner))
+          return json({ error: "self_witness", reason_code: "self_witness", note: "a key served from this project's own GitHub account cannot witness this project's agents" }, 422);
+        if (witnessOurDomain(v.key_host)) {
+          const ledgerHost = witnessAnyHost(origin);
+          if ([v.base, v.endpoint].map(witnessAnyHost).some((h) => h && (witnessOurDomain(h) || h === ledgerHost)))
+            return json({ error: "self_witness", reason_code: "self_witness", note: "a key served from this project's own domain cannot witness this project's own records" }, 422);
+          operatorKey = true;
+        }
+        const dk = await witnessFetchDomainKey(env, v.key_url, { ssh: true });
         if (!dk.ok) return json({ error: "key_url_unreachable", reason_code: "key_url_unreachable", why: dk.why, note: "retry later, or omit key_url to file as an address-lane record" }, 503);
         if (dk.key !== b.public_key_ed25519_b64)
           return json({ error: "key_url_mismatch", reason_code: "key_url_mismatch", note: "the key served at witness.key_url is not the key that signed this record" }, 422);
-        signedDomain = v.key_host;
+        signedDomain = v.key_identity;
       }
 
       // Lane cap: per domain for domain-signed records, per address for everything else.
@@ -1615,12 +1918,16 @@ async function handle(request, env) {
       if (dupP || dupA) return json({ sha, status: dupA ? "anchored" : "pending", dedup: true, url: `${origin}/witness/${sha}` });
 
       // Counting, not storage, is capped: first record per (identity, endpoint, day) is counted.
-      const identity = signedDomain ? `domain:${signedDomain}` : `name:${v.witness_name}`;
-      const cntKey = `wit:cnt:${day}:${(await sha256hex(identity + "|" + v.endpoint)).slice(0, 32)}`;
-      const already = await env.LEDGER.get(cntKey);
-      const counted = !already;
-      const countReason = counted ? null : "same witness, same endpoint, same day; stored, not counted";
-      if (counted) await env.LEDGER.put(cntKey, sha, { expirationTtl: 90000 });
+      // 2026-11-08: a record signed with this project's own key is never counted and does not read or take the slot.
+      let counted = false, countReason = "operator";
+      if (!operatorKey) {
+        const identity = signedDomain ? `domain:${signedDomain}` : `name:${v.witness_name}`;
+        const cntKey = `wit:cnt:${day}:${(await sha256hex(identity + "|" + v.endpoint)).slice(0, 32)}`;
+        const already = await env.LEDGER.get(cntKey);
+        counted = !already;
+        countReason = counted ? null : "same witness, same endpoint, same day; stored, not counted";
+        if (counted) await env.LEDGER.put(cntKey, sha, { expirationTtl: 90000 });
+      }
 
       const stored = {
         sha, record_canonical: b.record_canonical, signed,
@@ -1637,6 +1944,7 @@ async function handle(request, env) {
       await env.LEDGER.put(`wit:pending:${sha}`, JSON.stringify(stored));
       await env.LEDGER.put(`wit:count:${day}`, String(g + 1), { expirationTtl: 90000 });
       await env.LEDGER.put(laneKey, String(gl + 1), { expirationTtl: 90000 });
+      if (NET_TOOSHI_PURPOSE.test(v.purpose) && !operatorKey) await noteNetworkFace(env, request, "tooshi");
       return json({
         sha, status: "pending", signed, signed_domain: signedDomain, mode: v.mode, counted, count_reason: countReason, url: `${origin}/witness/${sha}`,
         anchor_policy: "pending submissions are bundled into a nenrin-witness-batch-v1 ledger entry daily at 00:30 UTC by the ledger's schedule when the pool is not empty; the batch anchor fixes the existence time of every record in it; the Bitcoin stamp follows on the operator's stamping run"
@@ -1658,7 +1966,8 @@ async function handle(request, env) {
       return json({ count: out.length, counted, stored_not_counted: out.length - counted, pending: out,
                     caps: { daily_global: WITNESS_DAILY_GLOBAL, daily_per_ip: WITNESS_DAILY_PER_IP, daily_per_domain: WITNESS_DAILY_PER_DOMAIN },
                     note: "public pool; bundled into a ledger entry daily at 00:30 UTC by schedule when not empty; the Bitcoin stamp follows on the operator's stamping run; " +
-                          "counted false means a second record from the same witness for the same endpoint on the same day: stored, anchored, not counted by the ring" });
+                          "counted false means a second record from the same witness for the same endpoint on the same day: stored, anchored, not counted by the ring; " +
+                          "since 2026-11-08 it also marks a record signed with a key served from this project's own domains (count_reason operator at GET /witness/{sha}): stored, anchored, never counted" });
     }
 
     const wm = p.match(/^\/witness\/([0-9a-f]{64})$/i);
@@ -1734,6 +2043,21 @@ async function handle(request, env) {
       });
       return json(out.body, out.status, out.headers);
     }
+    // furui-check-day-v0: the runner's daily root, and the runner's keys as this ledger serves them (the keys list is served at one fixed path)
+    if (p === FURUI_KEYS_PATH && request.method === "GET") return json(FURUI_CHECK_KEYS);
+    if (p === "/furui-check-day" && request.method === "GET") return json(furuiDaySelfDescription(origin));
+    if (p === "/furui-check-day" && request.method === "POST") {
+      const rl = await furuiDayRateLimit(env, request);
+      if (!rl.ok) return json({ error: rl.error, cap: rl.cap, scope: rl.scope }, 429);
+      const out = await handleFuruiDayIntake(request, { keysDoc: FURUI_CHECK_KEYS, ledgerKeyUrl: origin + FURUI_KEYS_PATH, store: agreementStore(env),
+        now: () => new Date().toISOString(), origin });
+      return json(out.body, out.status, out.headers);
+    }
+    const fdM = p.match(/^\/furui-check-day\/([0-9a-f]{64})$/i);
+    if (fdM && request.method === "GET") {
+      const out = await handleFuruiDayGet(fdM[1], { store: agreementStore(env), origin });
+      return json(out.body, out.status);
+    }
     const admM = p.match(/^\/(admission|revocation)\/([0-9a-f]{64})$/i);
     if (admM && request.method === "GET") {
       const out = await handleStoredGet(admM[1].toLowerCase(), admM[2], { store: agreementStore(env), origin });
@@ -1749,16 +2073,16 @@ async function handle(request, env) {
     // carries; nothing stored is rewritten. See src/chain_v1.mjs for why and for the recipe.
     if (p === "/ledger/head" && request.method === "GET") {
       const seq = Number((await env.LEDGER.get("seq")) || 0);
-      const w = await walkChain((n) => getEntry(env, n), seq);
+      const w = await walkChain(await entryGetter(env, seq), seq);
       if (!w.ok) return json({ schema: "jidec-head-v1", chain: CHAIN_SCHEMA, error: "chain_broken", broken_at: w.broken_at, last_linked: w.n, head_before_break: w.head }, 409, { "cache-control": "no-store" });
-      return json(Object.assign(await boundHeadRecord(w.n, w.head), { recipe: CHAIN_RECIPE, fields: CHAIN_FIELDS, marker_recipe: HEAD_RECIPE, marker_fields: HEAD_FIELDS, export: origin + "/ledger/export.jsonl",
+      return json(Object.assign(await boundHeadRecord(w.n, w.head), { recipe: CHAIN_RECIPE, fields: CHAIN_FIELDS, marker_recipe: HEAD_RECIPE, marker_fields: HEAD_FIELDS, hold: HEAD_HOLD, hold_why: HEAD_HOLD_WHY, export: origin + "/ledger/export.jsonl",
         anchored_in: "the head as it stood is written into each daily nenrin-witness-batch-v1 entry (ledger_head) and, at the end of any daily run that added entries, into a nenrin-head-checkpoint-v1 entry with the end marker hash; their claim_sha256 are stamped to Bitcoin; compare a head you hold with the one a stamped entry carries",
         does_not_establish: ["that every submission the ledger received was appended; the chain covers what was appended", "that the head served now equals a head you did not obtain independently; hold one, or read one from a stamped batch"] }), 200, { "cache-control": "no-store" });
     }
     if (p === "/ledger/export.jsonl" && request.method === "GET") {
       const seq = Number((await env.LEDGER.get("seq")) || 0);
       const lines = [];
-      const w = await walkChain((n) => getEntry(env, n), seq, async (e, prev, h) => { lines.push(JSON.stringify(exportRow(e, prev, h))); });
+      const w = await walkChain(await entryGetter(env, seq), seq, async (e, prev, h) => { lines.push(JSON.stringify(exportRow(e, prev, h))); });
       if (!w.ok) lines.push(JSON.stringify({ schema: "jidec-chain-broken-v1", broken_at: w.broken_at, last_linked: w.n }));
       else lines.push(JSON.stringify(await boundHeadRecord(w.n, w.head)));
       return new Response(lines.join("\n") + "\n", { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", ...CORS } });
@@ -1795,11 +2119,14 @@ async function handle(request, env) {
       }
       const dup = await env.LEDGER.get(`hash:${h}`);
       if (dup) return json({ n: Number(dup), url: `${origin}/ledger/${dup}`, dedup: true });
-      const n = Number((await env.LEDGER.get("seq")) || 0) + 1;
-      const entry = { n, work: b.work || null, claim_sha256: h, record_canonical: b.record_canonical, schema: sch.schema, created_at: new Date().toISOString(), ots_status: "unstamped", bitcoin_block: null, block_time: null, stamped_at: null };
-      await env.LEDGER.put(`entry:${n}`, JSON.stringify(entry));
-      await env.LEDGER.put(`hash:${h}`, String(n));
-      await env.LEDGER.put("seq", String(n));
+      // 2026-10-13 (concurrency audit L1). The number is assigned by the sequencer (src/ledger_append.mjs), never by
+      // reading seq here: two overlapping appends used to get the same n and the second overwrote the first.
+      const entry = { n: 0, work: b.work || null, claim_sha256: h, record_canonical: b.record_canonical, schema: sch.schema, created_at: new Date().toISOString(), ots_status: "unstamped", bitcoin_block: null, block_time: null, stamped_at: null };
+      let ap;
+      try { ap = await appendEntry(env, h, entry); }
+      catch (e) { return json({ error: "ledger_append_unavailable", note: "the sequencer did not confirm an entry number, so no number is given here. Try again: if the entry did land, the retry is answered as its dedup.", detail: String(e && e.message || e).slice(0, 200) }, 503); }
+      if (ap.dedup) return json({ n: ap.n, url: `${origin}/ledger/${ap.n}`, dedup: true });
+      const n = ap.n;
       return json({ n, url: `${origin}/ledger/${n}`, schema: sch.schema }, 201);
     }
 
@@ -1841,12 +2168,21 @@ async function handle(request, env) {
     if (p === "/ledger/pending" && request.method === "GET") {
       if (!(await auth(request, env))) return json({ error: "unauthorized" }, 401);
       const seq = Number((await env.LEDGER.get("seq")) || 0);
+      // 2026-12-08 (pending_bulk_v1). This read entry:1..seq one KV get after another. At 460 entries the stamper's step
+      // took 42 to 59 s, and on 2026-12-07 at 15:17 and 16:17 UTC it timed out three times at 60 s: nothing was stamped
+      // or upgraded for two hours. The entries are now read with kvGetMany (100 keys a call, key by key where the binding
+      // cannot answer in bulk), as GET /resume reads them. The answer is the same: the same entries, in the same order,
+      // a missing entry left out, an entry that is not JSON failing the request as before.
+      const keys = [];
+      for (let n = 1; n <= seq; n++) keys.push(`entry:${n}`);
+      const kvP = await kvGetMany(env, keys);
       const out = [];
       for (let n = 1; n <= seq; n++) {
-        const e = await getEntry(env, n);
+        const r = kvP.map.get(`entry:${n}`);
+        const e = r ? JSON.parse(r) : null;
         if (e && e.ots_status !== "confirmed") out.push({ n, claim_sha256: e.claim_sha256, record_canonical: e.record_canonical, ots_status: e.ots_status });
       }
-      return json({ pending: out });
+      return json({ pending: out }, 200, { "x-hs-kv-read": `${kvP.bulk ? "bulk" : "single"}; ops=${1 + kvP.ops}` });
     }
 
     // Machine-readable verification recipe for a v1 entry. Lists exactly what a third party
@@ -1868,17 +2204,24 @@ async function handle(request, env) {
           claim_sha256: e.claim_sha256,
           bitcoin_status: e.ots_status,
           bitcoin_block: e.bitcoin_block,
-          record_kind: sch.schema,
-          scope:
-            "Byte-level integrity and timestamp only. This entry does not declare a jidec-claim-v1 audit, " +
-            "so there is no pinned reference bundle or algorithm commit to recompute. What you can establish " +
-            "here is that these exact bytes existed at or before the anchored time and have not changed.",
+          record_kind: namedRecordSchema(e.record_canonical) || sch.schema,
+          scope: namedRecordSchema(e.record_canonical)
+            ? "Byte-level integrity and timestamp only. This entry is a " + namedRecordSchema(e.record_canonical) +
+              " record, not a jidec-claim-v1 audit, so there is no pinned reference bundle or algorithm commit to " +
+              "recompute. What you can establish here is that these exact bytes existed at or before the anchored " +
+              "time and have not changed; what the record claims, and what it says it does not establish, is written inside it."
+            : "Byte-level integrity and timestamp only. This entry does not declare a jidec-claim-v1 audit, " +
+              "so there is no pinned reference bundle or algorithm commit to recompute. What you can establish " +
+              "here is that these exact bytes existed at or before the anchored time and have not changed.",
           bytes_note:
             "The raw route serves the anchored bytes verbatim as text/plain. Hash exactly what you receive. " +
             "There is no canonicalisation step to apply and none to guess. If an intermediary (a browser view, " +
             "a markdown converter, a summarising fetch tool) re-indents or re-encodes the response before you " +
             "hash it, the digest will not match and the mismatch is the intermediary, not the ledger. " +
             "Pipe curl straight into your hash tool.",
+          // 2026-11-06. anchored_by ("schedule" or "operator") is written beside record_canonical, not inside it, so the
+          // claim hash and the Bitcoin proof say nothing about it. Said here because a reader asked which fields the anchor covers.
+          ...("anchored_by" in e ? { anchored_by: e.anchored_by, anchored_by_note: "anchored_by is entry metadata outside the batch bytes; the anchor does not cover it" } : {}),
           one_liner: `curl -s "${origin}/ledger/${n}?format=raw" | shasum -a 256   # must print ${e.claim_sha256}`,
           recipe: [
             { step: 1, action: "fetch the exact anchored bytes", url: `${origin}/ledger/${n}?format=raw`, verify: `shasum -a 256 => ${e.claim_sha256}` },
@@ -1926,8 +2269,61 @@ async function handle(request, env) {
       // same read shape as GET /paths: newest first, parallel, ceiling 400
       const ns = [];
       for (let n = seq; n >= 1 && ns.length < 400; n--) ns.push(n);
-      const entries = await Promise.all(ns.map((n) => getEntry(env, n).then((e) => [n, e])));
+      // 2026-12-02 (resume_fast_v1): the entries, and then every key the loop below reads, are read in bulk before it.
+      // The keys are derived here exactly as the loop derives them; a key this pass did not foresee is still read on
+      // its own (kvPre). The loop, its order and everything it writes are unchanged.
+      const kvE = await kvGetMany(env, ns.map((n) => `entry:${n}`));
+      const entries = ns.map((n) => { const r = kvE.map.get(`entry:${n}`); return [n, r ? JSON.parse(r) : null]; });
+      const kvKeys = [];
+      for (const [, e] of entries) {
+        if (!e) continue;
+        const wb = asWitnessBatch(e.record_canonical);
+        if (wb) { for (const r of wb.records) if (r && typeof r.sha === "string") kvKeys.push(`wit:anchored:${r.sha.toLowerCase()}`); continue; }
+        let ab = null;
+        try { ab = JSON.parse(e.record_canonical); } catch { ab = null; }
+        if (ab && ab.schema === "nenrin-agreement-batch-v1" && Array.isArray(ab.records))
+          for (const r of ab.records) if (r && typeof r.canonical_sha256 === "string" && r.record_schema !== FURUI_DAY_SCHEMA) kvKeys.push(`agr:anchored:${r.canonical_sha256.toLowerCase()}`);
+      }
+      const kvR = await kvGetMany(env, kvKeys);
+      const kvPre = (k) => (kvR.map.has(k) ? Promise.resolve(kvR.map.get(k)) : env.LEDGER.get(k));
+      // 2026-12-03 (resume_intake_kv_v1): the agreement intake's rows. Their bytes were fetched inside the loop, one
+      // service binding call a row, and Cloudflare allows 32 Worker invocations in one request, each binding call one
+      // of them (Service bindings, Limits): from about the 32nd row naming a host on, the calls threw and the rows were
+      // named intake_bytes_unavailable (fetch_failed) although the intake had them (on 2026-12-02 the busiest host had 8
+      // such rows in the window, so none was lost yet). Where the intake's KV is bound (INTAKE_KV, the namespace its
+      // GET /contract/{sha} and GET /agreement/{sha} read), every row the loop will read is read here first, in bulk, by
+      // the same keys, and answered by the same rule as those routes (intakeAnswerFromKv): no service binding call at
+      // all, except for a row whose KV value the binding would answer otherwise (not text, or a leading U+FEFF, which
+      // Response.text() drops), read through the binding as before. Where it is not bound (the Cloud Run copy), or this
+      // read fails, each row goes through AGREEMENT_INTAKE as before. The rows, their order, their checks and every byte
+      // of the answer are unchanged.
+      const intakePre = new Map();
+      let kvI = null;
+      if (env.INTAKE_KV && typeof env.INTAKE_KV.get === "function") {
+        const want = [];
+        const ihost = epUrl.hostname.toLowerCase();
+        for (const [, e] of entries) {
+          if (!e) continue;
+          let ab = null;
+          try { ab = JSON.parse(e.record_canonical); } catch { ab = null; }
+          if (ab && ab.schema === "nenrin-agreement-batch-v1" && Array.isArray(ab.records)) want.push(...intakeRowsToRead(ab.records, ihost));
+        }
+        const ikeys = [];
+        for (const w of want) ikeys.push(INTAKE_KV_PREFIX[w.kind] + "bytes:" + w.sha, INTAKE_KV_PREFIX[w.kind] + "meta:" + w.sha);
+        try {
+          kvI = await kvGetMany(env, ikeys, env.INTAKE_KV, INTAKE_KV_BULK_KEYS);
+          // a row the KV cannot answer byte for byte as the binding would (intakeAnswerFromKv answers null) is left out
+          // here and goes through AGREEMENT_INTAKE in the loop, as before (2026-12-03)
+          for (const w of want) {
+            const a = intakeAnswerFromKv(kvI.map.get(INTAKE_KV_PREFIX[w.kind] + "bytes:" + w.sha), kvI.map.get(INTAKE_KV_PREFIX[w.kind] + "meta:" + w.sha));
+            if (a) intakePre.set(w.url, a);
+          }
+        } catch { kvI = null; intakePre.clear(); }
+      }
       const measurements = [];
+      const agreements = [];
+      const admissionsSeen = [];
+      const revokedAt = new Map();
       const not_counted = [];
       let out_of_scope = 0;
       const anchoredOf = (e) => Boolean(e.ots_status === "confirmed" && e.bitcoin_block && e.block_time);
@@ -1948,7 +2344,7 @@ async function handle(request, env) {
         if (batch) {
           const anchored = anchoredOf(e);
           const items = await Promise.all(batch.records.map((r, idx) =>
-            (r && typeof r.sha === "string" ? env.LEDGER.get(`wit:anchored:${r.sha.toLowerCase()}`) : Promise.resolve(null))
+            (r && typeof r.sha === "string" ? kvPre(`wit:anchored:${r.sha.toLowerCase()}`) : Promise.resolve(null))
               .then((raw) => { let a = null; try { a = raw ? JSON.parse(raw) : null; } catch { a = null; } return [r, idx, a]; })));
           for (const [r, idx, a] of items) {
             const sha = r && typeof r.sha === "string" ? r.sha.toLowerCase() : null;
@@ -1971,6 +2367,83 @@ async function handle(request, env) {
             });
           }
           continue;
+        }
+        // (a2) an agreement batch (nenrin-agreement-batch-v1, 2026-11-02): the agreements a party on this endpoint's host signed.
+        //      The same two hops as (a): sha256(stored bytes) == the sha the batch lists, and the batch is the anchored entry.
+        //      Admissions, revocations and furui-check-day records in the same pool are not agreements and are skipped.
+        {
+          let ab = null;
+          try { ab = JSON.parse(e.record_canonical); } catch { ab = null; }
+          if (ab && ab.schema === "nenrin-agreement-batch-v1" && Array.isArray(ab.records)) {
+            const host = epUrl.hostname.toLowerCase();
+            const skip = new Set(["a2a-admission-v0", "a2a-revocation-v0", FURUI_DAY_SCHEMA]);
+            const rows = ab.records.map((r, idx) => [r, idx]).filter(([r]) => r && typeof r.canonical_sha256 === "string" && !skip.has(r.record_schema));
+            const items = await Promise.all(rows.map(([r, idx]) => kvPre(`agr:anchored:${r.canonical_sha256.toLowerCase()}`)
+              .then((raw) => { let a = null; try { a = raw ? JSON.parse(raw) : null; } catch { a = null; } return [r, idx, a]; })));
+            for (const [r, idx, a] of items) {
+              const sha = r.canonical_sha256.toLowerCase();
+              const st = a && a.stored;
+              const aurl = `${origin}/agreement/${sha}`;
+              let rec = null;
+              try { rec = st && typeof st.record_canonical === "string" ? JSON.parse(st.record_canonical) : null; } catch { rec = null; }
+              const doms = rec && Array.isArray(rec.parties) ? rec.parties.map((x) => {
+                if (!x || typeof x !== "object") return null;
+                if (typeof x.domain === "string") return x.domain.toLowerCase();
+                try { return new URL(x.key_url).hostname.toLowerCase(); } catch { return null; }
+              }).filter(Boolean) : [];
+              if (!doms.some((d) => host === d || host.endsWith("." + d))) continue;
+              if ((await sha256hex(st.record_canonical)).toLowerCase() !== sha) { not_counted.push({ n, record_sha256: sha, why: "agreement_bytes_do_not_hash_to_the_listed_sha", url: aurl }); continue; }
+              // 2026-12-02: listed only when the verifier's stored report says key_urls_checked true (resume-v1/attribution.mjs)
+              if (!reportAttributes(st)) { not_counted.push({ n, record_sha256: sha, why: ATTRIBUTION_WITHHELD, detail: ATTRIBUTION_DETAIL_REPORT, kind: "agreement", url: aurl }); continue; }
+              // 2026-12-03: nor when it rests on a key made from a public label (resume-v1/attribution.mjs); intake 0.2.2
+              // refuses such a record, and this keeps one stored before it out of agreements[]
+              if (restsOnPublicLabelKey(rec)) { not_counted.push({ n, record_sha256: sha, why: ATTRIBUTION_WITHHELD, detail: ATTRIBUTION_DETAIL_PUBLIC_LABEL, kind: "agreement", url: aurl }); continue; }
+              if (!anchoredOf(e)) { not_counted.push({ n, record_sha256: sha, ots_status: e.ots_status || "unstamped", why: anchorWhy(e), kind: "agreement", url: aurl }); continue; }
+              agreements.push({ record_sha256: sha, source_ledger_n: n, _k: [n, idx] });
+            }
+            // (a2b) 2026-11-03: rows the agreement intake wrote ({sha, kind, parties, bytes_url}). Their bytes are at the intake,
+            //      read through the AGREEMENT_INTAKE service binding; a contract is checked by its contract_sha256. A row that
+            //      cannot be checked is named in not_counted. The rows above (canonical_sha256) are read exactly as before.
+            {
+              const ir = await intakeAgreementRows(ab.records, { n, host, anchored: anchoredOf(e), anchorWhy: anchorWhy(e), otsStatus: e.ots_status || "unstamped",
+                fetchBytes: (u) => (intakePre.has(u) ? Promise.resolve(intakePre.get(u)) : intakeBytes(env, u)), sha256hex });
+              agreements.push(...ir.lines);
+              not_counted.push(...ir.not_counted);
+            }
+            // (a3) admissions (2026-11-02, only on the relying party's own Résumé): the a2a-admission-v0 rows whose relying party is on
+            //      this endpoint's host (or its parent domain), with the same two hops as the agreements. Revocations are read
+            //      only to mark an admission whose contract a principal revoked in a later anchored entry (revoked: true).
+            const arows = ab.records.map((r, idx) => [r, idx]).filter(([r]) => r && typeof r.canonical_sha256 === "string"
+              && (r.record_schema === "a2a-admission-v0" || r.record_schema === "a2a-revocation-v0"));
+            const aitems = await Promise.all(arows.map(([r, idx]) => kvPre(`agr:anchored:${r.canonical_sha256.toLowerCase()}`)
+              .then((raw) => { let a = null; try { a = raw ? JSON.parse(raw) : null; } catch { a = null; } return [r, idx, a]; })));
+            for (const [r, idx, a] of aitems) {
+              const sha = r.canonical_sha256.toLowerCase();
+              const st = a && a.stored;
+              let rec = null;
+              try { rec = st && typeof st.record_canonical === "string" ? JSON.parse(st.record_canonical) : null; } catch { rec = null; }
+              if (!rec || typeof rec !== "object" || rec.schema !== r.record_schema) continue;
+              if (r.record_schema === "a2a-revocation-v0") {
+                const cs = rec.contract_ref && typeof rec.contract_ref.contract_sha256 === "string" ? rec.contract_ref.contract_sha256.toLowerCase() : null;
+                if (!cs || !anchoredOf(e) || (await sha256hex(st.record_canonical)).toLowerCase() !== sha) continue;
+                if (!revokedAt.has(cs)) revokedAt.set(cs, []);
+                revokedAt.get(cs).push(n);
+                continue;
+              }
+              const rp = rec.relying_party && typeof rec.relying_party.domain === "string" ? rec.relying_party.domain.toLowerCase() : null;
+              if (!rp || !(host === rp || host.endsWith("." + rp))) continue;
+              const durl = `${origin}/admission/${sha}`;
+              if ((await sha256hex(st.record_canonical)).toLowerCase() !== sha) { not_counted.push({ n, record_sha256: sha, why: "admission_bytes_do_not_hash_to_the_listed_sha", kind: "admission", url: durl }); continue; }
+              if (!anchoredOf(e)) { not_counted.push({ n, record_sha256: sha, ots_status: e.ots_status || "unstamped", why: anchorWhy(e), kind: "admission", url: durl }); continue; }
+              const v04 = rec.rules && typeof rec.rules === "object" && rec.rules.version === "0.4";
+              const cb = v04 && rec.content && typeof rec.content === "object" && !Array.isArray(rec.content) ? rec.content : null;
+              admissionsSeen.push({ record_sha256: sha, source_ledger_n: n, decision: rec.decision,
+                content: cb ? { checked: cb.checked, decision: cb.decision, marks: cb.marks, rules_sha256: cb.rules_sha256 } : null,
+                _contract: rec.contract_ref && typeof rec.contract_ref.contract_sha256 === "string" ? rec.contract_ref.contract_sha256.toLowerCase() : null,
+                _url: durl, _k: [n, idx] });
+            }
+            continue;
+          }
         }
         // (b) a witness walk anchored as its own entry (per-record path).
         const obj = asPathV1(e.record_canonical);
@@ -2005,11 +2478,26 @@ async function handle(request, env) {
       // ascending ledger entry, then batch order: an order a third party can reproduce
       measurements.sort((x, y) => (x._k[0] - y._k[0]) || (x._k[1] - y._k[1]));
       for (const m of measurements) delete m._k;
+      agreements.sort((x, y) => (x._k[0] - y._k[0]) || (x._k[1] - y._k[1]));
+      for (const a of agreements) delete a._k;
+      // an admission line carries closed fields only; one that would not (the intake checks the shape, so this is a
+      // second lock) is named in not_counted instead of failing the whole resume
+      const admissions = [];
+      admissionsSeen.sort((x, y) => (x._k[0] - y._k[0]) || (x._k[1] - y._k[1]));
+      for (const a of admissionsSeen) {
+        const line = { record_sha256: a.record_sha256, source_ledger_n: a.source_ledger_n, decision: a.decision, content: a.content,
+          revoked: Boolean(a._contract && (revokedAt.get(a._contract) || []).some((rn) => rn > a.source_ledger_n)) };
+        try { resumeAdmissionLine(line); admissions.push(line); }
+        catch (err) {
+          if (!(err instanceof ResumeReject)) throw err;
+          not_counted.push({ n: a.source_ledger_n, record_sha256: a.record_sha256, why: "admission_fields_not_closed", detail: err.code, kind: "admission", url: a._url });
+        }
+      }
       const evaluated_at = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
       let resume;
       try {
         resume = await assembleResumeV1(epOrigin, ep, `${epOrigin}/.well-known/agent-card.json`, measurements,
-          { sha256Hex: sha256hex, now: evaluated_at, period_days: 30 });
+          { sha256Hex: sha256hex, now: evaluated_at, period_days: 30, agreements, admissions });
       } catch (err) {
         if (err instanceof ResumeReject)
           return json({ error: "resume_refused", code: err.code, why: err.why, endpoint: ep,
@@ -2038,7 +2526,12 @@ async function handle(request, env) {
         return json(_ts);
       }
       if (url.searchParams.get("format") === "md" || wantsMarkdown(request)) return md(resumeMarkdown(envelope, origin));
-      return json(envelope);
+      // how this answer's KV was read (bulk, or key by key) and in how many calls before subject_responses: a header, so
+      // that the body, and resume_sha256 with it, are byte for byte what they were
+      // 2026-12-03: and how the agreement intake's rows were read: from its KV (kv-bulk or kv-single, in how many calls,
+      // for how many rows) or through the service binding (binding)
+      return json(envelope, 200, { "x-hs-kv-read": `${kvE.bulk && kvR.bulk ? "bulk" : "single"}; ops=${1 + kvE.ops + kvR.ops}`,
+        "x-hs-intake-read": kvI ? `${kvI.bulk ? "kv-bulk" : "kv-single"}; ops=${kvI.ops}; rows=${intakePre.size}` : "binding" });
     }
 
     // --- Paths (Phase 3, jidec-path-v1). Read endpoints are public; replay is host-allowlisted. ---
@@ -2246,7 +2739,7 @@ async function anchorWitnessPool(env, origin, trigger) {
   // jidec-chain-v1 (2026-09-28): the batch carries the ledger head as it stands before the batch is appended,
   // so the head is inside bytes that get stamped to Bitcoin. A broken chain is written as such, not hidden.
   const seqNow = Number((await env.LEDGER.get("seq")) || 0);
-  const w = await walkChain((n) => getEntry(env, n), seqNow);
+  const w = await walkChain(await entryGetter(env, seqNow), seqNow);
   const batch = {
     schema: "nenrin-witness-batch-v1",
     anchored_at: new Date().toISOString(),
@@ -2266,12 +2759,12 @@ async function anchorWitnessPool(env, origin, trigger) {
   const h = (await sha256hex(canonical)).toLowerCase();
   const dup = await env.LEDGER.get(`hash:${h}`);
   if (dup) return { status: 200, body: { n: Number(dup), url: `${origin}/ledger/${dup}`, dedup: true } };
-  const n = Number((await env.LEDGER.get("seq")) || 0) + 1;
-  const entry = { n, work: `NENRIN witness batch (${items.length} records)`, claim_sha256: h, record_canonical: canonical, schema: "v0-plain", created_at: new Date().toISOString(), ots_status: "unstamped", bitcoin_block: null, block_time: null, stamped_at: null };
+  const entry = { n: 0, work: `NENRIN witness batch (${items.length} records)`, claim_sha256: h, record_canonical: canonical, schema: "v0-plain", created_at: new Date().toISOString(), ots_status: "unstamped", bitcoin_block: null, block_time: null, stamped_at: null };
   entry.anchored_by = trigger; // "schedule" (daily cron) or "operator" (manual POST). Outside record_canonical, so the hash is unaffected.
-  await env.LEDGER.put(`entry:${n}`, JSON.stringify(entry));
-  await env.LEDGER.put(`hash:${h}`, String(n));
-  await env.LEDGER.put("seq", String(n));
+  // 2026-10-13 (concurrency audit L1): the sequencer assigns n; a batch that loses the race to an identical batch is a dedup.
+  const ap = await appendEntry(env, h, entry);
+  if (ap.dedup) return { status: 200, body: { n: ap.n, url: `${origin}/ledger/${ap.n}`, dedup: true } };
+  const n = ap.n;
   for (const s of items) {
     await env.LEDGER.put(`wit:anchored:${s.sha}`, JSON.stringify({ n, stored: s }));
     await env.LEDGER.delete(`wit:pending:${s.sha}`);
@@ -2286,15 +2779,37 @@ async function anchorWitnessPool(env, origin, trigger) {
 // everything before it. An idle day after a checkpoint writes nothing, so the ledger does not grow on its own.
 // A broken chain is not stamped as if it were whole; it is reported and skipped.
 const HEAD_CHECKPOINT_SCHEMA = "nenrin-head-checkpoint-v1";
+// 2026-11-27. The range comes from the larger of the KV seq and the sequencer's own count (src/ledger_append.mjs,
+// sequencerSeq): the KV seq this isolate reads can be the value it read before the run's first append, so the
+// checkpoint trailed the entries its own run wrote. Entries the sequencer has handed out but this isolate cannot read
+// yet are waited for (CHECKPOINT_TRIES reads, CHECKPOINT_WAIT_MS apart; env.LEDGER_CHECKPOINT_WAIT_MS only in tests).
+// If they are still not readable, the checkpoint states the head of the entries it could read, which is true, and
+// says which ones it could not. A hole at or below the KV seq is a hole in the ledger and is not stamped, as before.
+const CHECKPOINT_TRIES = 4;
+const CHECKPOINT_WAIT_MS = 20000;
+// Served on GET /health as "checkpoint_range", so a reader can tell this build is live (the sequencer mark stays).
+const CHECKPOINT_RANGE = "sequencer-count-20261127";
 async function headCheckpoint(env, origin, trigger) {
-  const seq = Number((await env.LEDGER.get("seq")) || 0);
+  const kvSeq = Number((await env.LEDGER.get("seq")) || 0);
+  const doSeq = await sequencerSeq(env);
+  const seq = Math.max(kvSeq, doSeq || 0);
   if (!seq) return { status: 200, body: { ok: true, written: false, note: "empty ledger" } };
-  const last = await getEntry(env, seq);
+  const waitMs = Number.isSafeInteger(Number(env.LEDGER_CHECKPOINT_WAIT_MS)) && Number(env.LEDGER_CHECKPOINT_WAIT_MS) >= 0 ? Number(env.LEDGER_CHECKPOINT_WAIT_MS) : CHECKPOINT_WAIT_MS;
+  let w = null;
+  for (let i = 0; i < CHECKPOINT_TRIES; i++) {
+    w = await walkChain(await entryGetter(env, seq), seq);
+    if (w.ok || w.broken_at <= kvSeq) break;
+    if (i + 1 < CHECKPOINT_TRIES) await new Promise((r) => setTimeout(r, waitMs));
+  }
+  if (!w.ok && w.broken_at <= kvSeq) return { status: 200, body: { ok: false, written: false, broken_at: w.broken_at, note: "chain broken; a broken head is not stamped as whole" } };
+  const unread = w.ok ? null : { from: w.broken_at, to: seq };
+  const top = w.n;
+  if (!top) return { status: 200, body: { ok: false, written: false, unread, note: "no entry of the ledger could be read" } };
+  const last = await getEntry(env, top);
   let lastSchema = null;
   try { lastSchema = last && last.record_canonical ? JSON.parse(last.record_canonical).schema : null; } catch (_e) { lastSchema = null; }
-  if (lastSchema === HEAD_CHECKPOINT_SCHEMA) return { status: 200, body: { ok: true, written: false, note: "the last entry is already a head checkpoint" } };
-  const w = await walkChain((n) => getEntry(env, n), seq);
-  if (!w.ok) return { status: 200, body: { ok: false, written: false, broken_at: w.broken_at, note: "chain broken; a broken head is not stamped as whole" } };
+  if (lastSchema === HEAD_CHECKPOINT_SCHEMA && !unread) return { status: 200, body: { ok: true, written: false, note: "the last entry is already a head checkpoint" } };
+  if (lastSchema === HEAD_CHECKPOINT_SCHEMA) return { status: 200, body: { ok: false, written: false, unread, note: "the readable entries end in a head checkpoint and the newer ones cannot be read yet; nothing new to stamp" } };
   const rec = {
     schema: HEAD_CHECKPOINT_SCHEMA,
     anchored_at: new Date().toISOString(),
@@ -2305,13 +2820,14 @@ async function headCheckpoint(env, origin, trigger) {
   const h = (await sha256hex(canonical)).toLowerCase();
   const dup = await env.LEDGER.get(`hash:${h}`);
   if (dup) return { status: 200, body: { ok: true, written: false, n: Number(dup), dedup: true } };
-  const n = seq + 1;
-  const entry = { n, work: `NENRIN head checkpoint (entries 1..${w.n})`, claim_sha256: h, record_canonical: canonical, schema: "v0-plain", created_at: new Date().toISOString(), ots_status: "unstamped", bitcoin_block: null, block_time: null, stamped_at: null };
+  // 2026-10-13 (concurrency audit L1): n comes from the sequencer. It is seq + 1 unless another append landed after the
+  // walk above; the checkpoint still states the head of 1..w.n, which is true, and its work line says which entries.
+  const entry = { n: 0, work: `NENRIN head checkpoint (entries 1..${w.n})`, claim_sha256: h, record_canonical: canonical, schema: "v0-plain", created_at: new Date().toISOString(), ots_status: "unstamped", bitcoin_block: null, block_time: null, stamped_at: null };
   entry.anchored_by = trigger;
-  await env.LEDGER.put(`entry:${n}`, JSON.stringify(entry));
-  await env.LEDGER.put(`hash:${h}`, String(n));
-  await env.LEDGER.put("seq", String(n));
-  return { status: 201, body: { ok: true, written: true, n, url: `${origin}/ledger/${n}`, head_of: w.n } };
+  const ap = await appendEntry(env, h, entry);
+  if (ap.dedup) return { status: 200, body: { ok: true, written: false, n: ap.n, dedup: true } };
+  const n = ap.n;
+  return { status: 201, body: { ok: true, written: true, n, url: `${origin}/ledger/${n}`, head_of: w.n, seq_kv: kvSeq, seq_sequencer: doSeq, unread } };
 }
 
 // Agreement pool batch and anchor (boundary 2.4), mirroring anchorWitnessPool. Bundles the
@@ -2331,12 +2847,11 @@ async function anchorAgreementPool(env, origin, trigger) {
   const h = (await sha256hex(canonical)).toLowerCase();
   const dup = await env.LEDGER.get(`hash:${h}`);
   if (dup) return { status: 200, body: { n: Number(dup), url: `${origin}/ledger/${dup}`, dedup: true } };
-  const n = Number((await env.LEDGER.get("seq")) || 0) + 1;
-  const entry = { n, work: `NENRIN agreement batch (${items.length} records)`, claim_sha256: h, record_canonical: canonical, schema: "v0-plain", created_at: new Date().toISOString(), ots_status: "unstamped", bitcoin_block: null, block_time: null, stamped_at: null };
+  const entry = { n: 0, work: `NENRIN agreement batch (${items.length} records)`, claim_sha256: h, record_canonical: canonical, schema: "v0-plain", created_at: new Date().toISOString(), ots_status: "unstamped", bitcoin_block: null, block_time: null, stamped_at: null };
   entry.anchored_by = trigger;
-  await env.LEDGER.put(`entry:${n}`, JSON.stringify(entry));
-  await env.LEDGER.put(`hash:${h}`, String(n));
-  await env.LEDGER.put("seq", String(n));
+  const ap = await appendEntry(env, h, entry);   // 2026-10-13 (concurrency audit L1)
+  if (ap.dedup) return { status: 200, body: { n: ap.n, url: `${origin}/ledger/${ap.n}`, dedup: true } };
+  const n = ap.n;
   for (const s of items) {
     await env.LEDGER.put(`agr:anchored:${s.canonical_sha256}`, JSON.stringify({ n, stored: s }));
     await env.LEDGER.delete(`agr:pending:${s.canonical_sha256}`);
@@ -2344,9 +2859,116 @@ async function anchorAgreementPool(env, origin, trigger) {
   return { status: 201, body: { n, url: `${origin}/ledger/${n}`, anchored: items.length, trigger, note: "the batch anchor covers every record listed in it; the Bitcoin stamp follows on the operator's stamping run" } };
 }
 
+// FuruiDayIntake (baton5, 2026-11-02): the runner's way in, as a named entrypoint for a service binding (the runner's
+// wrangler.toml: services LEDGER, service hs-ledger, entrypoint FuruiDayIntake; it calls env.LEDGER.submit(text)).
+// A named entrypoint has no public URL: the public route and workers.dev reach only the default export below. So the
+// runner's day record never goes through the public POST /furui-check-day and is not counted in its caps (50 a day,
+// 10 a day per network), and nothing on the public path has to guess whether a request is internal. Every check of the
+// public path still runs (canonical bytes, shape, the key this ledger serves, the signature, one record a day).
+export class FuruiDayIntake extends WorkerEntrypoint {
+  async submit(recordCanonical) {
+    if (typeof recordCanonical !== "string") return { status: 400, body: { error: "record_canonical (string) required" } };
+    const origin = "https://ledger.horizonshield.dev";
+    const request = new Request(origin + "/furui-check-day", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ record_canonical: recordCanonical }) });
+    const out = await handleFuruiDayIntake(request, { keysDoc: FURUI_CHECK_KEYS, ledgerKeyUrl: origin + FURUI_KEYS_PATH, store: agreementStore(this.env),
+      now: () => new Date().toISOString(), origin });
+    return { status: out.status, body: out.body };
+  }
+}
+
+// The root's page for browsers and crawlers (2026-11-07). GET / answers JSON, and a crawler that reads it as a web page
+// finds no title. Only a request whose Accept header prefers text/html gets the same JSON as a small HTML page (a title,
+// the JSON shown as it is, a link to the JSON); every other request gets the JSON bytes as before. Both carry
+// Vary: Accept. The rule, with q values parsed (a missing q is 1, an unreadable q counts as 0, wildcards count for neither):
+// HTML only when text/html is listed with q > 0, and, if application/json is also listed with q > 0, html's q is at
+// least json's and text/html comes first. No Accept, */* alone, application/json first, or ?format=json: JSON.
+function acceptPrefersHtml(accept) {
+  let html = null, json = null;
+  String(accept || "").split(",").forEach((part, i) => {
+    const bits = part.split(";").map((s) => s.trim());
+    const type = bits[0].toLowerCase();
+    if (type !== "text/html" && type !== "application/json") return;
+    let q = 1;
+    for (const b of bits.slice(1)) {
+      const m = /^q\s*=\s*(.*)$/i.exec(b);
+      if (m) { q = /^(0(\.\d{0,3})?|1(\.0{0,3})?)$/.test(m[1]) ? Number(m[1]) : 0; break; }
+    }
+    if (q <= 0) return;
+    if (type === "text/html") html = html ? { q: Math.max(html.q, q), i: html.i } : { q, i };
+    else json = json ? { q: Math.max(json.q, q), i: json.i } : { q, i };
+  });
+  if (!html) return false;
+  if (!json) return true;
+  return html.q >= json.q && html.i < json.i;
+}
+
+// 2026-11-13: a crawler does not always ask for text/html. Bing's URL inspection fetched / three times in four minutes
+// and got the page once and the JSON twice, so "Missing Title Tag" stayed. A request whose Accept names none of
+// text/html, a JSON type or text/event-stream (no Accept, an empty one, */*, text/*) now also gets the page when it comes
+// from a browser or a crawler: a User-Agent that starts with Mozilla/ or names a bot, a crawler, a spider or a preview,
+// and no Sec-Fetch-Mode other than navigate (a script's fetch in a browser says cors or same-origin and keeps the JSON).
+// curl, Python, Node, Go and MCP clients send no such User-Agent, or name JSON, and get the JSON bytes as before.
+// An Accept that names text/html is decided by acceptPrefersHtml alone, as before. Both answers carry
+// Vary: Accept, User-Agent, Sec-Fetch-Mode.
+// 2026-11-14: "bot" is matched as a word ending (bingbot, Googlebot, DuckDuckBot), not anywhere: "robotics" and
+// "Botocore" are not crawlers. Some programs start their User-Agent with Mozilla/ or name a bot: PowerShell, the AWS
+// SDK (Boto3, Botocore), an uptime monitor and python-requests keep the JSON whatever else their User-Agent says.
+const ROOT_PAGE_UA = /^mozilla\/|[a-z]*bot\b|crawl|spider|slurp|preview/i;
+const ROOT_PAGE_UA_PROGRAM = /powershell|botocore|boto3|uptimerobot|python-requests/i;
+function acceptNamesHtmlOrMachine(accept) {
+  return String(accept || "").split(",").some((part) => {
+    const type = part.split(";")[0].trim().toLowerCase();
+    return type === "text/html" || type === "text/event-stream" || type.includes("json");
+  });
+}
+function rootWantsHtml(request, url) {
+  if (url.searchParams.get("format") === "json") return false;
+  const accept = request.headers.get("accept");
+  if (acceptPrefersHtml(accept)) return true;
+  if (acceptNamesHtmlOrMachine(accept)) return false;
+  const mode = (request.headers.get("sec-fetch-mode") || "").trim().toLowerCase();
+  if (mode && mode !== "navigate") return false;
+  const ua = request.headers.get("user-agent") || "";
+  return ROOT_PAGE_UA.test(ua) && !ROOT_PAGE_UA_PROGRAM.test(ua);
+}
+
+async function rootFace(request, res) {
+  const url = new URL(request.url);
+  const p = url.pathname.replace(/\/+$/, "") || "/";
+  if (p !== "/" || (request.method !== "GET" && request.method !== "HEAD") || !res || res.status !== 200) return res;
+  const headers = new Headers(res.headers);
+  headers.append("vary", "Accept, User-Agent, Sec-Fetch-Mode");
+  if (!rootWantsHtml(request, url))
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  const body = await res.text();
+  const page = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hs-ledger: JIDEC public ledger, anchored to Bitcoin</title>
+<meta name="description" content="The JIDEC public ledger of HORIZON SHIELD: append-only hash claims, each anchored to Bitcoin via OpenTimestamps and recomputable by anyone.">
+<link rel="alternate" type="application/json" href="/?format=json">
+<style>body{margin:0;padding:24px 16px;background:#0b0b0f;color:#e8e8ee;font:15px/1.6 -apple-system,"Helvetica Neue",Arial,sans-serif}main{max-width:960px;margin:0 auto}h1{font-size:22px;margin:0 0 8px}a{color:#7b7bff}pre{font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #33334a;padding-top:12px}.k{font:12px ui-monospace,Menlo,monospace;color:#9a9ab0;text-transform:uppercase;letter-spacing:.08em}</style>
+</head>
+<body>
+<main>
+<div class="k">hs-ledger / ledger.horizonshield.dev</div>
+<h1>JIDEC public ledger, anchored to Bitcoin via OpenTimestamps</h1>
+<p>This is the service document of the ledger, the same content that <code>GET /</code> returns as JSON to clients that ask for JSON. Machine-readable: <a href="/?format=json">/?format=json</a> (or send <code>Accept: application/json</code>). Entries: <a href="/ledger">/ledger</a>.</p>
+<pre>${esc(body)}</pre>
+</main>
+</body>
+</html>
+`;
+  headers.set("content-type", "text/html; charset=utf-8");
+  headers.delete("content-length");
+  return new Response(request.method === "HEAD" ? null : page, { status: 200, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
-    const res = await handle(request, env);
+    const res = await rootFace(request, await handle(request, env));
     noteSubmitterNetwork(env, ctx, request);
     // 実測は応答を返す**前**に1点書く。writeDataPoint は待たない呼び出しなので
     // 遅延は増えない。noteHit の中は全部 try で囲ってあり、ここは throw しない。
@@ -2395,6 +3017,12 @@ export default {
       console.log("slot watch:", JSON.stringify(rw));
     } catch (e) {
       console.log("slot watch failed:", String(e && e.message || e));
+    }
+    try {
+      const rl = await copySlotLog(env);
+      console.log("slot log copy:", JSON.stringify(rl));
+    } catch (e) {
+      console.log("slot log copy failed:", String(e && e.message || e));
     }
     try {
       const rs = await anchorSlotWitnessPool(env, "https://ledger.horizonshield.dev", "schedule");

@@ -59,8 +59,10 @@ async function bump(env, name, t = Date.now()) {
   try {
     if (!EVENTS.includes(name)) return;
     const key = `stats:${utcDay(t)}`;
-    let cur = {};
-    try { cur = JSON.parse((await env.US_ORDERS.get(key)) || "{}") || {}; } catch { cur = {}; }
+    // 2026-10-13. A failed read skips this count. It used to become {} and the put below then replaced the
+    // day's counts with this one event.
+    const cur = await readStatsRow(env, utcDay(t));
+    if (cur === null) return;
     cur[name] = (Number(cur[name]) || 0) + 1;
     await env.US_ORDERS.put(key, JSON.stringify(cur), { expirationTtl: 400 * 86400 });
   } catch { /* counting never blocks */ }
@@ -221,12 +223,18 @@ export async function handleTeardown(request, env, deps = {}) {
 
   const chosen = String(form.get("trade") || "");
   const tk = Object.prototype.hasOwnProperty.call(TRADES, chosen) && chosen !== "other" ? chosen : tradeKey((ex.doc && ex.doc.trade) || chosen);
-  let wage = null, loading = null;
+  let wage = null, loading = null, wageFailed = false;
   if (geo && geo.ok) {
     loading = LOADING_BY_STATE[geo.state] || null;
-    try { wage = await wagesFor(env, geo, (TRADES[tk] || TRADES.other).occupations[0]); } catch { wage = null; }
+    // 2026-10-13 (#13). A failed lookup is not "no public wage for this trade in your area": the page said exactly
+    // that when the public data service could not be reached. The teardown now says the reference is unavailable.
+    try { wage = await wagesFor(env, geo, (TRADES[tk] || TRADES.other).occupations[0]); } catch { wage = null; wageFailed = true; }
   }
   const t = buildTeardown(ex, { tk, geo, wage, loading });
+  if (wageFailed) {
+    t.reference_unavailable = true;
+    t.reference_note = "The public wage data could not be fetched just now, so this teardown has no wage reference. This is not a finding that no public wage exists for the trade in your area. Run it again in a few minutes to see it.";
+  }
   if (t.reference) t.reference.sources = t.reference.sources.map((id) => ({ id, title: sourceTitles([id])[id] || id, url: sourceUrls([id])[id] || null }));
   const id = newId();
   const claim = crypto.randomUUID();
@@ -258,20 +266,73 @@ export async function handleBoardSubmit(request, env) {
 let _boardCache = { at: 0, cards: null };
 export function boardCacheClear() { _boardCache = { at: 0, cards: null }; }
 
+// 2026-10-13. Reads board_index: an array when read (an absent key is []), null when the KV read threw or the
+// value would not parse. Before this, a failure became [], which readBoard cached for 30 s as an empty board and
+// the publish route wrote back as a one-card index.
+async function readBoardIndex(env) {
+  let raw;
+  try { raw = await env.US_ORDERS.get("board_index"); } catch { return null; }
+  if (raw == null) return [];
+  try { const ids = JSON.parse(raw); return Array.isArray(ids) ? ids : null; } catch { return null; }
+}
+
+// 2026-10-13 (concurrency audit U5). The board is the set of board:<id> keys, found by list(), not a shared index.
+// Two publishes at the same moment both read board_index, each wrote it back with its own card in front, and one card
+// dropped off the index (its board:<id> value stayed, unreachable). A publish now writes only its own key, with
+// published_at in the metadata. The old board_index value is still read and laid under the listed keys (cards published
+// before this change, and a card the old race dropped, both show); it is never rewritten.
+export const BOARD_INDEX = "per-key-20261013";
+const BOARD_PREFIX = "board:";   // board_pending:* and board_index do not share this prefix
+// [{ id, published_at }] from the key metadata (published_at "" when a key has none).
+async function listBoardIds(env) {
+  const ids = [];
+  let cursor;
+  do {
+    const page = await env.US_ORDERS.list({ prefix: BOARD_PREFIX, cursor, limit: 1000 });
+    for (const k of page.keys) ids.push({ id: k.name.slice(BOARD_PREFIX.length), published_at: String((k.metadata && k.metadata.published_at) || "") });
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return ids;
+}
+
+// 2026-10-13. Throws when the index, the key list or a card cannot be read from KV; nothing is cached then. A card
+// that reads but will not parse is still skipped, as before. Same shape and order as before: newest first (published_at,
+// which every published card carries), the old index's own order breaking ties, 200 cards at most.
 export async function readBoard(env) {
   if (_boardCache.cards && Date.now() - _boardCache.at < 30000) return _boardCache.cards;
-  let ids = [];
-  try { ids = JSON.parse((await env.US_ORDERS.get("board_index")) || "[]"); } catch { ids = []; }
-  const cards = (await Promise.all(ids.slice(0, 200).map(async (id) => { try { return JSON.parse((await env.US_ORDERS.get(`board:${id}`)) || "null"); } catch { return null; } }))).filter(Boolean);
-  _boardCache = { at: Date.now(), cards };
-  return cards;
+  const indexIds = await readBoardIndex(env);
+  if (indexIds === null) throw new Error("board_index could not be read");
+  let keyed;
+  try { keyed = await listBoardIds(env); } catch { throw new Error("board keys could not be read"); }
+  const pos = new Map(indexIds.map((id, i) => [id, i]));
+  // Read only what can be shown: the 200 newest keyed cards by their metadata, plus every card of the old index (that
+  // list is fixed since 2026-10-13 and was itself the whole board). Not every board:* key (that grows without bound).
+  const newestKeyed = keyed.filter((k) => k.published_at).sort((a, b) => (a.published_at < b.published_at ? 1 : a.published_at > b.published_at ? -1 : 0)).slice(0, 200).map((k) => k.id);
+  const unstamped = keyed.filter((k) => !k.published_at).map((k) => k.id);
+  const ids = [...new Set([...newestKeyed, ...unstamped, ...indexIds])];
+  const cards = (await Promise.all(ids.map(async (id) => {
+    let raw;
+    try { raw = await env.US_ORDERS.get(`${BOARD_PREFIX}${id}`); } catch { throw new Error("board card could not be read"); }
+    try { const c = JSON.parse(raw || "null"); return c && typeof c === "object" ? (c.id ? c : { id, ...c }) : null; } catch { return null; }
+  }))).filter(Boolean);
+  const at = (c) => String(c.published_at || "");
+  const where = (c) => (pos.has(c.id) ? pos.get(c.id) : Number.MAX_SAFE_INTEGER);
+  cards.sort((a, b) => (at(a) < at(b) ? 1 : at(a) > at(b) ? -1 : where(a) - where(b)));
+  const shown = cards.slice(0, 200);
+  _boardCache = { at: Date.now(), cards: shown };
+  return shown;
 }
 
 export async function handleBoard(request, env) {
   const h = cors(env, request, "GET, OPTIONS");
   const url = new URL(request.url);
   const one = url.searchParams.get("id");
-  const cards = await readBoard(env);
+  let cards;
+  try { cards = await readBoard(env); }
+  catch {
+    // 2026-10-13. A failed read is not an empty board and not a missing card.
+    return json({ ok: false, error: "board_unavailable", note: "The board could not be read just now. This is a read failure, not an empty board." }, 503, { ...h, "cache-control": "no-store" });
+  }
   if (one) { const c = cards.find((x) => x.id === one); return c ? json({ ok: true, card: c }, 200, h) : json({ ok: false, error: "not found" }, 404, h); }
   return json({ ok: true, cards }, 200, { ...h, "cache-control": "public, max-age=30" });
 }
@@ -307,12 +368,11 @@ export async function handleBoardReview(request, env, id, action) {
     await env.US_ORDERS.put(`board_pending:${id}`, JSON.stringify(rec), { expirationTtl: 7 * 86400 });
     return html(`<p style="font:16px sans-serif;margin:24px">載せない: ${esc(id)}</p>`);
   }
+  // 2026-10-13 (U5). The card is its own key, with published_at in the metadata; the board lists board:* and no longer
+  // keeps a shared index, so a publish reads and writes nothing shared. (The guard of the same day that read
+  // board_index before writing it is gone with the write; the old value is only read, by readBoard.)
   const card = { id, ...rec.card, published_at: new Date().toISOString() };
-  await env.US_ORDERS.put(`board:${id}`, JSON.stringify(card));
-  let ids = [];
-  try { ids = JSON.parse((await env.US_ORDERS.get("board_index")) || "[]"); } catch { ids = []; }
-  if (!ids.includes(id)) ids.unshift(id);
-  await env.US_ORDERS.put("board_index", JSON.stringify(ids.slice(0, 1000)));
+  await env.US_ORDERS.put(`${BOARD_PREFIX}${id}`, JSON.stringify(card), { metadata: { published_at: card.published_at } });
   rec.status = "published"; rec.decided_at = card.published_at;
   await env.US_ORDERS.put(`board_pending:${id}`, JSON.stringify(rec), { expirationTtl: 7 * 86400 });
   boardCacheClear();
@@ -334,15 +394,23 @@ export async function handleEvent(request, env) {
   return json({ ok: true }, 200, h);
 }
 
+// 2026-10-13. Throws when a day cannot be read or parsed (it used to be shown as a day of zeros); an absent day is {}.
 export async function readStats(env, days = 7, now = Date.now()) {
   const out = [];
   for (let i = 0; i < days; i++) {
     const d = utcDay(now - i * DAY);
-    let row = {};
-    try { row = JSON.parse((await env.US_ORDERS.get(`stats:${d}`)) || "{}") || {}; } catch { row = {}; }
+    const row = await readStatsRow(env, d);
+    if (row === null) throw new Error(`stats:${d} could not be read`);
     out.push({ date: d, ...row });
   }
   return out;
+}
+
+// 2026-10-13. One day's counts: an object when read (an absent key is {}), null when the read threw or would not parse.
+async function readStatsRow(env, day) {
+  let raw;
+  try { raw = await env.US_ORDERS.get(`stats:${day}`); } catch { return null; }
+  try { return JSON.parse(raw || "{}") || {}; } catch { return null; }
 }
 
 export function statsText(day, row) {
@@ -351,14 +419,18 @@ export function statsText(day, row) {
   return `【US EHN】${day}(UTC)\n来た ${land.reduce((s, [, v]) => s + v, 0)}${land.length ? "(" + land.map(([k, v]) => `${k} ${v}`).join("、") + ")" : ""}\n解剖 ${n("teardown_ok")}(読めず ${n("teardown_fail")})\n掲示板へ ${n("board_submit")} / 載せた ${n("board_publish")}\n$39 へ ${n("cta_check")} / 送った X ${n("share_x")}・コピー ${n("share_copy")}`;
 }
 
-// Called from the hourly cron. At 00:xx UTC, sends yesterday's counts once.
+// Called from the hourly cron. From 00:xx UTC, sends yesterday's counts once (the stats_sent mark).
+// 2026-10-13 (#13). Tried each hour from 00 to 05 UTC, so a day whose counts could not be read at 00:xx is sent at
+// the next hour that can read them, instead of being skipped for good. The mark keeps it to one message.
+export const DAILY_STATS_LAST_HOUR_UTC = 5;
 export async function dailyStats(env, now = Date.now()) {
-  if (new Date(now).getUTCHours() !== 0) return false;
+  if (new Date(now).getUTCHours() > DAILY_STATS_LAST_HOUR_UTC) return false;
   const day = utcDay(now - DAY);
   const mark = `stats_sent:${day}`;
   if (await env.US_ORDERS.get(mark)) return false;
-  let row = {};
-  try { row = JSON.parse((await env.US_ORDERS.get(`stats:${day}`)) || "{}") || {}; } catch { row = {}; }
+  // 2026-10-13. A failed read sends nothing and sets no mark. It used to send a day of zeros and mark it sent.
+  const row = await readStatsRow(env, day);
+  if (row === null) { console.error(`[hs-us-report] stats_read_failed in dailyStats: stats:${day} not sent, not marked`); return false; }
   await env.US_ORDERS.put(mark, "1", { expirationTtl: 3 * 86400 });
   return await lineToshi(env, statsText(day, row));
 }

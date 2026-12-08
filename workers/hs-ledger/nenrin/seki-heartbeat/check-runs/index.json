@@ -1,0 +1,357 @@
+{
+  "contract_sha256": "d8f28e81288f45d2fcc07f00532f19b67aeeb9b2873ee5a496cc88adb8e50580",
+  "days": {
+    "2026-11-03": {
+      "admission_sha256": "1fc0828f274ed7d1d5ed8caecd7f086dd92b1b7fc54f18a429cbafd87b409c2a",
+      "execution_sha256": "56a2f439acd548bc882fd8bca72dc6b5b1bb06643334ed81748d6de1974b1d44",
+      "record_sha256": "413fcf06b6d963cc760a35b053e426cea451b9b9e4433193aed0a9390b231c07",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "7f25b0b511154543f8dcf5bcfa2aa616def315076e126457d75fd7477dd5a1c9",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-04": {
+      "admission_sha256": "4782f4310d93d853d331ecc7c1e07655145a504802cc53e5de6f1733fc68ded3",
+      "execution_sha256": "c0e7779eabd98a9db70e66f14484ed6514e7c8664c94916237ec4fb6b69161ef",
+      "record_sha256": "15a956ecbf1ae4f6d2735c818e6d9c29a150ee3a67f1c7494fba4abc086176c9",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "1d4ed1ef02b3b575f3400a93e2021bf420790077a3dd447ccda46beba3d022aa",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-05": {
+      "admission_sha256": "b85a743631980cfe2a77beba49ee652fc7c68910ee18b530e45367489cb1960d",
+      "execution_sha256": "8ba9b1217e64ebc58f7733f4c686d0095f703a55b50054585a917541774b04e1",
+      "record_sha256": "cd3810073384a249fa9ec2cdc7d0f47d269d36756addee4d3357c823e118ebc2",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "5e31990443bf6d0ce75f0d714940aa82928ba77d0086a7ed8fc481483ab05518",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-06": {
+      "admission_sha256": "eb7ce0dcaf442b0f10d2e4a9384f2022a5d011499f2d46c67095fb173f2a75fd",
+      "execution_sha256": "4c0973d4e5dfbbced18880fda45656cc38eea350f2cb9f93a267aa6ccab36692",
+      "record_sha256": "df3cddd16b4f66f48d4d43297e438f9f27c08c1d27f80e04c5f0f341d131dec0",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "15e800066373fab08e7683a6aa5957c29dd07eb1b145d4d0b1d4969d41438b26",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-07": {
+      "admission_sha256": "3b758acd440e4e754533b6c63af03587b4f9fa019c11069237c65345a2d8842d",
+      "execution_sha256": "85ce2faa49d2ed68ebfd52e818e1e3ed65af63cb29dfda2354824c9e1c52c818",
+      "record_sha256": "38270d2a7d2a3cdc4cff96c9b825ead74837ab873be4785d48338b0ddb800e5a",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "b2804a65d1427016a04ed214beee994a359e6851d6052f2705664512f425d14b",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-08": {
+      "admission_sha256": "5799f919c77633a043d6da579249876250a037ccadf681890a9f9a03545940d5",
+      "execution_sha256": "09542ebd743337a09339e9d08194d2da3b07ac7c85f2dbcce9b80239fead08d9",
+      "record_sha256": "af16aa6ec9f7b91755c4359b516a284211115b4a16e42452f334e5d1e5ca419d",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "27d746bb00369b7f0132447ba963f0365685866d65067fffa2fda7d9f8bb40e8",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-09": {
+      "admission_sha256": "446b18cfc4fc79c8d3ac60602d4687718919e7d5d651fd65e9e05f210a54d785",
+      "execution_sha256": "6264788f4d0ff0b90abdc2f4fa04d7bd65cbf8da513047abd56444f43da273db",
+      "record_sha256": "ccffd1bd0105d0e64c371dad0a07bd8e332327fb163c59e7211b3e0f058331a6",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "e08f63785d94079466814808d4fe369c1c9372e5918c6d5205013b759ee8ca27",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-11": {
+      "admission_sha256": "6c23aaf843fc34a8ddc4cd86bfe231f408bb86b36fa3509914c785694f4febe8",
+      "execution_sha256": "4db0cc7a0f7aba34a0d18cf714a92a91158f31fa625634789b2a585b28dc8a25",
+      "record_sha256": "be877c15d8a8f071270e2deee7e9914a078a34d9bee7a6971dcc88ca3b3241e8",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "d13850397f54cf55d33bec8c6e61f89de4e39111d6af7b674cea376a794fb54d",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-12": {
+      "admission_sha256": "1a3ee92d2e569b3e64bce01d4641df556cd86710f1d98521788ccae420962dcb",
+      "execution_sha256": "26a90e5c188f8b88ebc2ba29c2ab06d507dcf9a9338a3d9e95039f4e8124ac4d",
+      "record_sha256": "1f03e62f08474b63d744285167b6cb73f6a2d474482a08878c6430720880ffbc",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "f890cf65faa858e832145855ecb90f18215f4b2785638781a380bba9e4f4b2e2",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-13": {
+      "admission_sha256": "d9c8eaa439c83ddcb2c6e5564c29e7f7bd4806f6c95a4eb0ff6f81205a554bbd",
+      "execution_sha256": "ecddd3daee09b0088eb7948a16b0c3739a55a8998518de39a2ad5f328cf125dc",
+      "record_sha256": "87802c42b3467f085a937a0c7753cbe9e779f7469b8f247a6345263eab3879f1",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "ae6193c9462913c4c871d3ea322f18176332ab60d78095b34e47aae0f09c3062",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-14": {
+      "admission_sha256": "6957765eb82bfeb6cfcd20e60e12c5fdcb460d207316cff7e5a2293d83446c09",
+      "execution_sha256": "9af775c3629f479a2a72a3220c69f8be24381ba2dab7400b8f06126e686cfdcc",
+      "record_sha256": "4fdb18bf1c4d14711200557da9abc39da0a21926966579a244961d7cb0e994f2",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "94014c984c0daa502ee83322f85fe9c868ca24a0251d3902f8ecfd444e66deda",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-15": {
+      "admission_sha256": "0e86bed637643ef6a99c7c6e85ad7efcd463a79625add535100bf33502e65607",
+      "execution_sha256": "877e62052def95c1acff54c2f99f7b5a6069d445393787b9795d633db662aef4",
+      "record_sha256": "c749dc12796c650acfcdc89e7255cfc44ba14c20e75fa086523cd1c9d9e071a4",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "9b84d9452e6fa0d74a72607295233cfe2096ea7ee1431c2e4e367269adca175e",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-16": {
+      "admission_sha256": "22ca7999bfa495af3799b2fcf959072ff900052eabe1d164ed8830a66eeb57ee",
+      "execution_sha256": "e123da3e91a80ddf174d26fade80e36ff89ffd17b90ad1e394f767d315150e22",
+      "record_sha256": "5d26fa6549c6259e8cf663def4281d25876ce92853de2ee247bf34832501319a",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "7da06130abe30205dfb28a0462f41faf828d7d790161b23f57b9d6a2e62eda86",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-17": {
+      "admission_sha256": "ed36908efff98dc5ede64a2dbe0969f293e362eb7dc766d664bbac503749488b",
+      "execution_sha256": "7315f192a9dcfee64b15bc4e76038254808c8bed8baf29bd7dfc8733e5958c80",
+      "record_sha256": "70a96425461ec158769b69c766ea858150b6e8eff6ec79ade70eaedc531177e7",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "acd1d110e8e24f4a57e2db44e5741b823420c8093fa3dcb562440f950592d422",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-18": {
+      "admission_sha256": "9c1e0bba522b659b05f10845af4ea5f6ec01a6a155ec902c01bd1aafed10b941",
+      "execution_sha256": "876250a2e0e7bb1b4a0e6be85c72ab695f6a719ec25368f1e395c4b3e1b9fce0",
+      "record_sha256": "b4c76ee278ccbb46c43d98ce89172e165609d315326bb4171f3d0e44fd000683",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "38a931d24db9fb861e249515f8452dddcc19b1e0d124357d569712db61831f31",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-19": {
+      "admission_sha256": "3d44b0e30d05cb0a74dc84f6d0dda8a3fe9e4bd6ba194999d6b735df43962c93",
+      "execution_sha256": "362116598161813dbfa798301d989695d0a34d2e6af71d76e35454fb830635a0",
+      "record_sha256": "03cf8647527c08500bb4142c49eb104abe8c2b2738e6ffddaa954c723784fd37",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "c8c46d90f9f48630b5490aad5125aafd2bc4c3c7edf279dd707d2ce8c7575e09",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-20": {
+      "admission_sha256": "12bb983591999fe62d67cceac11fbfb87ef46c90ce689e5384f797235c7fe485",
+      "execution_sha256": "825f2a6190a20605646bd50db9f7a33ed85266ca464c2dd92f5231e7e4223bb0",
+      "record_sha256": "a69f2639b056491683fe03fb238e0df8f6d4c1b78cc0ad9a58e1b0aa5a1251a9",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "18e0f369617617705f4fb1a2b7290129f43ab42340e06500af3a8cf8383dad51",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-21": {
+      "admission_sha256": "f7596de34bd151415f2e88a5de292630100eb7f82fc2447b51615c929fd3cbe4",
+      "execution_sha256": "16617ffebe4c2fa312e1ee61ecd5cd135d9c744c73ebb210a233ef6eaf5283aa",
+      "record_sha256": "b984e1c380ab4deef829c042aac517e0784276f3cf21ca163832237e4458845e",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "9b13bf68b3ad22682101c69e35d599832ebe8f50744a03dd5f57a1b522efa655",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-22": {
+      "admission_sha256": "62f6cae8708ca019508472c2a831c58dbe0b070f54a2ea347348017263bb3cd4",
+      "execution_sha256": "6d557d27f4ad3a523b31c413f1ae2488f6ca6c7767314d823e4dd4661831a7b0",
+      "record_sha256": "f2cffe2f141b20253560bc7ac0d1e6ba24311fe5b60e8b303c6c26a4508359a9",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "f92b97924e4124cba7118e20346dc517b3f82b9b46341d7221203f9709199be2",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-23": {
+      "admission_sha256": "b57141fbeeb6fd10f64490b58522c21a1e7646442011b8e1c42a88cb7cf8c275",
+      "execution_sha256": "ad8ae9a005e674c70b293a431c21d092d9be8c19c8693a16b487c866601dd1fc",
+      "record_sha256": "d1731b3ac190ecd0793f42f077b9a2ded447e87eac48e0f95b7af56334ff9296",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "bb8fd21f2f09a01d893245ce5104f7cf48d9e6cb3fd538b42843374dd4a1c970",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-24": {
+      "admission_sha256": "193af36f1e50649133c2c4d47fd9e67480286eb677be61e1add851f608849733",
+      "execution_sha256": "f4c44518b0174fae8f73836307d82a5ef6fbc116b97687c200a331e019733a99",
+      "record_sha256": "f516a9eab9ff3cac1fdef39d153bc50ebd74da19b298381bc8a2d13d01c2a7c9",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "81cc36188d63cb30ec295ccb6dde13d07dce864a9c672ea1204825567f3df36f",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-25": {
+      "admission_sha256": "334ebb42949832b415a18feb57991a1bae5119a19c2104e1e8e37533e9f92e4a",
+      "execution_sha256": "2730704167d5c83539e3191452e5790bee736268bb2c46ff83656f9d1a3db780",
+      "record_sha256": "01ad21b19ec4676309ab828bff0b083822262291f4bfbde8bc6583c732afcdb4",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "a96f3cb6095869aa94e02f658453489f90df621a16dbf5590c0741f2e41ef744",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-26": {
+      "admission_sha256": "793264d849ab83e89b83be7a3307d8972b74d13b442d5e2ac1cefa093df96cb5",
+      "execution_sha256": "e4497aa97370394d21eebbc45fed22f693042215b72661cdb42c40389a553a28",
+      "record_sha256": "a60d28130ee711e39d23b0fe7986ed5ffaf9b024a4cd8e78f0c059895f5b28be",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "64429cee37fe7550841046ad1ec2e174c163e2e8c471f53dc311528f78173d23",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-27": {
+      "admission_sha256": "85a5de97083a931cc1c91832755a68a488cba41ce0ad90e62f75ff7dc556db49",
+      "execution_sha256": "56bb72fd45be08760f416c70f2c30891c3bc26bbc721b22227f738c844b6db4e",
+      "record_sha256": "912d4dba1ed3a822ceb66af925dcb9aa9391ff8f78dbf8bd9a44f5bfdf2792a0",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "253beb72891144d99640d6c7f4d833d859378ff7e2fd8233bc3fbe5360792315",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-28": {
+      "admission_sha256": "e9e29c62a0f59f62cff301750415d96ddae408c8e2d611a3490a3c43189044be",
+      "execution_sha256": "63ba83c05b0b50243a5ec5ecf927bff601de375d9a26474843ea1d2b9d2e1be6",
+      "record_sha256": "fd882c68d593928b59332dae28a0de60fe66ac2129f8bb3609e0caa6d3380894",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "8e1d62d02782b8184b36bdd21e102a6614b933d6601b249d263af1e3112c3dc2",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-29": {
+      "admission_sha256": "8fea2bec420b4001e6dc114d160bb7247fcfdaeda9509566da2c59dca446ac37",
+      "execution_sha256": "58b8911c302febc290456df6cb548b9d06d44508ccbca781a285187bbd0c382f",
+      "record_sha256": "2b8121419a17eb47c391b1ecdbc2a9a55524efab7b9ea3b9753e391ce1060826",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "ae03fbe892da9efefc53282de206e59b1cba2c34941defe13dc4c4be2afcea27",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-11-30": {
+      "admission_sha256": "63ff4c1bb86877df4161a11ca3bf382eb70335b716846f22c3512e7114661c28",
+      "execution_sha256": "fe85f1b20b3fa0a46ee3bca7af6a72fd39bec3a36bce4384da29886e83e327ac",
+      "record_sha256": "dd4568b022c555738b00cb88860e83d07ec230a9e2f0e6c3985f70621eb7696e",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "35cadfba4f4f4d13970169af98f71aa742329d56795b7ca6f8f614b75d5a2f73",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-12-01": {
+      "admission_sha256": "0704b30014f87b3218cdb4079f680106f8fa138c240f63afebaf5685eb6c33ff",
+      "execution_sha256": "c738892f2024a518d94ad04e603036399196e8c6568a39b0f7eb227677fc9913",
+      "record_sha256": "61822d83aeab234fa3b6e54d68621c90835f17c96669342c48385c6cafee81f5",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "068f2179ed7d729853ab6a84494393805993c6ef01881dafe6854b1b4296c0f1",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-12-02": {
+      "admission_sha256": "56840f3b614c5ac23811d3a2c11e1a8d57b86315d2adbdf53eb8778abeace356",
+      "execution_sha256": "02fa47de5bbf5ad47a90552db2c7020b986b937188c39e6a93d131fdbf8d5344",
+      "record_sha256": "724207cf1f176700ef51efddc52c51e1b36378ef2a8a446e5a68fc127e24a2fe",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "5433f5e0317d599a9a59c639b7e710ae0d338c81ab2a30352862dc3922e17821",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-12-03": {
+      "admission_sha256": "eeeb5ceb93baeec598b5ccc9b558e7695b105629e73f63df8c5b6f59681fa21f",
+      "execution_sha256": "70a35d2b8f1a1618e7240b2d2306f037cc1632ab763e64639b6a4b0254a9dda0",
+      "record_sha256": "0f7e35f29773279c16d77bb257c58937a6daba2523aa1b8e405eee5d6b224c83",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "ecc8e425776a2946aed0023b9dd5ada320db90d31850a0cf21cb37a753968ebb",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-12-04": {
+      "admission_sha256": "1c94f58d58c2d3b17bd7a0495b1ac39226192500ba5ac8a4f6bd5dd523e8912f",
+      "execution_sha256": "f329ef290775b8553b055d306e6f0354cce857c7d4ecc5b171bc5864ffc2cba0",
+      "record_sha256": "8ed3b1529cef23dd5c6d4f735d2b3888644478d69e34982b267d4c375202569b",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "c06d47897cff44b25d77ffd10172d959dd058aff8f8a8edfb0d9de048e7fc6a9",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-12-05": {
+      "admission_sha256": "019b461bc1fe389c14a11d3883737a17b98f4224716d9db064bdccab87d5ee9c",
+      "execution_sha256": "843a3af44e179deaffae4f2b5acff0b2821b93367a83833b8b92f3cbe337a3e7",
+      "record_sha256": "3de642e6d749ddf32cb461042684fee7a063c20064022f593e6b48e70063e745",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "7a6437ee61d3d7eef8d9bf7c17d69f8c5cbdcf81216de0dedf3f7fe6c126375e",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-12-06": {
+      "admission_sha256": "d23d466065f92e669aea5b1f19cb3f045b581e9ec5cecdb3f7c82df2533ab633",
+      "execution_sha256": "660b606faf647fa714c1ecc6136596729ffcccb08cb9f77a4c6c652e0b090e1a",
+      "record_sha256": "57c22adfbf30b5ac1135617ad65a70f10848914d5b48e88135fb1ebbfa450a24",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "ff7be123bf8908131420ccd087ade21efa4ab5c46565a08f8b26ab86f827d0a0",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-12-07": {
+      "admission_sha256": "200486f209380d9e4bb72c7b44a2b485477856950618ba66ec09383ca196085e",
+      "execution_sha256": "44f8b74228e62f53e5e86c396edd94f091e0967d26f2446b5260c82bd3498142",
+      "record_sha256": "27ec8b01e18982bb0029d78a8b6490ad35e0b5562cf0495692a8aef396c68384",
+      "settle": "v1.19",
+      "settled": true,
+      "settlement_sha256": "92eb0a252f314f1bbed156f58acfe819e0a0eff2ed16b87a588b51a2475a2aac",
+      "status": "final",
+      "verdict": "within_grant"
+    },
+    "2026-12-08": {
+      "admission_sha256": "2e7cc7550a681c23b13023a9a61517d85e71d59c32e15c6ce006b8eacf44d609",
+      "execution_sha256": "20f95839beef98b6d543f766e67fcbc16eff41b470edfb8cc5c02b616f54425b",
+      "record_sha256": "881c358236a05028a45aeaa50cabb1947daedb10ee3918fb8ce482b0165c7c6c",
+      "settle": null,
+      "settled": false,
+      "settlement_sha256": null,
+      "status": null,
+      "verdict": null
+    }
+  },
+  "first_day": "2026-11-03",
+  "schema": "seki-check-loop-index-v0"
+}

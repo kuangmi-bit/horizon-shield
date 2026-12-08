@@ -174,11 +174,33 @@ footer{border-top:2px solid var(--rule);background:var(--paper);padding:28px 22p
 .foot-in{max-width:840px;margin:0 auto;font-family:var(--mono);font-size:11.5px;color:var(--mut);line-height:2}
 .foot-in a{color:var(--ink2)}
 .hide{display:none!important}
+/* 2026-10-17: 写真を撮る・選ぶの 2 つのボタン、任意の欄はたたむ */
+.pick-row{display:flex;gap:10px;margin-top:14px}
+.pick-btn{flex:1;font-family:var(--sans);font-size:15px;font-weight:600;padding:15px 10px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.pick-btn.main{background:var(--ink);color:var(--paper)}
+.pick-note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.8}
+.opt{margin-top:22px;border-top:1px solid var(--rule-soft);padding-top:12px}
+.opt summary{cursor:pointer;font-size:13px;color:var(--ink2);list-style:none}
+.opt summary::-webkit-details-marker{display:none}
+.opt summary::before{content:"+ ";font-family:var(--mono)}
+.opt[open] summary::before{content:"- "}
+.hero-sub{font-size:13px;color:var(--mut);margin-top:10px;font-family:var(--mono)}
+.hero-sub a{color:var(--blue)}
 @media(max-width:680px){
+  .hero{padding:16px 0 12px}
+  .hero .eyebrow,.lead-more{display:none}
+  .hero-sub{margin-top:6px}
+  /* スマホではドラッグの箱は使わない。選んだ後だけ、選んだファイルの行として出す */
+  .drop:not(.has){display:none}
+  .pick-row{margin-top:4px}
+  .drop{padding:26px 16px}
+  .sec{padding:18px 0}
   .flow{flex-direction:column}
   .flow-step{border-right:none;border-bottom:1px solid var(--rule-soft)}
   .flow-step:last-child{border-bottom:none}
   .pv-actions{flex-direction:column}
+  .tb-code{display:none}
+  .tb-back{white-space:nowrap;padding:0 0 0 12px}
 }
 </style>
 <link rel="alternate" type="text/plain" href="https://shield.the-horizons-innovation.com/llms.txt" title="LLM向けサイト要約">
@@ -218,28 +240,38 @@ footer{border-top:2px solid var(--rule);background:var(--paper);padding:28px 22p
 
     <div class="hero">
       <div class="eyebrow">SUBMIT YOUR ESTIMATE</div>
-      <h1>あなたの見積もりを、<b>解剖して共有</b>する。</h1>
-      <p class="lead">受け取った見積書をアップロードするだけ。解剖までは無料で、ログインもいりません。KIRAが内容を読み取り、業者名・個人情報を伏せて「どこが過剰か」という構造だけを抽出します。あなたの一枚が、次に同じ工事をする誰かの判断材料になる。</p>
+      <h1>その見積もり、高い？<br><b>写真で解剖</b>します。</h1>
+      <p class="lead">見積書をスマホで撮るだけ。何枚あっても、まとめて送れます。無料、ログインも不要です。KIRA が項目ごとに読み、気をつける点を30秒ほどで返します。<b>結果はあなたにだけ表示されます。</b><span class="lead-more">掲示板に載せるかは、結果を見てから決められます。</span></p>
+      <div class="hero-sub">建設実務30年の監修 / 業者から紹介料を受け取らない第三者 / <a href="/hacker/kaibou/">解剖の例を見る</a></div>
     </div>
 
-    <div class="flow">
-      <div class="flow-step"><div class="flow-n">STEP 01</div><div class="flow-t">見積書をアップ</div><div class="flow-d">PDF / 画像</div></div>
-      <div class="flow-step"><div class="flow-n">STEP 02</div><div class="flow-t">KIRAが解剖</div><div class="flow-d">匿名化・構造化</div></div>
-      <div class="flow-step"><div class="flow-n">STEP 03</div><div class="flow-t">内容を確認</div><div class="flow-d">あなたが最終確認</div></div>
-      <div class="flow-step"><div class="flow-n">STEP 04</div><div class="flow-t">投稿</div><div class="flow-d">ここで初めてログイン</div></div>
-    </div>
 
     <!-- STEP1+2: アップロード -->
     <div id="stepUpload" class="sec">
-      <div class="sec-h"><span>UPLOAD, 見積書をアップロード</span><span class="n">01</span></div>
+      <div class="sec-h"><span>見積書の写真かPDF</span><span class="n">01</span></div>
       <div id="drop" class="drop">
         <div class="drop-ic">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
-        <div class="drop-t">見積書をドラッグ、またはタップして選択</div>
-        <div class="drop-d">PDF・JPG・PNG / 1ファイル・最大10MB</div>
+        <div class="drop-t">見積書の写真を、全部の頁まとめて(6枚まで)</div>
+        <div class="drop-d">写真・スクリーンショット・PDF / 複数枚はこの画面で1つにまとめて送ります</div>
       </div>
-      <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png,image/webp" style="display:none">
+      <input type="file" id="fileInput" accept="application/pdf,image/*" multiple style="display:none">
+      <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none">
+      <div class="pick-row" id="pickRow">
+        <button type="button" class="pick-btn main" onclick="pickCamera()">写真を撮る</button>
+        <button type="button" class="pick-btn" onclick="pickFile()">写真・PDFを選ぶ</button>
+      </div>
+      <div class="pick-note">業者名・電話・住所は掲載しません。見積書の原本も公開しません。</div>
+      <div style="margin-top:18px">
+        <button id="analyzeBtn" class="btn-primary" disabled onclick="analyze()">
+          <span>KIRAで解剖する</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+
+      <details class="opt" id="optBox">
+        <summary>工事の種類・地域を足す(任意、読み取りの精度が上がります)</summary>
 
       <div class="hint-row">
         <span class="hint-label">工事の種類(任意・KIRAの精度が上がります)</span>
@@ -275,12 +307,8 @@ footer{border-top:2px solid var(--rule);background:var(--paper);padding:28px 22p
         <input id="initialInput" maxlength="8" placeholder="空欄なら「施主」と表示されます" style="font-family:var(--sans);font-size:14px;padding:9px 11px;width:100%;border:1px solid var(--rule);background:var(--paper);color:var(--ink);outline:none;box-sizing:border-box">
       </div>
 
-      <div style="margin-top:26px">
-        <button id="analyzeBtn" class="btn-primary" disabled onclick="analyze()">
-          <span>KIRAで解剖する</span>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </button>
-      </div>
+
+      </details>
 
       <div class="privacy">
         <span class="privacy-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
@@ -301,11 +329,11 @@ footer{border-top:2px solid var(--rule);background:var(--paper);padding:28px 22p
 
     <!-- STEP3: プレビュー -->
     <div id="stepPreview" class="sec hide">
-      <div class="sec-h"><span>CONFIRM, 掲載内容の確認</span><span class="n">03</span></div>
-      <div class="pv-note">// KIRAはこう読み取りました。このまま掲載候補に出します。気になる表現があれば、懸念点はその場で編集できます。<b>業者名・社名・電話番号は書かないでください</b>(自動チェックが弾きます)。</div>
+      <div class="sec-h"><span>解剖の結果(あなたにだけ表示)</span><span class="n">02</span></div>
+      <div class="pv-note">KIRA はこう読み取りました。この画面はまだ誰にも公開されていません。下の「掲示板に載せる」を押した時だけ、運営の確認を経て匿名で載ります。</div>
       <div class="pv-card" id="pvCard"></div>
       <div class="consent">
-        <div class="consent-h"><span>投稿前の確認</span><span class="req">すべて必須</span></div>
+        <div class="consent-h"><span>次に同じ工事をする人のために、掲示板に載せる(任意)</span><span class="req">載せる時だけ 3 つとも必須</span></div>
         <label class="ck"><input type="checkbox" id="ck1" onchange="updateConsent()"><span>この見積書は、<b>私が実際に受け取ったもの</b>です。第三者が作成・所有する見積書を無断で投稿していません。</span></label>
         <label class="ck"><input type="checkbox" id="ck2" onchange="updateConsent()"><span><b>業者名・担当者名・電話番号・住所</b>など、業者や個人を特定できる情報が残っていないか確認しました。</span></label>
         <label class="ck"><input type="checkbox" id="ck3" onchange="updateConsent()"><span>この内容が<b>匿名化されて公開</b>され、他の施主の判断材料として利用されることに同意します。</span></label>
@@ -314,7 +342,7 @@ footer{border-top:2px solid var(--rule);background:var(--paper);padding:28px 22p
       <div class="pv-actions">
         <button class="btn-ghost" onclick="backToUpload()">← やり直す</button>
         <button class="btn-primary" id="submitBtn" onclick="submitCard()" disabled>
-          <span>この内容で投稿する</span>
+          <span>匿名で掲示板に載せる(ログイン不要)</span>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </button>
       </div>
@@ -419,36 +447,138 @@ async function login(){try{const r=await fetch(API+'/auth/line-login-start',{met
 async function loginGoogle(){try{const r=await fetch(API+'/auth/google-login-start',{method:'POST'});const d=await r.json();if(d.login_url){location.href=d.login_url;}else{toast('ログインを開始できませんでした');}}catch(e){toast('通信エラーが発生しました');}}
 
 /* ===== ファイル選択 ===== */
+// 2026-10-20: 見積書は何枚にもなる(Threads の相談者が「5枚あるが貼れるか」と止まった)。
+// 写真は6枚まで選べ、2枚以上ならこの画面で1つのPDFにまとめて送る(読み取りの口は従来どおり1ファイルを受ける)。
 const drop=document.getElementById('drop'),fileInput=document.getElementById('fileInput');
-drop.addEventListener('click',()=>{if(!FILE)fileInput.click();});
+drop.addEventListener('click',()=>{if(!PAGES.length&&!FILE)fileInput.click();});
+const camInput=document.getElementById('camInput');
+function pickCamera(){camInput.click();}
+function pickFile(){fileInput.click();}
+camInput.addEventListener('change',e=>{addFiles(e.target.files);});
+// 2026-10-17: 数だけ送る(個人を特定する物は送らない)。どこで止まるかを測る。
+function ev(name){try{fetch(API+'/rev-event',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({event:name})});}catch(e){}}
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag');});
 drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));
-drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
-fileInput.addEventListener('change',e=>{if(e.target.files[0])handleFile(e.target.files[0]);});
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');addFiles(e.dataTransfer.files);});
+fileInput.addEventListener('change',e=>{addFiles(e.target.files);});
 
-function handleFile(f){
-  const okTypes=['application/pdf','image/jpeg','image/png','image/webp'];
-  if(!okTypes.includes(f.type)){toast('PDF・JPG・PNG・WebP のみ対応しています');return;}
-  if(f.size>10*1024*1024){toast('ファイルは10MBまでです');return;}
-  FILE=f;FILE_MEDIA=f.type;
-  const reader=new FileReader();
-  reader.onload=()=>{FILE_B64=reader.result.split(',')[1];renderFile();document.getElementById('analyzeBtn').disabled=false;};
-  reader.onerror=()=>toast('ファイルの読み込みに失敗しました');
-  reader.readAsDataURL(f);
+// 2026-10-17: スマホの写真は 5MB を超えることが多く、読み取りの API が受け付けない(以前は「読み取れませんでした」で終わっていた)。
+// 写真はこの画面で JPEG に縮めてから送る。iPhone の HEIC も、端末が開ける形なら JPEG にして送る。
+const MAX_PAGES=6, IMG_MAX_EDGE=2000, IMG_MAX_BYTES=1.6*1024*1024;
+let PAGES=[]; // 写真の頁: {name, blob, w, h}
+function loadImage(f){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(f);const im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(url);res(im);};
+    im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('decode'));};
+    im.src=url;
+  });
 }
+function canvasJpeg(im,edge,q){
+  const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+  const k=Math.min(1,edge/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(b=>r(b?{blob:b,w:c.width,h:c.height}:null),'image/jpeg',q));
+}
+async function shrinkImage(f){
+  const im=await loadImage(f);
+  let edge=IMG_MAX_EDGE,q=0.85,o=await canvasJpeg(im,edge,q);
+  for(let i=0;i<4&&o&&o.blob.size>IMG_MAX_BYTES;i++){edge=Math.round(edge*0.85);q=0.8;o=await canvasJpeg(im,edge,q);}
+  if(!o||o.blob.size>IMG_MAX_BYTES)throw new Error('too_big');
+  return o;
+}
+function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('read'));r.readAsDataURL(b);});}
+// 写真の頁を、1頁1枚の PDF にまとめる(外の部品は使わない。JPEG をそのまま DCTDecode で埋める)。
+async function pagesToPdf(pages){
+  const enc=new TextEncoder();const parts=[];let len=0;const offs=[];
+  const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;};
+  const obj=(num,...body)=>{offs[num]=len;put(num+' 0 obj\n');body.forEach(put);put('\nendobj\n');};
+  put('%PDF-1.4\n%âãÏÓ\n');
+  const n=pages.length,kids=[];
+  for(let i=0;i<n;i++)kids.push((3+3*i)+' 0 R');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>');
+  for(let i=0;i<n;i++){
+    const p=pages[i],pg=3+3*i,ct=4+3*i,im=5+3*i;
+    const W=595,H=Math.round(595*p.h/p.w*100)/100;
+    const bytes=new Uint8Array(await p.blob.arrayBuffer());
+    const cs='q '+W+' 0 0 '+H+' 0 0 cm /Im0 Do Q';
+    obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>');
+    obj(ct,'<< /Length '+enc.encode(cs).length+' >>\nstream\n',cs,'\nendstream');
+    obj(im,'<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n',bytes,'\nendstream');
+  }
+  const total=2+3*n,xref=len;
+  let x='xref\n0 '+(total+1)+'\n0000000000 65535 f \n';
+  for(let k=1;k<=total;k++)x+=String(offs[k]).padStart(10,'0')+' 00000 n \n';
+  put(x);put('trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function addFiles(list){
+  const files=Array.from(list||[]);fileInput.value='';camInput.value='';
+  if(!files.length)return;
+  const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
+  const isImg=f=>(f.type||'').startsWith('image/')||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name||'');
+  const pdfs=files.filter(isPdf),imgs=files.filter(f=>!isPdf(f)&&isImg(f));
+  if(!pdfs.length&&!imgs.length){ev('ehn_pick_ng');toast('写真かPDFを選んでください');return;}
+  if(pdfs.length){
+    if(pdfs.length>1||imgs.length||PAGES.length){toast('PDFは1つだけで送ってください。写真と一緒に送るときは、PDFの頁も写真で撮ってください');return;}
+    const f=pdfs[0];
+    if(f.size>20*1024*1024){ev('ehn_pick_ng');toast('PDFは20MBまでです。頁を写真で撮って選んでください');return;}
+    try{FILE=f;FILE_MEDIA='application/pdf';FILE_B64=await blobB64(f);}
+    catch(e){ev('ehn_pick_ng');clearFile();toast('このPDFは開けませんでした');return;}
+    ev('ehn_pick');renderFile();readyBtn();return;
+  }
+  if(FILE){toast('PDFを選んでいます。写真で送るときは、PDFを✕で外してください');return;}
+  const room=MAX_PAGES-PAGES.length;
+  if(room<=0){toast(MAX_PAGES+'枚までです。合計と明細の頁を優先してください');return;}
+  if(imgs.length>room)toast(MAX_PAGES+'枚までです。最初の'+room+'枚を使います');
+  const drT=document.querySelector('#drop .drop-t');if(drT&&!PAGES.length)drT.textContent='写真を整えています...';
+  let ng=0;
+  for(const f of imgs.slice(0,room)){
+    try{const o=await shrinkImage(f);PAGES.push({name:f.name||('photo'+(PAGES.length+1)+'.jpg'),blob:o.blob,w:o.w,h:o.h});}
+    catch(e){ng++;}
+  }
+  if(ng){ev('ehn_pick_ng');toast(ng+'枚は開けませんでした。スクリーンショットを撮って、それを選んでください');}
+  if(!PAGES.length){clearFile();return;}
+  ev('ehn_pick');renderFile();readyBtn();
+}
+function readyBtn(){
+  const btn=document.getElementById('analyzeBtn');btn.disabled=false;
+  try{btn.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+}
+function fmtSize(n){return n<1024*1024?(n/1024).toFixed(0)+' KB':(n/1024/1024).toFixed(1)+' MB';}
 function renderFile(){
-  const kb=FILE.size<1024*1024?(FILE.size/1024).toFixed(0)+' KB':(FILE.size/1024/1024).toFixed(1)+' MB';
-  const ext=FILE_MEDIA==='application/pdf'?'PDF':'IMG';
   drop.classList.add('has');
-  drop.innerHTML=`<div class="file-row"><div class="file-ic">${ext}</div><div class="file-meta"><div class="file-name">${esc(FILE.name)}</div><div class="file-size">${kb} · 解剖の準備完了</div></div><button class="file-x" onclick="clearFile(event)">✕</button></div>`;
+  if(FILE){
+    drop.innerHTML=`<div class="file-row"><div class="file-ic">PDF</div><div class="file-meta"><div class="file-name">${esc(FILE.name)}</div><div class="file-size">${fmtSize(FILE.size)} · 解剖の準備完了</div></div><button class="file-x" onclick="clearFile(event)">✕</button></div>`;
+    return;
+  }
+  const rows=PAGES.map((p,i)=>`<div class="file-row"><div class="file-ic">${pad(i+1).slice(1)}</div><div class="file-meta"><div class="file-name">${esc(p.name)}</div><div class="file-size">${fmtSize(p.blob.size)}</div></div><button class="file-x" onclick="removePage(event,${i})">✕</button></div>`).join('');
+  const more=PAGES.length<MAX_PAGES?`<div class="file-size" style="margin-top:8px">${PAGES.length}枚 · 解剖の準備完了。続きの頁は「写真を撮る」「写真・PDFを選ぶ」で足せます(${MAX_PAGES}枚まで)</div>`:`<div class="file-size" style="margin-top:8px">${PAGES.length}枚 · 解剖の準備完了</div>`;
+  drop.innerHTML=rows+more;
+}
+function removePage(e,i){
+  if(e)e.stopPropagation();
+  PAGES.splice(i,1);
+  if(!PAGES.length){clearFile();return;}
+  renderFile();
 }
 function clearFile(e){
   if(e)e.stopPropagation();
-  FILE=null;FILE_B64=null;FILE_MEDIA=null;
+  FILE=null;FILE_B64=null;FILE_MEDIA=null;PAGES=[];
   fileInput.value='';
   drop.classList.remove('has');
-  drop.innerHTML=`<div class="drop-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><div class="drop-t">見積書をドラッグ、またはタップして選択</div><div class="drop-d">PDF・JPG・PNG / 1ファイル・最大10MB</div>`;
+  drop.innerHTML=`<div class="drop-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><div class="drop-t">見積書の写真を、全部の頁まとめて(6枚まで)</div><div class="drop-d">写真・スクリーンショット・PDF / 複数枚はこの画面で1つにまとめて送ります</div>`;
+  camInput.value='';
   document.getElementById('analyzeBtn').disabled=true;
+}
+// 送る直前に1つのファイルにする: PDF はそのまま、写真1枚は JPEG、2枚以上は1つの PDF。
+async function buildUpload(){
+  if(FILE&&FILE_B64)return true;
+  if(!PAGES.length)return false;
+  if(PAGES.length===1){FILE_MEDIA='image/jpeg';FILE_B64=await blobB64(PAGES[0].blob);return true;}
+  const pdf=await pagesToPdf(PAGES);FILE_MEDIA='application/pdf';FILE_B64=await blobB64(pdf);return true;
 }
 
 /* ===== 工事種別チップ ===== */
@@ -484,7 +614,7 @@ function stopAnaLog(){if(anaTimer){clearInterval(anaTimer);anaTimer=null;}}
 
 /* ===== KIRA解剖 ===== */
 async function analyze(){
-  if(!FILE_B64){toast('見積書をアップロードしてください');return;}
+  try{if(!(await buildUpload())){toast('見積書をアップロードしてください');return;}}catch(e){toast('写真をまとめられませんでした。枚数を減らしてもう一度お試しください');return;}
   showStep('stepAnalyzing');startAnaLog();
   const _ctrl=new AbortController();
   const _to=setTimeout(()=>{_ctrl.abort();},90000);
@@ -499,10 +629,11 @@ async function analyze(){
     const d=await r.json();
     stopAnaLog();
     if(r.status===401){toast('ログインの有効期限が切れました');setTimeout(()=>{logout();},1500);return;}
-    if(!d.ok||!d.card){toast(d.error||'解剖に失敗しました。もう一度お試しください');showStep('stepUpload');return;}
+    if(!d.ok||!d.card){ev('ehn_ana_ng');toast(d.error||'解剖に失敗しました。もう一度お試しください');showStep('stepUpload');return;}
     CARD=d.card;ANALYSIS_ID=d.analysis_id||'';CLAIM=d.claim||'';renderPreview();showStep('stepPreview');
   }catch(e){
     clearTimeout(_to);stopAnaLog();
+    ev('ehn_ana_ng');
     if(e&&e.name==='AbortError'){toast('解剖に時間がかかっています。通信の良い場所でもう一度お試しください');}
     else{toast('通信エラーが発生しました。もう一度お試しください');}
     showStep('stepUpload');
@@ -550,7 +681,6 @@ async function submitCard(){
   if(!CARD){toast('解剖結果がありません');return;}
   const agreed=['ck1','ck2','ck3'].every(id=>{const e=document.getElementById(id);return e&&e.checked;});
   if(!agreed){toast('投稿前の確認にすべてチェックしてください');return;}
-  if(!TOKEN){askLogin();return;}
   const btn=document.getElementById('submitBtn');
   btn.disabled=true;btn.querySelector('span').textContent='送信中...';
   // 空traitを除去
@@ -561,14 +691,14 @@ async function submitCard(){
   try{
     const r=await fetch(API+'/hacker/submit-card',{
       method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
+      headers:TOKEN?{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN}:{'Content-Type':'application/json'},
       body:JSON.stringify({analysis_id:ANALYSIS_ID,claim:CLAIM,card:CARD,region:(document.getElementById('regionSelect')||{}).value||'',phase:(document.getElementById('phaseSelect')||{}).value||'archive',agreed:true})
     });
     const d=await r.json();
-    if(d.ok){clearDraft();showStep('stepDone');}
+    if(d.ok){clearDraft();if(!TOKEN){const dp=document.querySelector('#stepDone .done-screen p');if(dp)dp.textContent='運営が内容を確認したうえで、匿名で掲載します。掲載されると一覧に並びます。ありがとうございます。';}showStep('stepDone');}
     else if(r.status===401){toast('ログインの有効期限が切れました');setTimeout(()=>logout(),1500);}
-    else{toast(d.error||'投稿に失敗しました');btn.disabled=false;btn.querySelector('span').textContent='この内容で投稿する';}
-  }catch(e){toast('通信エラーが発生しました');btn.disabled=false;btn.querySelector('span').textContent='この内容で投稿する';}
+    else{toast(d.error||'投稿に失敗しました');btn.disabled=false;btn.querySelector('span').textContent='匿名で掲示板に載せる(ログイン不要)';}
+  }catch(e){toast('通信エラーが発生しました');btn.disabled=false;btn.querySelector('span').textContent='匿名で掲示板に載せる(ログイン不要)';}
 }
 
 /* ===== 券を送る(2026-10-09)。送るのは案内の文とリンクだけ。見積書や結果は送らない ===== */

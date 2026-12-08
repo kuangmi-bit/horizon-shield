@@ -6,25 +6,56 @@ on:
   push:
     branches: [main]
   pull_request: {}
+  # 2026-11-23: yakumo-content.yml は github.token で push するので、その push では on: push が起きない。
+  #   yakumo-content.yml の checks の job が、push した commit の sha を inputs.commit に入れてここを起こす。
+  #   3 つの job はどれも checkout した木を見る。push の時は push した commit(github.sha)、dispatch の時は
+  #   inputs.commit を checkout するので、見る木は同じになる。inputs.commit が空なら今までどおり main の先頭。
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "見る commit の sha。空なら main の先頭"
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
   boundary:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
       - run: bash tools/boundary/check_public_boundary.sh
 
   # The files that list the hs-mcp tools (lhm.plugin.json, CODEX.md, README.md, llms.txt and others) against the
   # canonical tool list in tools/listing_tools_sync.mjs. Fails red on a retired tool name used as current, a missing
   # tool, or a mirrored manifest that differs from its source.
   listing-sync:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          ref: ${{ inputs.commit }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           package-manager-cache: false
           node-version: "22"
       - run: node tools/listing_tools_sync.mjs --selftest
       - run: node tools/listing_tools_sync.mjs
+
+  # issue #13: a KV/R2 read whose failure is swallowed into null, {}, [] or "" and then written back or answered as
+  # "absent". ops/no_swallowed_read.mjs parses the deployed worker sources (wrangler main and its imports, plus
+  # workers/*/src) with the acorn bundled in Node and fails red on any hit outside its allowlist. The test checks
+  # bad snippets are flagged, the 2026-10-13 fixed patterns pass, and the current tree exits 0.
+  swallowed-read:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          package-manager-cache: false
+          node-version: "22"
+      - run: node ops/no_swallowed_read.test.mjs
+      - run: node ops/no_swallowed_read.mjs

@@ -1,6 +1,6 @@
 # nenrin-verify-go: the NENRIN provenance verifier in Go
 
-A Go port of the provenance verifier in npm and PyPI `nenrin-verify` (verifier_version 0.1.6). Standard library
+A Go port of the provenance verifier in npm and PyPI `nenrin-verify` (verifier_version 0.1.8). Standard library
 only, no network, no clock. It reads a NENRIN provenance bundle and returns the verdict signature the reference
 returns: the verdict, the set of refusal codes and the set of finding codes, with each refusal's reason.
 
@@ -25,10 +25,10 @@ sig := rep.Signature()             // {verdict, refusals, findings}
 
 | check | result |
 |---|---|
-| interop-v0, interop-v0.1, interop-v0.2/edge (`go test ./...`, `--corpus`) | 5/5, 13/13, 36/36 |
+| interop-v0, interop-v0.1, interop-v0.2/edge, interop-v0.2/action-presence, interop-v0.3/survivors, interop-v0.3/own-proto, interop-v0.4/second-kill (`go test ./...`, `--corpus`) | 5/5, 13/13, 36/36, 9/9, 9/9, 7/7, 9/9 |
 | musubi-canonical-v0 shared vectors (`../musubi-v0/canonical_vectors.json`) | 9/9, byte for byte |
-| `parity/parity.py`: the 31 frozen parity bundles and their mutations (the same set the Python port is held to), the three corpora and 40 signed edge bundles from `../conformance-v0/gen_edge_bundles.mjs`, each parsed by JavaScript and Go from the same text | 27,156 inputs, 0 differences (2,352 on which both throw) against `../sdk/nenrin_verify.mjs` on Node 22 |
-| TSUNAGI, every night from this repository (`ops/tsunagi/BOARD.md`) | one row, three corpora |
+| `parity/parity.py`: the 31 frozen parity bundles and their mutations (the same set the Python port is held to), the five interop corpora and 40 signed edge bundles from `../conformance-v0/gen_edge_bundles.mjs`, each parsed by JavaScript and Go from the same text | 27,174 inputs, 0 differences (2,352 on which both throw) against `../sdk/nenrin_verify.mjs` on Node 22 (0.2.1; 27,156 with three corpora at 0.2.0) |
+| TSUNAGI, every night from this repository (`ops/tsunagi/BOARD.md`) | one row: the five provenance corpora above and the three TRACE corpora |
 
 The pass condition in `parity.py` is strict: both throw, or the same verdict signature and the same refusals as
 (code, reason) in the same order.
@@ -65,3 +65,75 @@ interoperability vectors and reference verifiers. Zenodo. https://doi.org/10.528
 `../sdk/trace_verify.mjs` (normative text `../trace-bind-v0/SPEC.md`): `CheckTraceRecord`, `VerifyTraceIntake`,
 `VerifyTraceBind`, `SpanAttributes`, `CheckSpanAttributes`. `nenrin-verify-go --trace-batch intake|bind|span in out`
 is the TSUNAGI batch form. `go test ./...` runs the three corpora (28, 28, 16); the board referees them nightly.
+
+## nenrin-verify furui-day --runner (0.6.0)
+
+```sh
+nenrin-verify furui-day 2026-11-10 --leaf 0 --runner 2
+```
+
+`furui-day` takes `--runner 1|2` (1 when left out): runner 2 reads runner-2's day tree at `https://furui.horizonshield.dev/furui2/day/`, and wants key_id runner-2 on the day record and on the envelope and runner_id runner-2 on the day record (a runner-1 record may name runner_id runner-1 or leave it out; a record that names another runner is refused at step 5). Without the flag the answers are those of the version before, except that a runner-1 day record that names runner_id runner-1 is now read instead of refused for its shape.
+`FuruiOpts.Runner` is the flag in the library. The same answers as the other three ports on
+`../furui-check-day-v0/verify_vectors.json`. `PortVersion` became 0.6.0 with it.
+
+## nenrin-verify --bitcoin-header (0.5.0)
+
+```sh
+nenrin-verify furui-day 2026-11-03 --leaf 0 --bitcoin-header
+nenrin-verify resume-admission https://shield.the-horizons-innovation.com/ <record_sha256> --bitcoin-header
+nenrin-verify furui-vectors ../furui-check-day-v0/bitcoin_header_vectors.json
+```
+
+`furui-day` and `resume-admission` take `--bitcoin-header`, as npm 0.9.0 and PyPI `nenrin-verify` do: after the
+anchor, the block header at the proof's height from mempool.space and blockstream.info (the same block hash and the
+same 80 byte header from both, sha256d to that hash, the hash under the target of the header's own bits, the merkle
+root the proof commits to). Without the flag nothing changes and no explorer is asked. `FuruiDayWith` and
+`ResumeAdmissionWith` take the flag as `FuruiOpts`; `FuruiBitcoinHeader` is the step alone. The same answers as the
+Python and JavaScript ports on `bitcoin_header_vectors.json` (`go test ./...` runs them, CI compares the four ports
+line by line). `PortVersion` is 0.5.0; the provenance verifier is unchanged. Details: `../furui-check-day-v0/VERIFY.md`.
+
+## nenrin-verify furui-day and resume-admission (0.4.0)
+
+```sh
+go install github.com/ogasurfproject-jpg/horizon-shield/workers/hs-ledger/nenrin/sdk-go/cmd/nenrin-verify@latest
+
+nenrin-verify furui-day 2026-11-03 --leaf 0
+nenrin-verify resume-admission https://shield.the-horizons-innovation.com/ <record_sha256>
+nenrin-verify furui-vectors ../furui-check-day-v0/verify_vectors.json
+```
+
+A new command, `cmd/nenrin-verify`, with `nenrinverify/furui.go`: check one leaf of the content check runner's day
+(six checks: the envelope's closed shape, the leaf sha256, the RFC 6962 audit path to the day record the ledger
+serves, runner-1's Ed25519 signatures, the key in the ledger's keys document inside `from_height`, the ledger batch
+entry with its OpenTimestamps proof), or one admissions[] line of a Resume against the ledger. Unlike the provenance
+verifier this command reads the network: GET only, only ledger.horizonshield.dev and furui.horizonshield.dev. The
+same verdicts as npm and PyPI `nenrin-verify` on the shared vectors (`go test ./...` runs them).
+`PortVersion` is 0.4.0; the provenance verifier is unchanged. Details: `../furui-check-day-v0/VERIFY.md`.
+
+The chain these commands sit in has five names: FURUI (篩, the content check runner) → SEKI admission (関の扉, the door that
+signs an admission) → MUSUBI settle (結の精算, the settlement of a contract) → NENRIN ledger (年輪の台帳, anchored to
+Bitcoin) → Résumé. TOOSHI checks the whole chain every day, and TSUGI (継) calls outside witnesses by a public draw.
+`furui-day` checks one FURUI leaf up to the NENRIN ledger and its Bitcoin anchor; `resume-admission` checks one SEKI
+admission as the Résumé lists it, back to the ledger.
+
+## 0.6.1 (2026-12-07)
+
+Verifier change (VerifierVersion 0.1.8, with npm 0.10.1 and PyPI 0.11.1): with `require_signatures` false, `reconcile`
+now asks for a named provider as step 2d of VERIFIER.md does. A grant whose provider_id is null or absent gives
+execution_unreconciled, and only receipts whose provider_id equals the grant's are counted; before, an unsigned bundle
+with an open grant and one receipt was accepted (fail-open). With signatures required nothing changes.
+`--corpus ../conformance-v0/pinned` gives 45/45 (the 30 of 2026-10-12 and 15 `s13_*` from the blind run of 2026-12-07).
+
+## 0.2.2 (2026-10-15)
+
+Verifier change (VerifierVersion 0.1.7, with npm 0.5.3 and PyPI 0.5.5): `without` (the preimage copy) keeps every
+own key of the record minus the derived ones, an own `__proto__` key included. It used `assign`, the port of
+`Object.assign`, which drops that one key, so a signed grant, receipt or intent with `"__proto__": {...}` added
+after signing was accepted (pipavlo82, #29). `go test ./...` and the CI loop also read interop-v0.3/own-proto (7/7).
+
+## 0.2.1 (2026-10-13)
+
+`go test ./...` and the CI's `--corpus` loop now also read interop-v0.2/action-presence (9/9) and
+interop-v0.3/survivors (9/9). The second is new: nine vectors frozen from the adequacy-v0 measurement
+(`../conformance-v0/adequacy-v0/REPORT.md`), each killing a declared verifier fault the older corpora let survive.
+The verifier code is unchanged; only `PortVersion` moved.

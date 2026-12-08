@@ -1,0 +1,67 @@
+name: occurrence binding (#51)
+
+# Runs the occurrence-binding corpus of agent-evidence-vectors, at the version pinned in
+# .github/requirements/agent-evidence-vectors.txt, then checks the #51 rehearsal records against it:
+# case B sends the first two lines of rehearsal/fixture.json on both runs (RFC 8785, sha256 1f75bcab...),
+# each audit names one dataset, and a lost call stays unresolved unless the worker signs a statement
+# naming that call's request digest and saying it did not run.
+# The same pinned package then runs recorded check on the three #51 recorded sets kept under pilot51/:
+# set2/ against the digest list and bindings its corpus member hs51-set2 pins, witness-acks-set2/ and
+# witness-giskard09/ against the corpus members hs51-set2-acks and hs51-giskard09-acks, which pin the lists
+# they need (set2-acks as it was at e4ea84f5, before README.md was listed). It also runs recorded check on the
+# FURUI day set of 2026-11-03 kept under workers/hs-ledger/nenrin/recorded-sets/, against the corpus member
+# horizon-furui-day-2026-11-03, and checks with SHA-256 alone that its leaves rebuild the root of the day record
+# (ledger entry 250). A version bump of the requirements file runs this workflow, so each release is checked
+# against the retained bytes.
+
+on:
+  push:
+    paths:
+      - "workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/rehearsal/**"
+      - "workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/occurrence_pins_check.py"
+      - "workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/pilot51/set2/**"
+      - "workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/pilot51/witness-acks-set2/**"
+      - "workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/pilot51/witness-giskard09/**"
+      - "workers/hs-ledger/nenrin/recorded-sets/**"
+      - ".github/requirements/agent-evidence-vectors.txt"
+      - ".github/workflows/occurrence-binding.yml"
+  pull_request:
+    paths:
+      - "workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/rehearsal/**"
+      - "workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/occurrence_pins_check.py"
+      - "workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/pilot51/set2/**"
+      - "workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/pilot51/witness-acks-set2/**"
+      - "workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/pilot51/witness-giskard09/**"
+      - "workers/hs-ledger/nenrin/recorded-sets/**"
+      - ".github/requirements/agent-evidence-vectors.txt"
+      - ".github/workflows/occurrence-binding.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  corpus:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: install the pinned corpus
+        run: python -m pip install --disable-pip-version-check -r .github/requirements/agent-evidence-vectors.txt
+      - name: occurrence-binding corpus
+        run: agent-evidence-vectors-occurrence-binding --output "$RUNNER_TEMP/occurrence-binding"
+      - name: "the #51 records against the corpus pins"
+        run: python workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/occurrence_pins_check.py "$RUNNER_TEMP/occurrence-binding/report.json"
+      - name: "recorded check of the three #51 recorded sets"
+        working-directory: workers/hs-ledger/nenrin/musubi-v0/ca2a-companion-v0/pilot51
+        run: |
+          agent-evidence-vectors recorded check set2 --member hs51-set2
+          agent-evidence-vectors recorded check witness-acks-set2 --member hs51-set2-acks
+          agent-evidence-vectors recorded check witness-giskard09 --member hs51-giskard09-acks
+      - name: "recorded check of the FURUI day set of 2026-11-03, and its leaves against the day record's root"
+        working-directory: workers/hs-ledger/nenrin/recorded-sets/horizon-furui-day-2026-11-03
+        run: |
+          agent-evidence-vectors recorded check bytes --member horizon-furui-day-2026-11-03
+          python ../furui_day_root_check.py .

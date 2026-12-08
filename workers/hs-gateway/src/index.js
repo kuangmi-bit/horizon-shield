@@ -18,10 +18,10 @@
 
 import { publicDirectoryList, getDirectory } from "./registry.js";
 import { routeVertical } from "./router.js";
-import { callDirectory, buildReceipt, appendToLedger } from "./adapter.js";
+import { callDirectory, buildReceipt, appendToLedger, sha256hex } from "./adapter.js";
 import { canAfford, spend, refund, grantTickets, prepaidStatus, getBalance, PRICES, PACKS, packPrice, YEN_PER_TICKET } from "./tickets.js";
 import { TicketLedgerDO } from "./ticket_do.js";
-import { sekiGuarded, sekiAsk, sekiHeaders, sekiRead, ledgerStoreId, SEKI_TICKETS } from "./seki.js";
+import { sekiGuarded, sekiAsk, sekiHeaders, sekiRead, ledgerStoreId, contentMatch, SEKI_TICKETS, SEKI_BODY_MAX_BYTES, readBodyCapped, sekiReadOnly, SEKI_READ_STORES, inputR } from "./seki.js";
 
 // チケットの販売(2026-10-10 TOshi): 実証期間中は売らない。必要な枚数は運営が /admin/grant で無償で付ける。
 // 売るのは env.TICKET_SALES が "open" のときだけ(wrangler.jsonc の vars。無ければ止まったまま)。
@@ -313,6 +313,17 @@ export default {
           transport: "streamable-http (POST /mcp)",
           prepaid_monitor: { level: prepaid.level, note: prepaid.note }, // 総額の水準だけ。金額詳細は /admin。
           independence: "hs-mcp(審査中)に非依存。建設は hs-webmcp を binding 越しに呼ぶ。",
+          // 2026-11-07: SEKI が守る店の /report は、走る payload と門に見せる seki.content が同じ時だけ通す(src/seki.js contentMatch)。
+          // seki-heartbeat と TOOSHI と deploy の台本が、この欄でこの照らしが入っている事を読む。
+          seki_content_match: true,
+          // 2026-12-02: the longest /report body read for a guarded store (src/seki.js SEKI_BODY_MAX_BYTES); the deploy
+          // script reads this field after the deploy.
+          seki_body_max_bytes: SEKI_BODY_MAX_BYTES,
+          // 2026-12-07: the read-only guarded stores (src/seki.js SEKI_READ_STORES); the deploy script reads this field.
+          seki_read_stores: SEKI_READ_STORES,
+          // 2026-12 (salt back): a door's r (input_r_b64) is carried to the caller, in X-Seki-Input-R and the read's answer
+          // (src/seki.js inputR); the deploy script reads this field after the deploy.
+          seki_input_r: true,
           site: SITE
         }, null, 2), { headers: { "Content-Type": "application/json", ...CORS } });
       }
@@ -454,12 +465,30 @@ export default {
       if (!(await verifyStoreToken(env, rstore, rtok))) {
         return new Response(JSON.stringify({ ok: false, error: "invalid_store_token" }), { status: 401, headers: { "Content-Type": "application/json", ...CORS } });
       }
-      var rpayload = await request.json().catch(function () { return null; });
+      // 2026-11-07: 本文は文字のまま受けてから読む。守られた店で中身が合わない時、log にこの本文の sha256 だけを出すため。
+      // 2026-12-02: a store the door guards reads at most SEKI_BODY_MAX_BYTES of the body (src/seki.js). A longer body is
+      // answered 413 before it is parsed, before the door is asked and before anything is spent; nothing is logged.
+      var rtext = null;
+      if (sekiGuarded(rstore)) {
+        var rcap = null;
+        try { rcap = await readBodyCapped(request, SEKI_BODY_MAX_BYTES); } catch (e) { rcap = null; }
+        if (rcap && !rcap.ok) {
+          return new Response(JSON.stringify({ ok: false, error: "body_too_long", max_bytes: SEKI_BODY_MAX_BYTES, spent: 0, why: "the body of a call to a store a SEKI door guards is at most " + SEKI_BODY_MAX_BYTES + " bytes; the door was not asked and nothing was spent" }), { status: 413, headers: { "Content-Type": "application/json", ...CORS } });
+        }
+        rtext = rcap ? rcap.text : null;
+      } else {
+        rtext = await request.text().catch(function () { return null; });
+      }
+      var rpayload = null;
+      try { rpayload = rtext === null ? null : JSON.parse(rtext); } catch (e) { rpayload = null; }
       if (!rpayload || typeof rpayload !== "object") {
         return new Response(JSON.stringify({ ok: false, error: "bad_payload" }), { status: 400, headers: { "Content-Type": "application/json", ...CORS } });
       }
       var rservice = url.searchParams.get("service") || "report";
       var rmap = { "report": { op: "report", path: "/generate-meitsumori" }, "audit": { op: "audit", path: "/generate-estimate-audit" }, "compare": { op: "compare", path: "/generate-compare" } };
+      // 2026-12-07: a read-only store (SEKI_READ_STORES) has the one service read, at price 0, with no hs-pdf-gen path;
+      // the other services are not offered to it, and read is not offered to any other store
+      if (sekiReadOnly(rstore)) rmap = { "read": { op: "read", path: null, price: 0 } };
       var rcfg = rmap[rservice];
       if (!rcfg) return new Response(JSON.stringify({ ok: false, error: "unknown_service", valid: Object.keys(rmap) }), { status: 400, headers: { "Content-Type": "application/json", ...CORS } });
       // 2026-10-10 SEKI: a store the door guards runs /report only after the door admitted this exact call (service,
@@ -470,11 +499,25 @@ export default {
         return new Response(JSON.stringify({ ok: false, error: "store_id_not_canonical", why: "a guarded store is named only by its exact id; nothing was spent" }), { status: 400, headers: { "Content-Type": "application/json", ...CORS } });
       }
       if (sekiGuarded(rstore)) {
-        // Tickets first, so the door does not admit a call that cannot be paid for.
-        var raf = await canAfford(rstore, rcfg.op, env);
-        if (!raf.ok) return new Response(JSON.stringify({ ok: false, error: "insufficient_tickets", need: raf.need, balance: raf.balance }), { status: 402, headers: { "Content-Type": "application/json", ...CORS } });
-        rseki = await sekiAsk(env, rstore, rservice, PRICES[rcfg.op], rpayload.seki);
+        // 2026-11-07: the payload that runs must be the payload the door is shown (seki.content), before the door is asked
+        // and before anything is spent. Only the sha256 of the request body is logged, never the body.
+        var rmatch = contentMatch(rpayload);
+        if (!rmatch.ok) {
+          console.log("seki content_mismatch request_sha256=" + (await sha256hex(rtext)));
+          return new Response(JSON.stringify({ ok: false, error: "content_mismatch", why: rmatch.why, spent: 0 }), { status: 400, headers: { "Content-Type": "application/json", ...CORS } });
+        }
+        // Tickets first, so the door does not admit a call that cannot be paid for (a read costs nothing).
+        if (rcfg.path !== null) {
+          var raf = await canAfford(rstore, rcfg.op, env);
+          if (!raf.ok) return new Response(JSON.stringify({ ok: false, error: "insufficient_tickets", need: raf.need, balance: raf.balance }), { status: 402, headers: { "Content-Type": "application/json", ...CORS } });
+        }
+        rseki = await sekiAsk(env, rstore, rservice, rcfg.path === null ? rcfg.price : PRICES[rcfg.op], rpayload.seki);
         if (!rseki.ok) return new Response(JSON.stringify(rseki.body), { status: rseki.status, headers: { "Content-Type": rseki.content_type, ...sekiHeaders(rseki), ...CORS } });
+        // a read: the door's admit is the answer; nothing is spent and nothing else runs
+        if (rcfg.path === null) {
+          return new Response(JSON.stringify({ ok: true, decision: rseki.decision, reasons: rseki.reasons || [], admission_sha256: rseki.admission_sha256, record_sha256: rseki.record_sha256 || null,
+            published: rseki.published || null, spent: 0, ...(inputR(rseki.input_r_b64) ? { input_r_b64: rseki.input_r_b64 } : {}) }), { status: 200, headers: { "Content-Type": "application/json", ...sekiHeaders(rseki), ...CORS } });
+        }
       } else if (rhasSeki) {
         return new Response(JSON.stringify({ ok: false, error: "no_seki_door_for_this_store", why: "the seki member is read only for a store a SEKI door guards; nothing was spent" }), { status: 400, headers: { "Content-Type": "application/json", ...CORS } });
       }

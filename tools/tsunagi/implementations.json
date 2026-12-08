@@ -46,6 +46,66 @@
           "total": 36
         },
         {
+          "corpus": "nenrin-interop-v0.2-action-presence",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "node",
+            "js_reference_batch.mjs",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
+        },
+        {
+          "corpus": "nenrin-interop-v0.3-survivors",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "node",
+            "js_reference_batch.mjs",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
+        },
+        {
+          "corpus": "nenrin-interop-v0.3-own-proto",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "node",
+            "js_reference_batch.mjs",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 7
+        },
+        {
+          "corpus": "nenrin-conformance-v0-pinned",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "node",
+            "js_reference_batch.mjs",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 45
+        },
+        {
+          "corpus": "nenrin-interop-v0.4-second-kill",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "node",
+            "js_reference_batch.mjs",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
+        },
+        {
           "corpus": "nenrin-trace-intake-v0",
           "cwd": "@hs/workers/hs-ledger/nenrin/sdk",
           "cmd": [
@@ -140,6 +200,76 @@
           "total": 36
         },
         {
+          "corpus": "nenrin-interop-v0.2-action-presence",
+          "cwd": "@hs/workers/hs-ledger/nenrin/sdk-go",
+          "cmd": [
+            "go",
+            "run",
+            "./cmd/nenrin-verify-go",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
+        },
+        {
+          "corpus": "nenrin-interop-v0.3-survivors",
+          "cwd": "@hs/workers/hs-ledger/nenrin/sdk-go",
+          "cmd": [
+            "go",
+            "run",
+            "./cmd/nenrin-verify-go",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
+        },
+        {
+          "corpus": "nenrin-interop-v0.3-own-proto",
+          "cwd": "@hs/workers/hs-ledger/nenrin/sdk-go",
+          "cmd": [
+            "go",
+            "run",
+            "./cmd/nenrin-verify-go",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 7
+        },
+        {
+          "corpus": "nenrin-conformance-v0-pinned",
+          "cwd": "@hs/workers/hs-ledger/nenrin/sdk-go",
+          "cmd": [
+            "go",
+            "run",
+            "./cmd/nenrin-verify-go",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 45
+        },
+        {
+          "corpus": "nenrin-interop-v0.4-second-kill",
+          "cwd": "@hs/workers/hs-ledger/nenrin/sdk-go",
+          "cmd": [
+            "go",
+            "run",
+            "./cmd/nenrin-verify-go",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
+        },
+        {
           "corpus": "nenrin-trace-intake-v0",
           "cwd": "@hs/workers/hs-ledger/nenrin/sdk-go",
           "cmd": [
@@ -232,6 +362,71 @@
           ],
           "parse": "batch_referee",
           "total": 36
+        },
+        {
+          "corpus": "nenrin-interop-v0.2-action-presence",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "py_module_batch.py",
+            "--nenrin-verify",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
+        },
+        {
+          "corpus": "nenrin-interop-v0.3-survivors",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "py_module_batch.py",
+            "--nenrin-verify",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
+        },
+        {
+          "corpus": "nenrin-interop-v0.3-own-proto",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "py_module_batch.py",
+            "--nenrin-verify",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 7
+        },
+        {
+          "corpus": "nenrin-conformance-v0-pinned",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "py_module_batch.py",
+            "--nenrin-verify",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 45
+        },
+        {
+          "corpus": "nenrin-interop-v0.4-second-kill",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "py_module_batch.py",
+            "--nenrin-verify",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
         },
         {
           "corpus": "nenrin-trace-intake-v0",
@@ -399,6 +594,33 @@
           ],
           "parse": "batch_referee",
           "total": 36
+        },
+        {
+          "corpus": "nenrin-interop-v0.2-action-presence",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "runners/run_edge.py",
+            "@hs/workers/hs-ledger/nenrin/interop-v0.2/action-presence"
+          ],
+          "parse": "count_line",
+          "total": 9
+        },
+        {
+          "corpus": "nenrin-interop-v0.2-action-presence",
+          "cwd": "@impl",
+          "env": {
+            "PYTHONPATH": "@impl/verifiers"
+          },
+          "cmd": [
+            "python3",
+            "@board/adapters/py_module_batch.py",
+            "nenrin_verify_v02_edge",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
         }
       ],
       "refereed_through": "tools/tsunagi/adapters/py_module_batch.py, which imports the author's module and calls its verify(bundle).signature(); nothing else of this project touches the result"
@@ -447,6 +669,30 @@
           ],
           "parse": "batch_referee",
           "total": 36
+        },
+        {
+          "corpus": "nenrin-interop-v0.3-survivors",
+          "cwd": "@impl/examples/nenrin-cleanroom-verifier",
+          "cmd": [
+            "python3",
+            "nenrin_cleanroom.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
+        },
+        {
+          "corpus": "nenrin-interop-v0.3-own-proto",
+          "cwd": "@impl/examples/nenrin-cleanroom-verifier",
+          "cmd": [
+            "python3",
+            "nenrin_cleanroom.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 7
         }
       ]
     },
@@ -518,11 +764,11 @@
     {
       "id": "probity-a2a-card-readers",
       "ours": false,
-      "author": "Sankalp Gilda (astrogilda), Probity AI",
+      "author": "astrogilda, Probity AI",
       "repo": "https://github.com/probityai/agent-evidence-vectors.git",
       "language": "Python",
       "license": "Apache-2.0",
-      "note": "Probity's readers run against their own frozen copy of our s3 and s4 vectors (source-lock.json in each directory names the commit)",
+      "note": "Probity's readers run against their own frozen copy of our s3 and s4 vectors (source-lock.json in each directory names the commit). Since 2026-12-06 the board also scores the same two runs itself (\"parse\": \"a2a_card_readings\"): every verdict (under unknown-retain for s3; under dual-name-tolerate and dual-name-refuse for s4) against this repository's copy of the vectors rather than against the readers' own comparison, the frozen copy in upstream/ byte for byte against this repository's, and each admitted card's canonical digest against the forms the case names. The self-reported runs stay beside them.",
       "runs": [
         {
           "corpus": "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)",
@@ -543,6 +789,35 @@
           ],
           "parse": "json_results",
           "total": 5
+        },
+        {
+          "corpus": "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)",
+          "cwd": "@impl/interop/a2a-s3-retain-2026-10-01",
+          "cmd": [
+            "python3",
+            "run_regression.py"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "unknown-retain"
+          ],
+          "upstream": "@impl/interop/a2a-s3-retain-2026-10-01/upstream",
+          "total": 13
+        },
+        {
+          "corpus": "a2a-card-sign-v01/s4-dual-name",
+          "cwd": "@impl/interop/a2a-s4-dual-name-2026-10-02",
+          "cmd": [
+            "python3",
+            "run_dual_name.py"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "dual-name-tolerate",
+            "dual-name-refuse"
+          ],
+          "upstream": "@impl/interop/a2a-s4-dual-name-2026-10-02/upstream",
+          "total": 5
         }
       ]
     },
@@ -553,7 +828,7 @@
       "repo": "https://github.com/a2aproject/a2a-python.git",
       "language": "Python",
       "license": "Apache-2.0",
-      "note": "The SDK's own copy of our five s0-control vectors, merged in a2aproject/a2a-python#1286",
+      "note": "The SDK's own copy of our five s0-control vectors, merged in a2aproject/a2a-python#1286. Since 2026-12-06 a second run the board scores itself: the board's adapter (adapters/a2a_sdk_card.py) runs the SDK's verifier (signing.create_signature_verifier, ES256) in the SDK's own environment on this repository's copy of s0-control, not the SDK's copy, and the board compares each verdict with the group's accept_under and reject_under. s0 is the group whose verdicts do not depend on how a2aproject/A2A#2122 is settled, so the run declares no reading. From 2026-12-07 a third run on s3-unknown-fields, the group whose verdicts depend on how fields AgentCard does not define are read: the same adapter, given the word resolver, reads each card the way the SDK's client reads a card it has fetched (a2a.client.card_resolver.parse_agent_card, which ignores such fields), and the run declares unknown-exclude. The parser of the SDK's own interop test stops on such a field before any verdict, so it would answer nothing on this group.",
       "runs": [
         {
           "corpus": "a2a-card-sign-v01/s0-control",
@@ -574,6 +849,262 @@
           ],
           "parse": "pytest",
           "total": 10
+        },
+        {
+          "corpus": "a2a-card-sign-v01/s0-control",
+          "cwd": "@impl",
+          "setup": [
+            "uv",
+            "sync",
+            "-q",
+            "--all-extras"
+          ],
+          "cmd": [
+            "uv",
+            "run",
+            "-q",
+            "python",
+            "-I",
+            "@board/adapters/a2a_sdk_card.py",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s0-control",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/testkey_jwks.json"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "*"
+          ],
+          "total": 5
+        },
+        {
+          "corpus": "a2a-card-sign-v01/s3-unknown-fields",
+          "cwd": "@impl",
+          "setup": [
+            "uv",
+            "sync",
+            "-q",
+            "--all-extras"
+          ],
+          "cmd": [
+            "uv",
+            "run",
+            "-q",
+            "python",
+            "-I",
+            "@board/adapters/a2a_sdk_card.py",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s3-unknown-fields",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/testkey_jwks.json",
+            "resolver"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "unknown-exclude"
+          ],
+          "total": 13
+        }
+      ]
+    },
+    {
+      "id": "a2aproject-a2a-dotnet",
+      "ours": false,
+      "author": "a2aproject (the official A2A .NET SDK)",
+      "repo": "https://github.com/a2aproject/a2a-dotnet.git",
+      "language": "C#",
+      "license": "Apache-2.0",
+      "note": "The SDK took our five s0-control vectors into its own test suite when it added Agent Card signing (specification section 8.4, merged 2026-12-04), with no pull request from this project. Two runs from 2026-12-06: the SDK's own interop tests on its own copy (11 tests: the counts, each accepted card verified as served and from the model with its canonical bytes, the edited card refused, and the derived test key signing the same payload), and a run the board scores itself: the board's adapter (adapters/a2a_dotnet_card) is built against the SDK's checkout and runs AgentCardSigning.VerifyAsync on this repository's copy of s0-control, card by card as served, and the board compares each verdict with the group's accept_under and reject_under. Both builds run with warnings not treated as errors (the SDK's own setting makes them errors), so an analyzer rule a newer .NET SDK adds cannot stop the measurement: on 2026-12-06 the .NET 10.0.404 SDK's CA2026 stopped the test project's build. s0 is the group whose verdicts do not depend on how a2aproject/A2A#2122 is settled, so the run declares no reading. From 2026-12-07 a third run on s3-unknown-fields, the group whose verdicts depend on how fields AgentCard does not define are read: the same adapter verifies each card as served, so such a field stays in the bytes that are checked, and the run declares unknown-retain.",
+      "runs": [
+        {
+          "corpus": "a2a-card-sign-v01/s0-control",
+          "cwd": "@impl",
+          "env": {
+            "DOTNET_NOLOGO": "1",
+            "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+            "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1"
+          },
+          "setup": [
+            "dotnet",
+            "build",
+            "tests/A2A.UnitTests/A2A.UnitTests.csproj",
+            "-c",
+            "Release",
+            "-f",
+            "net10.0",
+            "-p:TreatWarningsAsErrors=false",
+            "-nologo",
+            "-v",
+            "q"
+          ],
+          "cmd": [
+            "dotnet",
+            "test",
+            "tests/A2A.UnitTests/A2A.UnitTests.csproj",
+            "-c",
+            "Release",
+            "-f",
+            "net10.0",
+            "--no-build",
+            "--nologo",
+            "--filter",
+            "FullyQualifiedName~A2A.UnitTests.Signing.AgentCardSigningTests.Interop|FullyQualifiedName~A2A.UnitTests.Signing.AgentCardSigningTests.Corpus_IsComplete|FullyQualifiedName~A2A.UnitTests.Signing.AgentCardSigningTests.Sign_WithTheDerivedTestKey"
+          ],
+          "parse": "dotnet_test",
+          "total": 11
+        },
+        {
+          "corpus": "a2a-card-sign-v01/s0-control",
+          "cwd": "@impl",
+          "env": {
+            "DOTNET_NOLOGO": "1",
+            "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+            "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1"
+          },
+          "setup": [
+            "dotnet",
+            "build",
+            "@board/adapters/a2a_dotnet_card/A2aDotnetCard.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "@impl/.tsunagi/a2a_dotnet_card/out",
+            "-p:ImplDir=@impl",
+            "-p:TreatWarningsAsErrors=false",
+            "-nologo",
+            "-v",
+            "q"
+          ],
+          "cmd": [
+            "dotnet",
+            "@impl/.tsunagi/a2a_dotnet_card/out/A2aDotnetCard.dll",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s0-control",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/testkey_jwks.json"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "*"
+          ],
+          "total": 5
+        },
+        {
+          "corpus": "a2a-card-sign-v01/s3-unknown-fields",
+          "cwd": "@impl",
+          "env": {
+            "DOTNET_NOLOGO": "1",
+            "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+            "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1"
+          },
+          "setup": [
+            "dotnet",
+            "build",
+            "@board/adapters/a2a_dotnet_card/A2aDotnetCard.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "@impl/.tsunagi/a2a_dotnet_card/out",
+            "-p:ImplDir=@impl",
+            "-p:TreatWarningsAsErrors=false",
+            "-nologo",
+            "-v",
+            "q"
+          ],
+          "cmd": [
+            "dotnet",
+            "@impl/.tsunagi/a2a_dotnet_card/out/A2aDotnetCard.dll",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s3-unknown-fields",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/testkey_jwks.json"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "unknown-retain"
+          ],
+          "total": 13
+        }
+      ]
+    },
+    {
+      "id": "a2aproject-a2a-js",
+      "ours": false,
+      "author": "a2aproject (the official A2A JS SDK, @a2a-js/sdk)",
+      "repo": "https://github.com/a2aproject/a2a-js.git",
+      "language": "TypeScript",
+      "license": "Apache-2.0",
+      "note": "The SDK verifies Agent Card signatures (verifyAgentCardSignature) but does not run these vectors in its own tests. From 2026-12-06 a run the board scores itself: the SDK is built from its default branch in its own checkout (npm ci, npm run build), the board's adapter (adapters/a2a_js_card.mjs) hands each card of this repository's copy of s0-control to the SDK's verifier, and the board compares each verdict with the group's accept_under and reject_under. S0-003 in the group was signed by @a2a-js/sdk 1.3.0. s0 is the group whose verdicts do not depend on how a2aproject/A2A#2122 is settled, so the run declares no reading.",
+      "runs": [
+        {
+          "corpus": "a2a-card-sign-v01/s0-control",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import subprocess, sys\nfor c in (['npm', 'ci', '--no-audit', '--no-fund'], ['npm', 'run', 'build']):\n    r = subprocess.run(c)\n    if r.returncode:\n        sys.exit(r.returncode)\n"
+          ],
+          "cmd": [
+            "node",
+            "@board/adapters/a2a_js_card.mjs",
+            "@impl",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s0-control",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/testkey_jwks.json"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "*"
+          ],
+          "total": 5
+        }
+      ]
+    },
+    {
+      "id": "a2aproject-a2a-go",
+      "ours": false,
+      "author": "a2aproject (the official A2A Go SDK)",
+      "repo": "https://github.com/a2aproject/a2a-go.git",
+      "language": "Go",
+      "license": "Apache-2.0",
+      "note": "The SDK verifies Agent Card signatures (a2acrypto.Verifier) but does not run these vectors in its own tests. From 2026-12-06 a run the board scores itself: the board's adapter (adapters/a2a_go_card) is copied into the SDK's checkout and built there with the SDK's own go.mod, so the result is the default branch's code; it verifies each card of this repository's copy of s0-control as served, once per signature, the way the SDK's card resolver does, and the board compares each verdict with the group's accept_under and reject_under. S0-004 in the group was signed by a2a-go at 534a60fc. s0 is the group whose verdicts do not depend on how a2aproject/A2A#2122 is settled, so the run declares no reading. From 2026-12-07 a second run on s3-unknown-fields, the group whose verdicts depend on how fields AgentCard does not define are read: the same adapter verifies each card on its bytes as served, so such a field stays in what is checked, and the run declares unknown-retain.",
+      "runs": [
+        {
+          "corpus": "a2a-card-sign-v01/s0-control",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import os, shutil, subprocess, sys\nos.makedirs('tsunagi_a2a_go_card', exist_ok=True)\nos.makedirs('.tsunagi', exist_ok=True)\nshutil.copyfile(sys.argv[1], os.path.join('tsunagi_a2a_go_card', 'main.go'))\nsys.exit(subprocess.run(['go', 'build', '-o', os.path.join('.tsunagi', 'a2a_go_card'), './tsunagi_a2a_go_card']).returncode)\n",
+            "@board/adapters/a2a_go_card/main.go"
+          ],
+          "cmd": [
+            "@impl/.tsunagi/a2a_go_card",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s0-control",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/testkey_jwks.json"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "*"
+          ],
+          "total": 5
+        },
+        {
+          "corpus": "a2a-card-sign-v01/s3-unknown-fields",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import os, shutil, subprocess, sys\nos.makedirs('tsunagi_a2a_go_card', exist_ok=True)\nos.makedirs('.tsunagi', exist_ok=True)\nshutil.copyfile(sys.argv[1], os.path.join('tsunagi_a2a_go_card', 'main.go'))\nsys.exit(subprocess.run(['go', 'build', '-o', os.path.join('.tsunagi', 'a2a_go_card'), './tsunagi_a2a_go_card']).returncode)\n",
+            "@board/adapters/a2a_go_card/main.go"
+          ],
+          "cmd": [
+            "@impl/.tsunagi/a2a_go_card",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s3-unknown-fields",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/testkey_jwks.json"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "unknown-retain"
+          ],
+          "total": 13
         }
       ]
     },
@@ -597,6 +1128,1213 @@
           ],
           "parse": "batch_referee",
           "total": 28
+        }
+      ]
+    },
+    {
+      "id": "agent-evidence-atlas-action-presence",
+      "ours": false,
+      "author": "astrogilda, Probity AI",
+      "repo": "https://github.com/probityai/agent-evidence-atlas.git",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "Offline supplied-byte reader from Atlas 51ccbfdcfd38c670dd068758d40bbe9e5c84a6c1. The board records the actual default-branch clone commit; source and dependency-manifest digest checks refuse changed reader bytes. This command passes the original assess(bundle).signature without renaming verdicts or codes. No live evidence lookup, runtime action, admission or whole-SDK qualification.",
+      "runs": [
+        {
+          "corpus": "nenrin-interop-v0.2-action-presence",
+          "cwd": "@impl/interop/action-presence",
+          "setup": [
+            "python3",
+            "-c",
+            "import hashlib, subprocess\nfrom pathlib import Path\nexpected = \"78d80d6f64d6d776302b4007dbcfe6c8f30e7b97cc2e89bf3fa02e7d67d196e5\"\nif hashlib.sha256(Path(\"requirements.txt\").read_bytes()).hexdigest() != expected:\n    raise SystemExit(\"reader dependency manifest differs from Atlas 51ccbfdc\")\nversion = subprocess.check_output([\"uv\", \"--version\"], text=True).split()\nif version[:2] != [\"uv\", \"0.8.22\"]:\n    raise SystemExit(\"reader setup needs the board's pinned uv==0.8.22\")\nsubprocess.run([\"uv\", \"venv\", \"--python\", \"cpython-3.13.7\", \"--python-preference\", \"only-managed\", \".tsunagi-env\"], check=True)\nsubprocess.run([\"uv\", \"pip\", \"install\", \"--python\", \".tsunagi-env/bin/python\", \"--require-hashes\", \"--only-binary\", \":all:\", \"-r\", \"requirements.txt\"], check=True)\n"
+          ],
+          "cmd": [
+            ".tsunagi-env/bin/python",
+            "-c",
+            "import hashlib, json, sys\nfrom importlib.metadata import version\nfrom pathlib import Path\nexpected = \"1734ad69bdf0e4f23b4d2f2258c0d9a565efde0d2448802c22b4a9c331711c0e\"\nif hashlib.sha256(Path(\"reader.py\").read_bytes()).hexdigest() != expected:\n    raise SystemExit(\"reader source differs from Atlas 51ccbfdc\")\nif version(\"agent-evidence-vectors\") != \"0.17.6\":\n    raise SystemExit(\"reader wheel version differs from 0.17.6\")\nfrom reader import assess, decode_json\ncases = decode_json(Path(sys.argv[1]).read_bytes())\nif not isinstance(cases, list) or not cases:\n    raise SystemExit(\"batch must be a nonempty array\")\noutput = dict()\nfor case in cases:\n    if not isinstance(case, dict) or set(case) != {\"name\", \"bundle\"}:\n        raise SystemExit(\"batch case must contain only name and bundle\")\n    name = case[\"name\"]\n    if not isinstance(name, str) or not name or name in output:\n        raise SystemExit(\"batch case name must be nonempty and unique\")\n    output[name] = assess(case[\"bundle\"])[\"signature\"]\nPath(sys.argv[2]).write_text(json.dumps(output, ensure_ascii=False) + \"\\n\", encoding=\"utf-8\")\n",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 9
+        }
+      ]
+    },
+    {
+      "id": "poke-nushi-vate-nenrin-s3-crosswalk",
+      "ours": false,
+      "author": "Poke-nushi (VATE maintainer)",
+      "repo": "https://github.com/Poke-nushi/Verifiable-Agent-Trust-Envelope.git",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "pin": "79a9f91a468be6ef238697baafb5dfe3927a365b",
+      "note": "Poke-nushi's NENRIN and VATE S3 crosswalk (reference/nenrin-s3-crosswalk-example), pinned to the commit that added it, as agreed in VATE #84. It compares NENRIN's verdicts on three records (match, target_mismatch, missing_receipt) with VATE's assessment of the same S3 write across eleven relationships. Two rows: the saved reports, and both checkers run again (VATE assessor with jsonschema 4.26.0, nenrin-verify 0.5.1 from npm and 0.5.3 from PyPI). The board reads the comparison report and scores every finding against tools/tsunagi/expected/vate-nenrin-s3-crosswalk-v0.json itself, and checks that the NENRIN records compared are byte for byte workers/hs-ledger/nenrin/vate-s3-v0/records. The crosswalk's exit code is not the result. No combined protocol verdict, no signer authority and no general compatibility are claimed, by the crosswalk or by this row.",
+      "runs": [
+        {
+          "corpus": "vate-nenrin-s3-crosswalk-v0",
+          "mode": "saved",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-B",
+            "@board/adapters/vate_crosswalk.py",
+            "run",
+            "--impl",
+            "@impl",
+            "--mode",
+            "saved",
+            "--out",
+            "@out"
+          ],
+          "records": "@impl/reference/nenrin-s3-crosswalk-example/third_party/nenrin/records",
+          "parse": "crosswalk_findings",
+          "total": 3
+        },
+        {
+          "corpus": "vate-nenrin-s3-crosswalk-v0",
+          "mode": "rerun",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-B",
+            "@board/adapters/vate_crosswalk.py",
+            "setup"
+          ],
+          "cmd": [
+            "python3",
+            "-B",
+            "@board/adapters/vate_crosswalk.py",
+            "run",
+            "--impl",
+            "@impl",
+            "--mode",
+            "rerun",
+            "--out",
+            "@out"
+          ],
+          "records": "@impl/reference/nenrin-s3-crosswalk-example/third_party/nenrin/records",
+          "parse": "crosswalk_findings",
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "hs-rvr-reader",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's reader of rvr-canonical-json-v0, the canonical JSON of ERC-8404 (tools/erc8404/rvr_reader.py, Python standard library only). It answers one question for one JSON text: the canonical bytes, or a refusal. It is not a verifier of receipts, and it is not the referee: the cases are the ERC's own, built from the pinned copy of the ERC by tools/erc8404/erc8404_corpus.py.",
+      "written_from": "the text of ERC-8404 (ethereum/ERCs 1924c292 on 2026-12-01, followed to 9952d15e on 2026-12-02), without its reference code",
+      "runs": [
+        {
+          "corpus": "erc8404-rvr-canonical-json-v0",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "rvr_reader_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 38
+        }
+      ]
+    },
+    {
+      "id": "pipavlo82-rvr-v0-python",
+      "ours": false,
+      "author": "pipavlo82",
+      "repo": "https://github.com/pipavlo82/recomputable-verification-receipts.git",
+      "pin": "b46c9b8d08f65fb8884074a793ac4f7ae59f9fa3",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "Pavlo Tvardovskyi's independent Python implementation of RVR v0 (conformance/rvr-v0/adapter.py), the author of ERC-8404. Pinned to b46c9b8d08f6, the head of his pull request #11 (branch repair/schema-string-constraints), which tests the ERC's input escapes and scalar key order. The board's adapter (tools/tsunagi/adapters/rvr_pavlo_py_batch.py) calls the implementation's own strict_json_loads and canonical_bytes, unchanged; it decides nothing, and the board compares every answer with the corpus itself. A green cell says this code, at this commit, gave the ERC's canonical bytes or refusal for each of the 38 cases; it does not say anything about the rest of RVR v0.",
+      "runs": [
+        {
+          "corpus": "erc8404-rvr-canonical-json-v0",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/rvr_pavlo_py_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 38
+        }
+      ]
+    },
+    {
+      "id": "pipavlo82-rvr-v0-typescript",
+      "ours": false,
+      "author": "pipavlo82",
+      "repo": "https://github.com/pipavlo82/recomputable-verification-receipts.git",
+      "pin": "b46c9b8d08f65fb8884074a793ac4f7ae59f9fa3",
+      "language": "TypeScript (Bun 1.3.14)",
+      "license": "Apache-2.0",
+      "note": "Pavlo Tvardovskyi's independent TypeScript/Bun implementation of RVR v0 (conformance/rvr-v0/adapter.ts), the author of ERC-8404. Pinned to b46c9b8d08f6, the head of his pull request #11 (branch repair/schema-string-constraints), which tests the ERC's input escapes and scalar key order. The board's adapter (tools/tsunagi/adapters/rvr_pavlo_ts_batch.ts) calls the implementation's own strictJsonParse and canonicalBytes, unchanged; it decides nothing, and the board compares every answer with the corpus itself. A green cell says this code, at this commit, gave the ERC's canonical bytes or refusal for each of the 38 cases; it does not say anything about the rest of RVR v0. The module exports only runGate, so the adapter imports a copy of it, in a temporary directory, that is the original bytes followed by one export line naming those two functions and RvrError. Bun 1.3.14, the version the implementation's own CI pins, is installed by tools/tsunagi/adapters/bun_setup.py and checked by the sha256 of its binary.",
+      "runs": [
+        {
+          "corpus": "erc8404-rvr-canonical-json-v0",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/bun_setup.py",
+            ".tsunagi-bun"
+          ],
+          "cmd": [
+            ".tsunagi-bun/node_modules/@oven/bun-linux-x64/bin/bun",
+            "@board/adapters/rvr_pavlo_ts_batch.ts",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 38
+        }
+      ]
+    },
+    {
+      "id": "pipavlo82-erc8404-v4-lab-python",
+      "ours": false,
+      "author": "pipavlo82",
+      "repo": "https://github.com/pipavlo82/recomputable-verification-receipts.git",
+      "pin": "20227d884145cae1547898bcf2c10de6406bec4f",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "The ERC-8404 V4 lab's own reduced model, from ERC8404_V4_LOCAL_20261204.zip as the lab's author publishes it (pinned to 20227d884145, zip sha256 5cab5ffa293e5437, checked before anything is unpacked by tools/tsunagi/adapters/zip_unpack.py). The board feeds it the lab's 109 rows on standard input exactly as the lab's replay does (tools/tsunagi/adapters/stdin_rows_batch.py, which decides nothing) and compares each report, result and trace with the lab's matrix itself. The model runs only inside the board's GitHub Actions run. A green cell says this model, at this commit, reproduced the lab's 109 expectations; the lab calls its reasons and trace names illustrative, so it says nothing about ERC-8404 beyond these rows. This row is model.py, run as the lab's replay runs it (python -B model.py; the lab documents Python 3.12.10, the board runs 3.11).",
+      "runs": [
+        {
+          "corpus": "erc8404-v4-lab-v0",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/zip_unpack.py",
+            "post-disclosure/consolidated-v4/ERC8404_V4_LOCAL_20261204.zip",
+            "5cab5ffa293e54374af05751755875156ac93b6b6bf8059b05c1197fb30f8538",
+            ".tsunagi-v4lab"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/stdin_rows_batch.py",
+            "--cwd",
+            ".tsunagi-v4lab",
+            "@in",
+            "@out",
+            "--",
+            "python3",
+            "-B",
+            "model.py"
+          ],
+          "parse": "batch_v4lab_referee",
+          "total": 109
+        }
+      ]
+    },
+    {
+      "id": "pipavlo82-erc8404-v4-lab-typescript",
+      "ours": false,
+      "author": "pipavlo82",
+      "repo": "https://github.com/pipavlo82/recomputable-verification-receipts.git",
+      "pin": "20227d884145cae1547898bcf2c10de6406bec4f",
+      "language": "TypeScript (Bun 1.3.14)",
+      "license": "Apache-2.0",
+      "note": "The ERC-8404 V4 lab's own reduced model, from ERC8404_V4_LOCAL_20261204.zip as the lab's author publishes it (pinned to 20227d884145, zip sha256 5cab5ffa293e5437, checked before anything is unpacked by tools/tsunagi/adapters/zip_unpack.py). The board feeds it the lab's 109 rows on standard input exactly as the lab's replay does (tools/tsunagi/adapters/stdin_rows_batch.py, which decides nothing) and compares each report, result and trace with the lab's matrix itself. The model runs only inside the board's GitHub Actions run. A green cell says this model, at this commit, reproduced the lab's 109 expectations; the lab calls its reasons and trace names illustrative, so it says nothing about ERC-8404 beyond these rows. This row is model.ts, run with Bun 1.3.14 (the version the lab documents), installed by tools/tsunagi/adapters/bun_setup.py and checked by the sha256 of its binary.",
+      "runs": [
+        {
+          "corpus": "erc8404-v4-lab-v0",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import subprocess, sys\nsubprocess.run([sys.executable, '-I', '-B', '@board/adapters/zip_unpack.py', 'post-disclosure/consolidated-v4/ERC8404_V4_LOCAL_20261204.zip', '5cab5ffa293e54374af05751755875156ac93b6b6bf8059b05c1197fb30f8538', '.tsunagi-v4lab'], check=True)\nsubprocess.run([sys.executable, '-I', '-B', '@board/adapters/bun_setup.py', '.tsunagi-bun'], check=True)\n"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/stdin_rows_batch.py",
+            "--cwd",
+            ".tsunagi-v4lab",
+            "@in",
+            "@out",
+            "--",
+            "../.tsunagi-bun/node_modules/@oven/bun-linux-x64/bin/bun",
+            "model.ts"
+          ],
+          "parse": "batch_v4lab_referee",
+          "total": 109
+        }
+      ]
+    },
+    {
+      "id": "hs-erc8404-v4-reader",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's reader of the bounded subject in the ERC-8404 V4 candidate's lab (tools/erc8404/hs_v4_reader.py, version 4, Python standard library only), a third row beside the lab's own two models, on the lab's 109 rows and under the lab's report contract. The board's adapter (tools/tsunagi/adapters/hs_v4_reader_batch.py) calls its evaluate() and decides nothing. A green cell says this reader reproduced the lab's 109 expectations, report, result and trace; it says nothing about ERC-8404 beyond these rows. Known differences in principle from a reading the candidate's author is writing down, none of which these 109 rows show (none of them carries a \"$id\"): until the applicability rules are written, this reader treats every embedded schema resource it finds under a subschema keyword as applicable, referenced or not, where a procedure that leaves unreachable resources out would answer differently; it follows no reference; and it lets two declarations of one resource identifier stand when their dialect and their canonical content are equal.",
+      "written_from": "the text of the ERC-8404 V4 candidate (ERC8404_CANDIDATE_V4.md at pipavlo82/recomputable-verification-receipts 20227d88: the recomputation procedure, steps 1 to 10, and the report paragraph), without the lab's model code",
+      "runs": [
+        {
+          "corpus": "erc8404-v4-lab-v0",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "hs_v4_reader_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_v4lab_referee",
+          "total": 109
+        }
+      ]
+    },
+    {
+      "id": "yoriai-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "ee6069c12ca282e74f321222f0f256af1cd2587d",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the Python one (python/), pinned to ee6069c12ca2, the commit whose vector files are pinned in tools/tsunagi/expected/yoriai-ee6069c/. The board's adapter (tools/tsunagi/adapters/yoriai_batch.py) calls YORIAI's own functions the way its vectors/check_python.py does; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 111
+        },
+        {
+          "corpus": "yoriai-log-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 424
+        },
+        {
+          "corpus": "yoriai-witness-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 72
+        }
+      ]
+    },
+    {
+      "id": "yoriai-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "ee6069c12ca282e74f321222f0f256af1cd2587d",
+      "language": "JavaScript (Node 20 or later)",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the JavaScript one (js/), pinned to ee6069c12ca2, the commit whose vector files are pinned in tools/tsunagi/expected/yoriai-ee6069c/. The board's adapter (tools/tsunagi/adapters/yoriai_batch.mjs) calls YORIAI's own functions the way its vectors/check_js.mjs does; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 111
+        },
+        {
+          "corpus": "yoriai-log-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 424
+        },
+        {
+          "corpus": "yoriai-witness-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 72
+        }
+      ]
+    },
+    {
+      "id": "yoriai-python-0.16.2",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "299e481ee94f8237b04d4d362154cbb8c71a8eb0",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the Python one (python/) at the tag v0.16.2, commit 299e481ee94f, the tree of the packages yoriai 0.16.2 on PyPI and npm. It runs the four vector files of that commit: measure-v2.json and witness-v1.json, which are the same bytes as at ee6069c (pinned in tools/tsunagi/expected/yoriai-ee6069c/), and log-v1.json with its 14 published-answer vectors (438) and select-v1.json (51), pinned in tools/tsunagi/expected/yoriai-299e481/; 672 vectors in all. The row yoriai-python stays pinned to ee6069c12ca2 and is not changed. The board's adapter (tools/tsunagi/adapters/yoriai_batch.py) calls YORIAI's own functions the way its vectors/check_*.py do; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 111
+        },
+        {
+          "corpus": "yoriai-log-v1-0.16.2",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 438
+        },
+        {
+          "corpus": "yoriai-witness-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 72
+        },
+        {
+          "corpus": "yoriai-select-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 51
+        }
+      ]
+    },
+    {
+      "id": "yoriai-js-0.16.2",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "299e481ee94f8237b04d4d362154cbb8c71a8eb0",
+      "language": "JavaScript (Node 20 or later)",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the JavaScript one (js/) at the tag v0.16.2, commit 299e481ee94f, the tree of the packages yoriai 0.16.2 on PyPI and npm. It runs the four vector files of that commit: measure-v2.json and witness-v1.json, which are the same bytes as at ee6069c (pinned in tools/tsunagi/expected/yoriai-ee6069c/), and log-v1.json with its 14 published-answer vectors (438) and select-v1.json (51), pinned in tools/tsunagi/expected/yoriai-299e481/; 672 vectors in all. The row yoriai-js stays pinned to ee6069c12ca2 and is not changed. The board's adapter (tools/tsunagi/adapters/yoriai_batch.mjs) calls YORIAI's own functions the way its vectors/check_*.mjs do; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 111
+        },
+        {
+          "corpus": "yoriai-log-v1-0.16.2",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 438
+        },
+        {
+          "corpus": "yoriai-witness-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 72
+        },
+        {
+          "corpus": "yoriai-select-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 51
+        }
+      ]
+    },
+    {
+      "id": "yoriai-python-0.16.3",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "e032452cc3d30a567d2c6d41fe95c41a17b4af7c",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the Python one (python/) at the tag v0.16.3, commit e032452cc3d3. It runs the five vector files of that commit: the four of v0.16.2, which are the same bytes (measure-v2.json and witness-v1.json pinned in tools/tsunagi/expected/yoriai-ee6069c/, log-v1.json (438) and select-v1.json (51) in tools/tsunagi/expected/yoriai-299e481/), and convert-v1.json (31: the votes read from a promptfoo results file or an Inspect AI eval log, 8 of them inputs the conversion refuses with a stated error), pinned in tools/tsunagi/expected/yoriai-e032452/; 703 vectors in all. The rows pinned to ee6069c12ca2 and 299e481ee94f are not changed. The board's adapter (tools/tsunagi/adapters/yoriai_batch.py) calls YORIAI's own functions the way its vectors/check_*.py do; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 111
+        },
+        {
+          "corpus": "yoriai-log-v1-0.16.2",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 438
+        },
+        {
+          "corpus": "yoriai-witness-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 72
+        },
+        {
+          "corpus": "yoriai-select-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 51
+        },
+        {
+          "corpus": "yoriai-convert-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 31
+        }
+      ]
+    },
+    {
+      "id": "yoriai-js-0.16.3",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "e032452cc3d30a567d2c6d41fe95c41a17b4af7c",
+      "language": "JavaScript (Node 20 or later)",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the JavaScript one (js/) at the tag v0.16.3, commit e032452cc3d3. It runs the five vector files of that commit: the four of v0.16.2, which are the same bytes (measure-v2.json and witness-v1.json pinned in tools/tsunagi/expected/yoriai-ee6069c/, log-v1.json (438) and select-v1.json (51) in tools/tsunagi/expected/yoriai-299e481/), and convert-v1.json (31: the votes read from a promptfoo results file or an Inspect AI eval log, 8 of them inputs the conversion refuses with a stated error), pinned in tools/tsunagi/expected/yoriai-e032452/; 703 vectors in all. The rows pinned to ee6069c12ca2 and 299e481ee94f are not changed. The board's adapter (tools/tsunagi/adapters/yoriai_batch.mjs) calls YORIAI's own functions the way its vectors/check_*.mjs do; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 111
+        },
+        {
+          "corpus": "yoriai-log-v1-0.16.2",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 438
+        },
+        {
+          "corpus": "yoriai-witness-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 72
+        },
+        {
+          "corpus": "yoriai-select-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 51
+        },
+        {
+          "corpus": "yoriai-convert-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 31
+        }
+      ]
+    },
+    {
+      "id": "yoriai-python-0.16.4",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "c06aafac43e2a2026f89dac6d1aba92b009a502e",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the Python one (python/) at the tag v0.16.4, commit c06aafac43e2, the tree of the packages yoriai 0.16.4 on PyPI and npm. It runs the five vector files of that commit: the four of v0.16.2, which are the same bytes (measure-v2.json and witness-v1.json pinned in tools/tsunagi/expected/yoriai-ee6069c/, log-v1.json (438) and select-v1.json (51) in tools/tsunagi/expected/yoriai-299e481/), and convert-v1.json (45: the 31 of v0.16.3 unchanged, and 14 more read from a DeepEval test run, 4 of them inputs the conversion refuses; 12 refusals with a stated error in all), pinned in tools/tsunagi/expected/yoriai-c06aafa/; 717 vectors in all. The rows pinned to ee6069c12ca2, 299e481ee94f and e032452cc3d3 are not changed. The board's adapter (tools/tsunagi/adapters/yoriai_batch.py) calls YORIAI's own functions the way its vectors/check_*.py do; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 111
+        },
+        {
+          "corpus": "yoriai-log-v1-0.16.2",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 438
+        },
+        {
+          "corpus": "yoriai-witness-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 72
+        },
+        {
+          "corpus": "yoriai-select-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 51
+        },
+        {
+          "corpus": "yoriai-convert-v1-0.16.4",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 45
+        }
+      ]
+    },
+    {
+      "id": "yoriai-js-0.16.4",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "c06aafac43e2a2026f89dac6d1aba92b009a502e",
+      "language": "JavaScript (Node 20 or later)",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the JavaScript one (js/) at the tag v0.16.4, commit c06aafac43e2, the tree of the packages yoriai 0.16.4 on PyPI and npm. It runs the five vector files of that commit: the four of v0.16.2, which are the same bytes (measure-v2.json and witness-v1.json pinned in tools/tsunagi/expected/yoriai-ee6069c/, log-v1.json (438) and select-v1.json (51) in tools/tsunagi/expected/yoriai-299e481/), and convert-v1.json (45: the 31 of v0.16.3 unchanged, and 14 more read from a DeepEval test run, 4 of them inputs the conversion refuses; 12 refusals with a stated error in all), pinned in tools/tsunagi/expected/yoriai-c06aafa/; 717 vectors in all. The rows pinned to ee6069c12ca2, 299e481ee94f and e032452cc3d3 are not changed. The board's adapter (tools/tsunagi/adapters/yoriai_batch.mjs) calls YORIAI's own functions the way its vectors/check_*.mjs do; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 111
+        },
+        {
+          "corpus": "yoriai-log-v1-0.16.2",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 438
+        },
+        {
+          "corpus": "yoriai-witness-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 72
+        },
+        {
+          "corpus": "yoriai-select-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 51
+        },
+        {
+          "corpus": "yoriai-convert-v1-0.16.4",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 45
+        }
+      ]
+    },
+    {
+      "id": "hs-x402-receipt-reader",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's outside reader of the delivered-resource x402 payment receipt (tools/x402_receipt/reader.py, Python standard library only: RFC 8785, NIP-01, BIP-340, Keccak-256, EIP-712 and secp256k1 recovery written here). Its answers are the corpus's, so this row checks the reader and the adapter against the pinned corpus; it is not an independent implementation of the corpus.",
+      "written_from": "the receipt's five files, their README and the author's published key (babyblueviper1/invinoveritas 358ece05); it shares no code with the author's check.py",
+      "runs": [
+        {
+          "corpus": "x402-delivered-resource-v0",
+          "cwd": "@hs/tools/x402_receipt",
+          "cmd": [
+            "python3",
+            "-I",
+            "@board/adapters/receipt_dir_batch.py",
+            "--checker",
+            "reader.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_receipt_referee",
+          "total": 12
+        },
+        {
+          "corpus": "x402-delivered-resource-v1",
+          "cwd": "@hs/tools/x402_receipt",
+          "cmd": [
+            "python3",
+            "-I",
+            "@board/adapters/receipt_dir_batch.py",
+            "--checker",
+            "reader.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_receipt_referee",
+          "total": 14
+        }
+      ]
+    },
+    {
+      "id": "babyblueviper1-invinoveritas-receipt-check",
+      "ours": false,
+      "author": "babyblueviper1",
+      "repo": "https://github.com/babyblueviper1/invinoveritas.git",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "The author's own checker of the delivered-resource receipt (examples/payment-receipt/delivered-resource/check.py, standard library only), run offline, without --rpc. The board's adapter (tools/tsunagi/adapters/receipt_dir_batch.py) copies the checker's directory for each case, puts the case's five files in it and runs check.py there unchanged: exit 0 is accepted, 1 refused. The answers are those of an outside reader the author does not maintain (tools/x402_receipt/reader.py), as the author asked on babyblueviper1/invinoveritas#10; v1 adds the two cases the author asked for on 2026-12-05 (check.py tests both since cbf7e6ad). A green cell says this code, at this commit, accepted the recorded receipt and refused each changed copy; not that it refused for the same reason.",
+      "runs": [
+        {
+          "corpus": "x402-delivered-resource-v0",
+          "cwd": "@impl/examples/payment-receipt/delivered-resource",
+          "cmd": [
+            "python3",
+            "-I",
+            "@board/adapters/receipt_dir_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_receipt_referee",
+          "total": 12
+        },
+        {
+          "corpus": "x402-delivered-resource-v1",
+          "cwd": "@impl/examples/payment-receipt/delivered-resource",
+          "cmd": [
+            "python3",
+            "-I",
+            "@board/adapters/receipt_dir_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_receipt_referee",
+          "total": 14
+        }
+      ]
+    },
+    {
+      "id": "hs-x402-check-payment-reader",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's outside reader of an EIP-3009 payment and the verdict that reviewed it (tools/x402_check_payment/reader.py, Python standard library only; the hashes, RFC 8785, NIP-01 and BIP-340 are tools/x402_receipt/reader.py's, the two event topics are computed from their signatures). Since 2026-12-06 it reads both corpora: check-payment-v1 under its default rules (a verdict checked without bound args is UNSCOPED, the author's rule since 7d7acd8) and check-payment-v0 under --rules=v0, passed through the adapter. Its answers are the corpus's, and the build checks them against the cases' author's own expected answers, so this row checks the reader and the adapter against the pinned corpus; it is not an independent implementation of the corpus.",
+      "written_from": "the seven cases, their README and the docstring of check_payment.py (babyblueviper1/invinoveritas d860b8dc; the v1 rule from the cases' README and expected.json at b2f7257); it shares no code with the author's check_payment.py",
+      "runs": [
+        {
+          "corpus": "check-payment-v0",
+          "cwd": "@hs/tools/x402_check_payment",
+          "cmd": [
+            "python3",
+            "-I",
+            "@board/adapters/check_payment_batch.py",
+            "--checker",
+            "reader.py",
+            "--checker-arg",
+            "--rules=v0",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_payment_referee",
+          "total": 7
+        },
+        {
+          "corpus": "check-payment-v1",
+          "cwd": "@hs/tools/x402_check_payment",
+          "cmd": [
+            "python3",
+            "-I",
+            "@board/adapters/check_payment_batch.py",
+            "--checker",
+            "reader.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_payment_referee",
+          "total": 9
+        }
+      ]
+    },
+    {
+      "id": "babyblueviper1-invinoveritas-check-payment",
+      "ours": false,
+      "author": "babyblueviper1",
+      "repo": "https://github.com/babyblueviper1/invinoveritas.git",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "The author's checker of any EIP-3009 payment (examples/payment-receipt/check_payment.py, standard library and bip340.py), at the head of the default branch, run offline on the recorded RPC answers of each case (--replay, --offline), never against a live node, on check-payment-v1: the cases as the author published them at b2f7257, where a verdict checked without bound args is reviewed UNSCOPED (exit 3), and since 2026-12-08 two refuse cases HORIZON SHIELD derived from the OneSource case, one for each reading the author adopted at b2f7257 (a settlement at the bound valid_before; a receipt with two AuthorizationUsed and two Transfer logs), added with the author's agreement. Since 2026-12-06 this row runs v1, because the checker's own rule changed on purpose (7d7acd8, b2f7257) and v0 expects VERIFIED there; the v0 result stays on the board in the row pinned to d860b8dc. The board's adapter (tools/tsunagi/adapters/check_payment_batch.py) puts the case's inputs in a temporary directory and runs check_payment.py from where it is: its SETTLED and REVIEWED lines are the answer. The answers are those of an outside reader the author does not maintain (tools/x402_check_payment/reader.py), and agree with the author's expected.json for each case. A live-RPC reading, if scored, is a separate row, so a node outage never reads as a disagreement. A green cell says this code, at this commit, gave both answers on every case; not that it reached them for the same reason.",
+      "runs": [
+        {
+          "corpus": "check-payment-v1",
+          "cwd": "@impl/examples/payment-receipt",
+          "cmd": [
+            "python3",
+            "-I",
+            "@board/adapters/check_payment_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_payment_referee",
+          "total": 9
+        }
+      ],
+      "own_ci": [
+        {
+          "corpus": "check-payment-v1",
+          "workflow": "https://github.com/babyblueviper1/invinoveritas/blob/main/.github/workflows/check-payment-vectors.yml",
+          "board_commit": "cb362fad13e9e6e0210567b11ec7467087597e03",
+          "run": "https://github.com/babyblueviper1/invinoveritas/actions/runs/47959210867",
+          "result": "9/9",
+          "named": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "babyblueviper1-invinoveritas-check-payment-d860b8d",
+      "ours": false,
+      "author": "babyblueviper1",
+      "repo": "https://github.com/babyblueviper1/invinoveritas.git",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "pin": "d860b8dc0e539dc7c9a888e2600196a94804ad4c",
+      "note": "The author's check_payment.py pinned to d860b8dc, the commit check-payment-v0 was taken from, run on check-payment-v0 exactly as the unpinned row ran it until 2026-12-06. It keeps the v0 result reproducible after the checker's rule changed on purpose (7d7acd8, b2f7257); the unpinned row of the same checker runs check-payment-v1.",
+      "runs": [
+        {
+          "corpus": "check-payment-v0",
+          "cwd": "@impl/examples/payment-receipt",
+          "cmd": [
+            "python3",
+            "-I",
+            "@board/adapters/check_payment_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_payment_referee",
+          "total": 7
+        }
+      ]
+    },
+    {
+      "id": "hs-tasuki-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's walk of one paid call (nenrin-verify tasuki, workers/hs-ledger/nenrin/sdk-python/src/nenrin_verify/tasuki.py), run on each closed world through adapters/tasuki_batch.py. The vectors' expectations are this walk's own output (tasuki-v0/gen_tasuki_vectors.py), so this row checks that the walk and the pinned vectors have not moved apart; it is not an independent implementation, and no pair of this row with hs-tasuki-js counts as two people agreeing.",
+      "runs": [
+        {
+          "corpus": "nenrin-tasuki-walk-v1",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "tasuki_batch.py",
+            "@hs/workers/hs-ledger/nenrin/sdk-python/src",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_tasuki_referee",
+          "total": 20
+        }
+      ]
+    },
+    {
+      "id": "hs-tasuki-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript (Node 20 or later)",
+      "note": "A second implementation of the walk by this project (workers/hs-ledger/nenrin/tasuki-v0/tasuki.mjs), written by the same company as the Python walk and the vectors, so not independent: what it shows is where TASUKI.md was silent or wrong (written in its section 12), not that a second party reads the walk the same way. It reuses this project's JavaScript readers (sdk/furui_day.mjs, musubi-v0/admission_verify_v0.mjs, clause_eval_v0.mjs, canonical_v0.mjs, agreement-v0/agreement_canonical.mjs) and does not carry settle v1.x, so settle->recompute by recomputation is outside it (no case reaches it).",
+      "written_from": "TASUKI.md and vectors/tasuki-walk-v1.json, without reading nenrin_verify/tasuki.py (FROM_TEAM_791)",
+      "runs": [
+        {
+          "corpus": "nenrin-tasuki-walk-v1",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "node",
+            "tasuki_batch.mjs",
+            "@hs/workers/hs-ledger/nenrin/tasuki-v0/tasuki.mjs",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_tasuki_referee",
+          "total": 20
+        }
+      ]
+    },
+    {
+      "id": "hs-a2a-task-evidence-canon",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's serializations of a2a-task-evidence-canon-v0 (workers/a2a-task-evidence/canon-v0/canon.py, Python standard library only), run through adapters/te_canon_batch.py on the corpus of each rule it names: reference (ascii-lower, python-repr, code-point), rfc8785 (utf8, ecmascript, utf16) and codepoint-ascii-integer (ascii-lower, ecmascript, code-point). The corpora are built from the same module's vectors.json, so this row checks the adapter and the pinned files, not an independent implementation; the independent ones are the reference implementation's row here, the two rows of AER-1's conformance runners on codepoint-ascii-integer and, in the workflow a2a-task-evidence-canon.yml, two RFC 8785 libraries written elsewhere.",
+      "written_from": "the reference implementation's canonical_json_digest (capsule-emit daff26e1, examples/a2a-task-evidence/evidence_extension.py) and RFC 8785 sections 3.2.2 and 3.2.3; for codepoint-ascii-integer, the rule as the author of AER-1 described it (draft-zambo-aer1-26 Section 7.1)",
+      "runs": [
+        {
+          "corpus": "a2a-task-evidence-canon-v0/reference",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "te_canon_batch.py",
+            "reference",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 7
+        },
+        {
+          "corpus": "a2a-task-evidence-canon-v0/rfc8785",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "te_canon_batch.py",
+            "rfc8785",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 7
+        },
+        {
+          "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "te_canon_batch.py",
+            "codepoint-ascii-integer",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 7
+        }
+      ]
+    },
+    {
+      "id": "action-state-group-capsule-emit-task-evidence",
+      "ours": false,
+      "author": "action-state-group",
+      "repo": "https://github.com/action-state-group/capsule-evidence.git",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "The reference implementation of the A2A Task Evidence proposal (examples/a2a-task-evidence) at the head of the default branch, on a2a-task-evidence-canon-v0/reference: the corpus of the rule it implements, so a red cell here means the reference changed its rule or broke it. The setup makes a virtual environment in the checkout and installs the checkout's own Python package into it, the way the example's README says. The board's adapter (adapters/capsule_emit_te_batch.py) parses each input, calls canonical_json_digest and keeps the bytes it hashes, requires the digest it returns to be their SHA-256, and requires verify_evidence_bundle to report contentBinding PASS on a bundle carrying that digest; the bytes are the answer. A green cell says this code, at this commit, derives these evidenceIds; it does not say the rule is the one a profile will pick. The repository was renamed from action-state-group/capsule-emit to action-state-group/capsule-evidence; the id keeps the old name so that the row's history stays one row.",
+      "runs": [
+        {
+          "corpus": "a2a-task-evidence-canon-v0/reference",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import subprocess, sys\nsubprocess.run([sys.executable, '-m', 'venv', '.tsunagi-venv'], check=True)\nsubprocess.run(['.tsunagi-venv/bin/python', '-m', 'pip', 'install', '--disable-pip-version-check', '-q', '-e', 'python'], check=True)\n"
+          ],
+          "cmd": [
+            ".tsunagi-venv/bin/python",
+            "-I",
+            "-B",
+            "@board/adapters/capsule_emit_te_batch.py",
+            "examples/a2a-task-evidence",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 7
+        }
+      ]
+    },
+    {
+      "id": "zambodotdev-aer-1-python",
+      "ours": false,
+      "author": "zambodotdev",
+      "repo": "https://github.com/zambodotdev/aer-1.git",
+      "language": "Python",
+      "license": "MIT",
+      "note": "The serializer of AER-1's Python conformance runner (conformance.py, by Brennan Zambo, the author of draft-zambo-aer1) at the head of the default branch, on a2a-task-evidence-canon-v0/codepoint-ascii-integer: the corpus of the rule it implements (Section 7.1: member names by code point, no whitespace, ensure_ascii escaping, an integral number written as an integer), so a red cell here means the runner changed its rule or broke it on these inputs. The runner is standard library only and nothing is installed. The board's adapter (adapters/aer1_canon_batch.py) loads it as a module, which defines its functions and runs no corpus, and calls its _canonical_json_bytes on each input parsed with json.loads; the bytes are the answer. If the runner no longer defines that function, the cell says the adapter needs updating (exit 3), not that the bytes are wrong. A green cell says this code, at this commit, gives these bytes; it does not say which rule the A2A Task Evidence profile will pick. On the board with its author's agreement (2026-12-07).",
+      "runs": [
+        {
+          "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/aer1_canon_batch.py",
+            "conformance.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 7
+        }
+      ]
+    },
+    {
+      "id": "zambodotdev-aer-1-js",
+      "ours": false,
+      "author": "zambodotdev",
+      "repo": "https://github.com/zambodotdev/aer-1.git",
+      "language": "JavaScript",
+      "license": "MIT",
+      "note": "The serializer of AER-1's JavaScript conformance runner (conformance.js, the same author) at the head of the default branch, on a2a-task-evidence-canon-v0/codepoint-ascii-integer, beside the Python runner. conformance.js is a script that exports nothing and whose last statement runs its corpus; the board's adapter (adapters/aer1_canon_batch.mjs) reads it, requires that statement to be the last, leaves it out, evaluates the rest in a fresh context with the runner's own require (which defines its functions and runs nothing), and calls its canonicalJson on each input parsed with JSON.parse; the UTF-8 bytes of the string it returns are the answer. If the last statement or the function's name changes, the cell says the adapter needs updating (exit 3), not that the bytes are wrong. On the board with its author's agreement (2026-12-07).",
+      "runs": [
+        {
+          "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/aer1_canon_batch.mjs",
+            "conformance.js",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 7
         }
       ]
     }
@@ -642,6 +2380,328 @@
       "b": "kuangmi-bit-nenrin-independent-verifiers",
       "scored_by": "board",
       "what": "the edge vectors, read in Go and in Python by different people, compared case by case"
+    },
+    {
+      "corpus": "nenrin-interop-v0.2-action-presence",
+      "a": "hs-nenrin-reference",
+      "b": "kuangmi-bit-nenrin-independent-verifiers",
+      "scored_by": "board",
+      "what": "each verdict signature, as returned by each implementation and compared by the board, case by case; written by different people"
+    },
+    {
+      "corpus": "nenrin-interop-v0.2-action-presence",
+      "a": "hs-nenrin-go",
+      "b": "kuangmi-bit-nenrin-independent-verifiers",
+      "scored_by": "board",
+      "what": "the action-presence vectors, read in Go and in Python by different people, compared case by case"
+    },
+    {
+      "corpus": "nenrin-interop-v0.2-action-presence",
+      "a": "hs-nenrin-reference",
+      "b": "agent-evidence-atlas-action-presence",
+      "scored_by": "board",
+      "what": "each verdict signature, as returned by each implementation and compared by the board, case by case; written by different people"
+    },
+    {
+      "corpus": "nenrin-interop-v0.2-action-presence",
+      "a": "kuangmi-bit-nenrin-independent-verifiers",
+      "b": "agent-evidence-atlas-action-presence",
+      "scored_by": "board",
+      "what": "the action-presence vectors, read by two outside implementations written by different people, compared case by case"
+    },
+    {
+      "corpus": "yoriai-measure-v2",
+      "a": "yoriai-python",
+      "b": "yoriai-js",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-log-v1",
+      "a": "yoriai-python",
+      "b": "yoriai-js",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-witness-v1",
+      "a": "yoriai-python",
+      "b": "yoriai-js",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-measure-v2",
+      "a": "yoriai-python-0.16.2",
+      "b": "yoriai-js-0.16.2",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.2, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-log-v1-0.16.2",
+      "a": "yoriai-python-0.16.2",
+      "b": "yoriai-js-0.16.2",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.2, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-witness-v1",
+      "a": "yoriai-python-0.16.2",
+      "b": "yoriai-js-0.16.2",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.2, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-select-v1",
+      "a": "yoriai-python-0.16.2",
+      "b": "yoriai-js-0.16.2",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.2, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-measure-v2",
+      "a": "yoriai-python-0.16.3",
+      "b": "yoriai-js-0.16.3",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.3, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-log-v1-0.16.2",
+      "a": "yoriai-python-0.16.3",
+      "b": "yoriai-js-0.16.3",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.3, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-witness-v1",
+      "a": "yoriai-python-0.16.3",
+      "b": "yoriai-js-0.16.3",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.3, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-select-v1",
+      "a": "yoriai-python-0.16.3",
+      "b": "yoriai-js-0.16.3",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.3, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-convert-v1",
+      "a": "yoriai-python-0.16.3",
+      "b": "yoriai-js-0.16.3",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.3, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-measure-v2",
+      "a": "yoriai-python-0.16.4",
+      "b": "yoriai-js-0.16.4",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.4, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-log-v1-0.16.2",
+      "a": "yoriai-python-0.16.4",
+      "b": "yoriai-js-0.16.4",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.4, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-witness-v1",
+      "a": "yoriai-python-0.16.4",
+      "b": "yoriai-js-0.16.4",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.4, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-select-v1",
+      "a": "yoriai-python-0.16.4",
+      "b": "yoriai-js-0.16.4",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.4, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "yoriai-convert-v1-0.16.4",
+      "a": "yoriai-python-0.16.4",
+      "b": "yoriai-js-0.16.4",
+      "scored_by": "board",
+      "what": "YORIAI's two reference implementations at the tag v0.16.4, Python and JavaScript, compared by the board vector by vector against this repository's pinned copy; not two independent implementations"
+    },
+    {
+      "corpus": "x402-delivered-resource-v0",
+      "a": "hs-x402-receipt-reader",
+      "b": "babyblueviper1-invinoveritas-receipt-check",
+      "scored_by": "board",
+      "what": "the outside reader whose answers the corpus pins, and the receipt author's own checker, case by case"
+    },
+    {
+      "corpus": "x402-delivered-resource-v1",
+      "a": "hs-x402-receipt-reader",
+      "b": "babyblueviper1-invinoveritas-receipt-check",
+      "scored_by": "board",
+      "what": "the outside reader whose answers the corpus pins, and the receipt author's own checker, case by case"
+    },
+    {
+      "corpus": "check-payment-v0",
+      "a": "hs-x402-check-payment-reader",
+      "b": "babyblueviper1-invinoveritas-check-payment-d860b8d",
+      "scored_by": "board",
+      "what": "the outside reader whose answers the corpus pins, and the cases' author's own checker, case by case"
+    },
+    {
+      "corpus": "check-payment-v1",
+      "a": "hs-x402-check-payment-reader",
+      "b": "babyblueviper1-invinoveritas-check-payment",
+      "scored_by": "board",
+      "what": "the outside reader whose answers the corpus pins, and the cases' author's own checker at the head of its default branch, case by case"
+    },
+    {
+      "corpus": "erc8404-v4-lab-v0",
+      "a": "pipavlo82-erc8404-v4-lab-python",
+      "b": "pipavlo82-erc8404-v4-lab-typescript",
+      "scored_by": "board",
+      "what": "the lab's two reduced models, Python and TypeScript, row by row"
+    },
+    {
+      "corpus": "erc8404-v4-lab-v0",
+      "a": "hs-erc8404-v4-reader",
+      "b": "pipavlo82-erc8404-v4-lab-python",
+      "scored_by": "board",
+      "what": "this project's reader, written from the candidate's text, against the lab's Python model, row by row"
+    },
+    {
+      "corpus": "erc8404-v4-lab-v0",
+      "a": "hs-erc8404-v4-reader",
+      "b": "pipavlo82-erc8404-v4-lab-typescript",
+      "scored_by": "board",
+      "what": "this project's reader, written from the candidate's text, against the lab's TypeScript model, row by row"
+    },
+    {
+      "corpus": "nenrin-interop-v0",
+      "a": "hs-nenrin-reference",
+      "b": "babyblueviper1-nenrin-cleanroom",
+      "scored_by": "board",
+      "what": "each verdict signature, as returned by each implementation and compared by the board, case by case; written by different people"
+    },
+    {
+      "corpus": "nenrin-interop-v0.1",
+      "a": "hs-nenrin-reference",
+      "b": "babyblueviper1-nenrin-cleanroom",
+      "scored_by": "board",
+      "what": "each verdict signature, as returned by each implementation and compared by the board, case by case; written by different people"
+    },
+    {
+      "corpus": "nenrin-interop-v0.2-edge",
+      "a": "hs-nenrin-reference",
+      "b": "babyblueviper1-nenrin-cleanroom",
+      "scored_by": "board",
+      "what": "each verdict signature, as returned by each implementation and compared by the board, case by case; written by different people"
+    },
+    {
+      "corpus": "nenrin-interop-v0.3-survivors",
+      "a": "hs-nenrin-reference",
+      "b": "babyblueviper1-nenrin-cleanroom",
+      "scored_by": "board",
+      "what": "each verdict signature, as returned by each implementation and compared by the board, case by case; written by different people"
+    },
+    {
+      "corpus": "nenrin-interop-v0.3-own-proto",
+      "a": "hs-nenrin-reference",
+      "b": "babyblueviper1-nenrin-cleanroom",
+      "scored_by": "board",
+      "what": "each verdict signature, as returned by each implementation and compared by the board, case by case; written by different people"
+    },
+    {
+      "corpus": "nenrin-interop-v0",
+      "a": "kuangmi-bit-nenrin-independent-verifiers",
+      "b": "babyblueviper1-nenrin-cleanroom",
+      "scored_by": "board",
+      "what": "the interop-v0 vectors, read by two outside implementations written by different people, compared case by case"
+    },
+    {
+      "corpus": "nenrin-interop-v0.1",
+      "a": "kuangmi-bit-nenrin-independent-verifiers",
+      "b": "babyblueviper1-nenrin-cleanroom",
+      "scored_by": "board",
+      "what": "the interop-v0.1 vectors, read by two outside implementations written by different people, compared case by case"
+    },
+    {
+      "corpus": "nenrin-interop-v0.2-edge",
+      "a": "kuangmi-bit-nenrin-independent-verifiers",
+      "b": "babyblueviper1-nenrin-cleanroom",
+      "scored_by": "board",
+      "what": "the edge vectors, read by two outside implementations written by different people, compared case by case"
+    },
+    {
+      "corpus": "nenrin-trace-intake-v0",
+      "a": "hs-nenrin-reference",
+      "b": "luiksksk-nenrin-trace-intake-cleanroom",
+      "scored_by": "board",
+      "what": "each Trust Record's intake answer, as returned by each implementation and compared by the board, case by case; written by different people (the second from SPEC.md alone)"
+    },
+    {
+      "corpus": "erc8404-rvr-canonical-json-v0",
+      "a": "hs-rvr-reader",
+      "b": "pipavlo82-rvr-v0-python",
+      "scored_by": "board",
+      "what": "this project's reader against the author's Python implementation, each canonical digest compared by the board, case by case"
+    },
+    {
+      "corpus": "erc8404-rvr-canonical-json-v0",
+      "a": "hs-rvr-reader",
+      "b": "pipavlo82-rvr-v0-typescript",
+      "scored_by": "board",
+      "what": "this project's reader against the author's TypeScript implementation, each canonical digest compared by the board, case by case"
+    },
+    {
+      "corpus": "erc8404-rvr-canonical-json-v0",
+      "a": "pipavlo82-rvr-v0-python",
+      "b": "pipavlo82-rvr-v0-typescript",
+      "scored_by": "board",
+      "what": "the author's two implementations, Python and TypeScript, each canonical digest compared by the board, case by case"
+    },
+    {
+      "corpus": "a2a-card-sign-v01/s0-control",
+      "a": "a2aproject-a2a-python",
+      "b": "a2aproject-a2a-dotnet",
+      "scored_by": "board",
+      "what": "the official Python and .NET SDKs, each verdict on this repository's copy of s0-control compared by the board, case by case"
+    },
+    {
+      "corpus": "a2a-card-sign-v01/s0-control",
+      "a": "a2aproject-a2a-python",
+      "b": "a2aproject-a2a-js",
+      "scored_by": "board",
+      "what": "the official Python and JS SDKs, each verdict on this repository's copy of s0-control compared by the board, case by case"
+    },
+    {
+      "corpus": "a2a-card-sign-v01/s0-control",
+      "a": "a2aproject-a2a-python",
+      "b": "a2aproject-a2a-go",
+      "scored_by": "board",
+      "what": "the official Python and Go SDKs, each verdict on this repository's copy of s0-control compared by the board, case by case"
+    },
+    {
+      "corpus": "a2a-task-evidence-canon-v0/reference",
+      "a": "hs-a2a-task-evidence-canon",
+      "b": "action-state-group-capsule-emit-task-evidence",
+      "scored_by": "board",
+      "what": "this project's serialization of the reference rule against the reference implementation's own canonical_json_digest, case by case"
+    },
+    {
+      "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
+      "a": "hs-a2a-task-evidence-canon",
+      "b": "zambodotdev-aer-1-python",
+      "scored_by": "board",
+      "what": "this project's serialization of the codepoint-ascii-integer rule against the serializer of AER-1's Python conformance runner, case by case"
+    },
+    {
+      "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
+      "a": "zambodotdev-aer-1-python",
+      "b": "zambodotdev-aer-1-js",
+      "scored_by": "board",
+      "what": "the serializers of AER-1's Python and JavaScript conformance runners against each other, case by case"
     }
   ],
   "differential": {

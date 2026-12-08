@@ -76,8 +76,8 @@ the recorder and the policy together): [integrations/FRAMEWORKS.md](https://gith
 The TSUNAGI board (`ops/tsunagi/BOARD.md` in the repository) runs every registered NENRIN verifier every night, each
 cloned from its author's own repository. For the NENRIN corpora it no longer repeats the count an implementation
 prints: it hands the implementation the fixtures as one batch file, reads back one verdict signature per fixture and
-compares each with the frozen expected.json itself. `nenrin-tsunagi` is that referee, with the three corpora inside
-the package, so you get the board's answer on your own machine before you open a pull request.
+compares each with the frozen expected.json itself. `nenrin-tsunagi` is that referee, with the corpora inside
+the package (`nenrin-tsunagi list`), so you get the board's answer on your own machine before you open a pull request.
 
 ```sh
 pip install nenrin-verify
@@ -145,6 +145,200 @@ gives values a numeric comparator cannot order, `new URL(s).host`) goes through 
 `report_sha256(report)` is the sha256 of the report with keys sorted by UTF-16 code unit at every depth, no
 whitespace, strings and numbers as JSON.stringify writes them. The JavaScript side of the same hash is
 `tests/parity/js_canon.mjs` (twelve lines).
+
+## Check a day of the content check runner (0.8.0, `furui-day`, `resume-admission`)
+
+```sh
+nenrin-verify furui-day 2026-11-03 --leaf 0
+nenrin-verify resume-admission https://shield.the-horizons-innovation.com/ <record_sha256>
+```
+
+Six checks on one leaf of the runner's day: the envelope's closed shape, the leaf sha256, the RFC 6962 audit path to
+the root of the day record the ledger serves, runner-1's Ed25519 signature on the day record and on the envelope, the
+key in the ledger's `/.well-known/furui-check-keys.json` inside `from_height`, and the ledger batch entry with its
+OpenTimestamps proof to a Bitcoin block header (`not_yet` before the anchor). The second command holds one
+admissions[] line of a Resume to the stored admission, the batch entry and its proof. Exit 0 ok, 1 fail, 3 not_yet,
+2 usage or network error; GET only, only ledger.horizonshield.dev and furui.horizonshield.dev. The same commands in
+npm `nenrin-verify`; both give the same verdicts on the shared vectors (`../furui-check-day-v0/verify_vectors.json`)
+and on seeded mutations of them, which is what the tests compare. Details:
+`../furui-check-day-v0/VERIFY.md`.
+
+The chain these commands sit in has five names: FURUI (篩, the content check runner) → SEKI admission (関の扉, the door that
+signs an admission) → MUSUBI settle (結の精算, the settlement of a contract) → NENRIN ledger (年輪の台帳, anchored to
+Bitcoin) → Résumé. TOOSHI checks the whole chain every day, and TSUGI (継) calls outside witnesses by a public draw.
+`furui-day` checks one FURUI leaf up to the NENRIN ledger and its Bitcoin anchor; `resume-admission` checks one SEKI
+admission as the Résumé lists it, back to the ledger.
+
+## Walk one paid call (0.11.0, `tasuki`; Python only for now)
+
+```sh
+nenrin-verify tasuki <record_sha256>
+```
+
+`record_sha256` is the sha256 of a SEKI admission record's bytes, the key the ledger serves it under
+(`GET /admission/<sha>`). The walk goes from that record to the Bitcoin anchor and answers each handoff (link) of the
+call with `holds`, `missing` or `not_yet`, a reason, and the digests it compared: `adm->check`, `check->day`,
+`day->entry`, `adm->entry`, `adm->exec`, `exec->result`, `exec->entry`, `exec->settle`, `settle->recompute`,
+`entry->ots`, `day->witness`. Each link asks whether the later record names the earlier one by its digest, and calls the
+checks this package already has: `furui-day` for the leaf, the day record and its batch, the vendored
+`admission_verify_v0` for the record's signature and its `admission_sha256`, and the settle version `SETTLED.json`
+names for `settle->recompute`, which runs the settlement again from the anchored records of `runs/<day>/` and the
+headers of `seki-heartbeat/view-chunks` and compares the bytes. `not_yet` is a wait: the runner's day closes at 00:47
+UTC the next day, then the ledger batch, the Bitcoin confirmation, the settlement and the witness answer. A link whose
+earlier link does not hold takes that state and names it in `follows`; `causes` lists the links that do not hold on
+their own. Exit 0 every link holds, 3 none missing and some not_yet, 1 a link is missing, 2 usage or network error.
+GET only, no redirects: the ledger, the runner, agreement.horizonshield.dev, raw.githubusercontent.com (this
+repository's main branch) and the relying party's `key_url`. The output carries `does_not_establish`: a chain that
+holds shows that each handoff left a record that names the one before it; it does not show that any judgment in it was
+right. The JavaScript twin comes next.
+
+## 0.11.1
+
+- Verifier change (verifier_version 0.1.8, with npm 0.10.1 and Go v0.6.1): with `require_signatures` false, step 2d
+  still needs a named provider. A grant whose provider_id is null or absent is refused with execution_unreconciled,
+  and only receipts whose provider_id equals the grant's reconcile; before, an unsigned bundle with an open grant and
+  one receipt was accepted (fail-open). With signatures required nothing changes. The frozen parity bundle
+  `open_grant_unsigned_mode` pinned the old reading and is now refused, so the 31 parity bundles give 10 accepted and
+  21 refused (11 and 20 before).
+- The vendored conformance-v0/pinned holds 45 bundles (30 before): 15 `s13_*` from the blind run of 2026-12-07, for
+  the readings VERIFIER.md now settles and the unsigned open grant. `nenrin-tsunagi` scores a verifier on all 45.
+
+## 0.11.0
+
+- `tasuki <record_sha256>`: walks one paid call link by link, from its SEKI admission record to the Bitcoin anchor
+  (the section "Walk one paid call" above). Python only; the npm package stays at 0.10.0 and has no `tasuki`, so the
+  same version number never names two different sets of commands.
+
+## 0.10.0
+
+- `furui-day` takes `--runner 1|2` (1 when left out). Runner 2 is FURUI's second content check runner: its day tree is
+  `https://furui.horizonshield.dev/furui2/day/`, its day record and envelopes carry key_id runner-2, and its day record
+  names runner_id runner-2. A runner-1 day record may name runner_id runner-1 or leave it out; a record that names
+  another runner is refused at step 5 (runner_id_is_not_runner_1 or _2). Earlier versions refuse every runner-2 day
+  (key_id_is_not_runner_1), so a runner-2 day needs this version or later. Python, JavaScript, Go (0.6.0) and Java
+  (0.3.0) give the same answers on `../furui-check-day-v0/verify_vectors.json` (85 cases, 10 of them for the runner).
+- The MUSUBI copy reads admission records of version 0.5 (the content block of more than one runner: checks[], quorum,
+  disagreement_kind) and carries settle v1.20, which reads them; a 0.5 record needs this version or later, and earlier
+  versions refuse it as malformed. Records of 0.3 and 0.4 read as before.
+
+## 0.9.0
+
+- `furui-day` and `resume-admission` take `--bitcoin-header`: after the anchor, the block header at the proof's height from
+  mempool.space and blockstream.info; both must serve the same header, its merkle root must be the proof's and its
+  sha256d the block hash, at or under the target its own bits name. Without the flag no other host is asked. Python and
+  JavaScript give the same answers on `../furui-check-day-v0/bitcoin_header_vectors.json`; Go and Java take the flag in
+  their next version.
+
+## 0.8.1
+
+- `furui-day` and `resume-admission` read every 64 hex value (each sha256, the audit path, the day record's root, a
+  Resume line's `rules_sha256`, the second argument of `resume-admission`) as exactly 64 characters of `0-9a-f`, and
+  the day, `signed_at`, the nonce, the signature and `--leaf` the same way, with ASCII digits only (`fullmatch` and
+  `[0-9]`). 0.8.0 read them with `re.match` and a final `$`, which also passes one trailing line feed, and with `\d`,
+  which takes any Unicode digit: an audit path hash with a trailing `"\n"` rebuilt the root (`bytes.fromhex` skips
+  whitespace), and a signed envelope with a line feed after `input_commit` passed all six checks. The JavaScript, Go
+  and Java ports refused these already. The shared vectors have 21 more cases (75), and the mutations of the tests
+  edge string values (a character before or after, uppercase), so this difference fails the comparison.
+- `nenrin_verify.trace` (the bind record's `record_sha256`, `trace_sha256` and `trace_key_thumbprint`, and the
+  base64 forms) and the JavaScript property order in `_js` (an array index key) use `fullmatch` as well; the TRACE
+  corpora give the same verdicts as before.
+- The agreement verifier (`nenrin_verify.agreement_verify`, vendored from agreement-v0) reads `agreed_at` with `[0-9]`: `\d` took
+  fullwidth and other Unicode digits, which the JavaScript twin refuses (`bad_agreed_at`). The JavaScript twin now
+  reads Python's whitespace where Python's `\s` stands (after "paid", and in the host of an https URL: `\x85` is a
+  space there and `\ufeff` is not). `tests/test_agreement_edges.py` holds both verifiers to the same report on these
+  inputs; the 5,286 frozen reports are unchanged.
+- The JavaScript reference the self-test names is npm `nenrin-verify` 0.8.1 (its furui commands now wait for stdout
+  before they exit; the reports are the same).
+
+## 0.8.0
+
+- `nenrin-verify furui-day <day> --leaf <i>` and `nenrin-verify resume-admission <endpoint> <record_sha256>`
+  (`nenrin_verify.furui_day`), with the shared vectors and `nenrin-verify furui-vectors <file>`. The tests run the
+  JavaScript twin on the vectors and on mutations of them and compare the answers line by line.
+- The first release on PyPI that reads admission records of version 0.4 (the content block) and 0.3, and settle v1.17
+  to v1.19: `musubi-verify admission_verify_v0 --selftest` runs the 0.4 checks from the installed package (8 records
+  verify, 21 are refused, the JavaScript twin agrees on all 30).
+- settle v1.17 and requirements_furui_v0: when a contract names the content check it expects
+  (`requirements.furui.rules_sha256`), an admission of version 0.3 is read against it (`content_rules_mismatch`,
+  `content_not_checked`); settle core v0 revision 0.10, section 17.
+- Admission records of version 0.4 (admission_verify_v0): the content block in the shape of FURUI A7.4, with a salted
+  commitment to the content (`input_commit`), the decision, the marks `off_topic` and `rule_conflict`, `unread`,
+  `answered` and `checked`, and the reason `content_off_topic`.
+- settle v1.18: an action run after the door escalated on the content, with no approval that counts, is a deviation,
+  `executed_after_content_escalate`; settle core v0 revision 0.12, section 18, and its 14 vectors. An approval signs no
+  admission's digest, so that an approval answers a particular escalate is not established.
+- settle v1.19: admissions of version 0.4 are read (the content gate, and the escalate rule over 0.3 and 0.4 in one
+  pass), and an action run after an escalate on the immune rules alone, with no approval that counts, is a deviation,
+  `executed_after_immune_escalate`; settle core v0 revision 0.13, section 19, and its 19 vectors.
+- settle core v0 revision 0.11 (text only): the byte order of `max_target_bits`, and a reason of 4.2 stops the
+  examination of records.
+
+## 0.7.0 (2026-10-22)
+
+- settle v1.13 to v1.16 and approval_v3, so the package carries the reference of settle core v0
+  (draft-oga-musubi-settlement), and settle core v0 itself: the text, the notes, the 128 vectors, run_reference.py and
+  exercise_inputs.py, byte for byte from the repository (VENDORED.json). `musubi-verify --settle-core` runs the 128
+  vectors and the exercised inputs, with no clone: "128/128 vectors agree with the reference; EXERCISE.txt agrees".
+- The cA2A companion's settler (companion_v0, companion_v0_1, pilot_v0) and the #51 set 2 run of 22 October.
+  `musubi-verify --pilot51-set2` recomputes its settlement and checks the published sha256 (`18a19f8a...`). It needs
+  the new extra `nenrin-verify[ca2a]` (ca2a-runtime 0.4.0, Python 3.11 or later); without it the command says what is
+  missing and exits 3.
+- `musubi-verify --selftest` now also runs the self-tests of the five added modules.
+
+## 0.6.0 (2026-10-22)
+
+- TSUGI witness draws v2.4 (`nenrin_verify.tsugi`, verifier 0.4.0), red team R2-1 and R5-F1, fixed in horizon-shield
+  3252f5ea: a draw carries its request body and requested k, a v2 commitment fixes the subject, the pool and k before
+  the beacon, and observations made before their request or before the beacon block time are not counted. New refusal
+  codes `draw_request_mismatch`, `draw_request_unbound`, `draw_k_mismatch`, `commitment_pool_mismatch`,
+  `commitment_k_mismatch`, `witness_before_request`, `witness_before_beacon`, `request_before_beacon`; options
+  `--require-v24` and `--beacon-time`. Draws in the v2.2 form still verify and are marked in `segment.witness.forms`.
+  The port prints the same bytes as `tsugi_verify.mjs` on all 117 frozen cases, the 15 v2.4 attack and control cases
+  included. The vendored `recovery-v0/recovery_verify.py` is the repository's at 3252f5ea.
+- npm and PyPI carry the same version number from this release (npm 0.5.4 had no JavaScript change to follow 0.5.5 to 0.5.7).
+
+## 0.5.7 (2026-10-21)
+
+- `nenrin-track`: whether a door's signed admissions, in a [nenrin mirror](../mirror-v0) you hold, form one history
+  (fork, broken link, an admission anchored more than four days after the height it names, gaps), under keys you pin
+  as `<base64 key>@<key_url>`. The repository's `track-v0/track.py` and its ten vector mirrors, byte for byte;
+  `nenrin-track --selftest` reproduces every vector's report. The Go port `nenrin-track-go` (sdk-go v0.3.0) prints the
+  same report. See [track-v0](../track-v0).
+- MUSUBI: `immune_v0` (the immune rules, a2a-immune-v0) is now shipped, so `musubi-verify immune_v0 --selftest` runs
+  from the package, and the admission verifier with the immune block (`admission_verify_v0`, admission v0.2) is the
+  one in the repository at d79c052a. 27 modules.
+
+## 0.5.6 (2026-10-18)
+
+`nenrin-tsunagi run` (with npm 0.5.4): when the command under test exits non zero, the last printed line now ends with
+"; not a pass: the command exited <code>" instead of only the count, so a reader who stops at the last line does not
+take a failing run for a pass (piiiico, aeoess/agent-governance-vocabulary#177). The exit status, the scores and the
+board are unchanged. Verifiers and corpora are unchanged (verifier_version 0.1.7).
+
+## 0.5.5 (2026-10-15)
+
+Verifier change (verifier_version 0.1.7, with npm 0.5.3): a record's own `"__proto__"` key stays in its preimage. The
+JS reference copied records with `Object.assign({}, rec)`, which drops that one own key, and `_without` here called
+`_js.assign` to emulate exactly that, so a signed grant, receipt or intent with `"__proto__": {...}` added after
+signing recomputed to its stored id and was accepted (pipavlo82, #29). `_without` now takes the record's own items
+minus the derived keys, nothing else. `nenrin-tsunagi` carries `nenrin-interop-v0.3-own-proto` (7 cases): the key
+added to each of the three records after signing, and an ordinary key added the same way as the control; this port
+gives 7/7. The other corpora and the 31 parity bundles give the same signatures as before.
+
+## 0.5.4 (2026-10-13)
+
+`nenrin-tsunagi` carries two more provenance corpora. `nenrin-interop-v0.3-survivors` (9 cases,
+`interop-v0.3/survivors/` in the repository) is new: a mutation-adequacy measurement
+(`conformance-v0/adequacy-v0/REPORT.md`) found that 8 of 13 declared verifier faults survive the 93 frozen
+provenance fixtures, and these nine vectors (one per survivor, plus the clean pair they change) kill all 13. They pin
+the refusal of a tampered or wrongly signed grant, a stored grant_ref or receipt_id that does not recompute, a
+receipt naming another grant or signed by an unauthorized provider, an hour-24 timestamp and an execution after
+not_after. `nenrin-interop-v0.2-action-presence` (9 cases, kuangmi-bit) was registered after 0.5.3 and ships on PyPI
+for the first time. Both are vendored byte for byte under `_repo/`, pinned in VENDORED.json and named in the package
+data. This port reproduces 9/9 of each; the verifiers are unchanged. The claim stops at the declared faults: a kill
+shows one outcome moving under one substitution, not that a verifier is correct.
+
+    nenrin-tsunagi run nenrin-interop-v0.3-survivors -- "python3 my_verifier.py {in} {out}"
 
 ## 0.5.3 (2026-10-10)
 

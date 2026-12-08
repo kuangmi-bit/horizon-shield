@@ -1,0 +1,84 @@
+{
+ "peers": {
+  "invinoveritas": {
+   "contradicted": {
+    "366": [
+     {
+      "event_created_at": 1796516836,
+      "event_id": "491b62d4bea00d93be95fca255f85303522fa7e9b4ba2477ac625bebd691e758",
+      "head_hash": "35b72217f550f806aae7c28ed0db508ab82c7d3cac21cfd365c1cea2a2f3119f",
+      "n": 452
+     }
+    ]
+   },
+   "heads": {
+    "281": {
+     "event_created_at": 1795943967,
+     "event_id": "7206f1679cc35f8f9373cd9d8edd54d0baceeb004c08d68639ad2ca4600dbd9d",
+     "head_hash": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+     "n": 423
+    },
+    "291": {
+     "event_created_at": 1796207799,
+     "event_id": "537f61170c1bd18efd192d6720d5fe364cc6dd1b6cbaefb72e8dee45febb0bc6",
+     "head_hash": "1ccac13fdb8f4a733fd955eee66a0c93fd1a9d82c9108db2a5c1163bbbb99526",
+     "n": 424
+    },
+    "303": {
+     "event_created_at": 1796272502,
+     "event_id": "51e578a8eaf9e34391d378df1deb975683f9a148e5c27f3d355daf678229ad9c",
+     "head_hash": "55e0948cb1f6b1c679d4621a4b9efc7afd61abba2a7f74e9e65d708a76e59c51",
+     "n": 430
+    },
+    "313": {
+     "event_created_at": 1796351643,
+     "event_id": "6bf28eff63a4508807b9b5174e437cf1cf5928596c121f11e4fb0642f5e1cf93",
+     "head_hash": "3ec2308c90c859548506c5b13c0ffcd4c1d70abb2fb09e4ffe4201cba40f305a",
+     "n": 437
+    },
+    "330": {
+     "event_created_at": 1796430437,
+     "event_id": "a8e5ff199f5658928baac4ab69c262e8bef93ef77a748af248a74863ecb4d3f6",
+     "head_hash": "af660f3b25aced37a098d5ed40a58d0da325c26602128f49599472f492ce127f",
+     "n": 446
+    },
+    "366": {
+     "event_created_at": 1796516818,
+     "event_id": "1574f79ce4df0c36139e3f9544efb9263035c02213e3aeeedcdb13f3c0d89137",
+     "head_hash": "00540b0b974641ec32eaac7fe676a29302b0c90d2c9b420adb0d960d40c744b9",
+     "n": 452
+    },
+    "368": {
+     "event_created_at": 1796517296,
+     "event_id": "9b2d829c9001397243636e2d2064c48df6ed0bf44dda71b2dd4c55e6319d82d3",
+     "head_hash": "6b73a17cd4c1ecd5979861ca90041777402da46068c063c9439ec84a6eac22f8",
+     "n": 452
+    },
+    "380": {
+     "event_created_at": 1796553802,
+     "event_id": "a3990ca0de9c9ca317ebdf81e8243a09c14682f8d544a8e4f856b8c9b6f6d1f6",
+     "head_hash": "f45d42db97abf78ac8761ef541986e68226db8d5b54c3828ab199dacddb8a74b",
+     "n": 453
+    },
+    "418": {
+     "event_created_at": 1796610911,
+     "event_id": "1cf7f91f39b09fbcf01e87f016065e8812a567176a9094ac032179e719328e41",
+     "head_hash": "63cdf4be584587ecc23a74b51bc76103c8f4b03f58c99583ccc43f38e3cc9c27",
+     "n": 459
+    },
+    "441": {
+     "event_created_at": 1796689638,
+     "event_id": "9f968e33dea5aaafa1e7cbaf07e01093de609a0dfca6cc0df2ef185e13ed349b",
+     "head_hash": "9d9a5acd210089613c85da01ecb2df5c38bb6a70f71c1fb772304f041f256eb8",
+     "n": 465
+    },
+    "442": {
+     "event_created_at": 1796697231,
+     "event_id": "65e0877b6c5a22538206ccaab0ee39c85c00f014dc5719ff8a0f622a293e6d61",
+     "head_hash": "b6e24bf9913c7050c513663db3a53f4dd9bcfecd1cd58fb685390e3352603c1d",
+     "n": 469
+    }
+   }
+  }
+ }
+}

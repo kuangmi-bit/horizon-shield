@@ -51,7 +51,22 @@ def sha256_hex(b):
     return hashlib.sha256(b).hexdigest()
 
 
-def fetch(url, timeout=30):
+def _retry_waits(text):
+    """Two waits in seconds, "a,b". Anything else falls back to the default."""
+    try:
+        w = tuple(float(x) for x in text.split(","))
+    except ValueError:
+        return (5.0, 15.0)
+    return w if len(w) == 2 and all(0 <= x <= 600 for x in w) else (5.0, 15.0)
+
+
+# 2026-11-17. One GET of entry 336 failed once during a drill pull, and the entry became a problem. A fetch that got
+# no answer (network error, timeout) or a 5xx is tried again, twice, after these waits; 200 and 4xx are answers and
+# are never retried. NENRIN_MIRROR_RETRY_WAITS="0,0" makes the self test run without sleeping.
+RETRY_WAITS = _retry_waits(os.environ.get("NENRIN_MIRROR_RETRY_WAITS", "5,15"))
+
+
+def _fetch_once(url, timeout):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -60,6 +75,16 @@ def fetch(url, timeout=30):
         return e.code, b""
     except Exception as e:  # noqa: BLE001
         return None, str(e).encode("utf-8", "replace")
+
+
+def fetch(url, timeout=30):
+    st, b = _fetch_once(url, timeout)
+    for wait in RETRY_WAITS:
+        if st is not None and not 500 <= st <= 599:
+            break
+        time.sleep(wait)
+        st, b = _fetch_once(url, timeout)
+    return st, b
 
 
 def _write(path, b):
@@ -77,6 +102,53 @@ def _read(path):
 
 def _is_hex64(s):
     return isinstance(s, str) and len(s) == 64 and all(c in "0123456789abcdef" for c in s)
+
+
+# 2026-12-03. pull fetched each file once, so an entry copied while the ledger still reported it as pending kept its
+# pending json and its pending proof for good: on that day the survive drill read 79 kept proofs as pending although
+# the ledger served all of them confirmed. An entry whose kept json says pending is now asked again on every pull.
+# The kept json and .ots are replaced only when the ledger serves the entry confirmed with the same claim_sha256 and
+# record_canonical, and a proof that stamps that claim_sha256 and holds a Bitcoin attestation. Nothing else is ever
+# rewritten, and a raw claim never is. Whether the attestation is valid is still the reader's check (survive.py).
+OTS_MAGIC = b"\x00OpenTimestamps\x00\x00Proof\x00\xbf\x89\xe2\xe8\x84\xe8\x92\x94"
+OTS_TAG_BITCOIN = bytes.fromhex("0588960d73d71901")
+
+
+def ots_file_digest(b):
+    """the sha256 file digest a detached .ots stamps (hex), or None when the bytes are not a version 1 sha256 proof"""
+    k = len(OTS_MAGIC)
+    if not isinstance(b, (bytes, bytearray)) or len(b) < k + 34 or not b.startswith(OTS_MAGIC) or b[k] != 1 or b[k + 1] != 0x08:
+        return None
+    return bytes(b[k + 2:k + 34]).hex()
+
+
+def kept_proof_waits(op, entry):
+    """2026-12-03, the same day: entry 339 was kept with its json already confirmed but its .ots still the pending proof
+    (the json and the proof were fetched at different moments). A kept proof of the entry's own claim that holds no
+    Bitcoin attestation is asked again too, whatever the kept json says."""
+    b = _read(op)
+    return ots_file_digest(b) == entry.get("claim_sha256") and OTS_TAG_BITCOIN not in b
+
+
+def refresh_pending(base, d, n, entry):
+    """-> (new entry dict, new json bytes) when the kept pending entry and proof were replaced, else (None, None)"""
+    st, jb = fetch("%s/ledger/%d?format=json" % (base, n)); time.sleep(PAUSE)
+    if st != 200 or not jb:
+        return None, None
+    try:
+        new = json.loads(jb.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None, None
+    claim = entry.get("claim_sha256")
+    if (not isinstance(new, dict) or new.get("ots_status") != "confirmed" or new.get("claim_sha256") != claim
+            or new.get("record_canonical") != entry.get("record_canonical") or not _is_hex64(claim)):
+        return None, None
+    st, ob = fetch("%s/ledger/%d/ots" % (base, n)); time.sleep(PAUSE)
+    if st != 200 or not ob or ots_file_digest(ob) != claim or OTS_TAG_BITCOIN not in ob:
+        return None, None
+    _write(os.path.join(d, "ledger", "%d.ots" % n), ob)
+    _write(os.path.join(d, "ledger", "%d.json" % n), jb)
+    return new, jb
 
 
 ALLOW_HTTP = False   # set when the base itself is a loopback http server (the self test); https otherwise
@@ -186,7 +258,7 @@ def pull(base, d, n_from=None, n_to=None, quiet=False):
     global ALLOW_HTTP
     base = base.rstrip("/")
     ALLOW_HTTP = base.startswith("http://127.0.0.1") or base.startswith("http://localhost")
-    problems, entries, objects, named_problems = [], [], {}, []
+    problems, entries, objects, named_problems, awaiting, refreshed = [], [], {}, [], [], []
     st, body = fetch(base + "/ledger?format=json")
     if st != 200:
         print("cannot read %s/ledger?format=json (status %s)" % (base, st)); return 2
@@ -209,6 +281,12 @@ def pull(base, d, n_from=None, n_to=None, quiet=False):
             entry = json.loads(jb.decode("utf-8"))
         except Exception:  # noqa: BLE001
             problems.append({"n": n, "what": "entry_json_unparseable"}); entries.append(e); continue
+        if isinstance(entry, dict) and os.path.exists(os.path.join(d, "ledger", "%d.ots" % n)) and (
+                entry.get("ots_status") == "pending" or kept_proof_waits(os.path.join(d, "ledger", "%d.ots" % n), entry)):
+            fresh, fjb = refresh_pending(base, d, n, entry)
+            if fresh is not None:
+                entry, jb = fresh, fjb
+                refreshed.append(n)
         e["json"] = True
         claim = entry.get("claim_sha256")
         e["claim_sha256"] = claim
@@ -238,8 +316,16 @@ def pull(base, d, n_from=None, n_to=None, quiet=False):
             if st == 200 and ob:
                 _write(op, ob)
         e["ots"] = os.path.exists(op)
+        # 2026-10-13. An entry the ledger itself reports as not yet stamped has no proof to fetch yet. That is a state,
+        # not a defect: it is listed under awaiting_stamp (and the entry carries awaiting_stamp), and the next pull
+        # fetches the proof once it exists. A missing proof for an entry the ledger says is pending or confirmed is
+        # still a problem. Both keys appear only when non-empty, so a copy with nothing awaiting is byte-identical to
+        # one written by the previous version.
         if not e["ots"]:
-            problems.append({"n": n, "what": "ots_missing"})
+            if entry.get("ots_status") == "unstamped":
+                e["awaiting_stamp"] = True; awaiting.append(n)
+            else:
+                problems.append({"n": n, "what": "ots_missing"})
         # objects the entry points to, content addressed
         for sha, url, kind in objects_of(entry):
             e["objects"].append(sha)
@@ -294,6 +380,7 @@ def pull(base, d, n_from=None, n_to=None, quiet=False):
            "objects": {k: objects[k] for k in sorted(objects)}, "problems": problems,
            # named records the ledger did not serve are listed, not failed: the copy is still honest about what it holds
            "named_record_problems": named_problems,
+           **({"awaiting_stamp": awaiting} if awaiting else {}),
            "establishes": ["that the bytes listed here, with these digests, were obtainable from base at mirrored_at",
                            "that every digest here recomputes offline from the files in this directory (run verify)",
                            "that another mirror with the same content_sha256 holds byte-identical evidence for the same range"],
@@ -302,8 +389,14 @@ def pull(base, d, n_from=None, n_to=None, quiet=False):
     man["content_sha256"], man["entries_sha256"] = content_digests(man)
     mb = json.dumps(man, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     _write(os.path.join(d, "manifest.json"), mb)
-    say("manifest.json sha256 %s; %d entries, %d objects, %d problem(s), %d named record(s) not obtained" % (sha256_hex(mb), len(entries), len(objects), len(problems), len(named_problems)))
+    say("manifest.json sha256 %s; %d entries, %d objects, %d problem(s), %d named record(s) not obtained%s" % (sha256_hex(mb), len(entries), len(objects), len(problems), len(named_problems),
+        "" if not awaiting else ", %d awaiting their first stamp (%s)" % (len(awaiting), ", ".join(str(x) for x in awaiting))))
     say("content_sha256 %s  entries_sha256 %s  (compare these with another mirror; the manifest sha never matches by design)" % (man["content_sha256"], man["entries_sha256"]))
+    if refreshed:   # a per-pull event, not part of the evidence: printed, never written into the manifest
+        say("%d kept pending proof(s) replaced by the confirmed proof the ledger now serves: %s" % (len(refreshed), ", ".join(str(x) for x in refreshed)))
+    # one line each, as verify prints them, so a red run names the entry without opening manifest.json
+    for p in problems + named_problems:
+        say("  " + json.dumps(p, ensure_ascii=False))
     return 0 if not problems else 1
 
 
@@ -321,7 +414,7 @@ def content_digests(man):
 # --------------------------------------------------------------------------- verify (offline)
 def verify(d, quiet=False):
     say = (lambda *a: None) if quiet else print
-    problems, n_raw, n_obj, kinds = [], 0, 0, {}
+    problems, n_raw, n_obj, kinds, awaiting = [], 0, 0, {}, []
     named_total, named_held, named_missing = 0, 0, []
     ld = os.path.join(d, "ledger")
     for name in sorted(os.listdir(ld) if os.path.isdir(ld) else []):
@@ -342,7 +435,11 @@ def verify(d, quiet=False):
         else:
             problems.append({"n": n, "what": "raw_missing"})
         if not os.path.exists(os.path.join(ld, n + ".ots")):
-            problems.append({"n": n, "what": "ots_missing"})
+            # 2026-10-13. As in pull: the ledger said this entry was not yet stamped when it was copied. A state, not a defect.
+            if entry.get("ots_status") == "unstamped":
+                awaiting.append(n)
+            else:
+                problems.append({"n": n, "what": "ots_missing"})
         for sha, _url, kind in objects_of(entry):
             path = os.path.join(d, "objects", sha)
             if not os.path.exists(path):
@@ -376,6 +473,8 @@ def verify(d, quiet=False):
         except Exception:  # noqa: BLE001
             problems.append({"what": "manifest_json_unparseable"})
     say("verify %s: %d raw claims, %d objects, manifest %s, %d problem(s)" % (d, n_raw, n_obj, (msha or "absent")[:16], len(problems)))
+    if awaiting:
+        say("awaiting their first stamp (the ledger reported them unstamped; not a problem, the next pull fetches the proof): %s" % ", ".join(sorted(awaiting, key=lambda x: int(x) if x.isdigit() else 0)))
     say("records named by batches without bytes_url: %d held of %d%s" % (named_held, named_total, "" if not named_missing else " (not held: %s)" % ", ".join(m["sha"][:12] for m in named_missing[:20])))
     if csha:
         say("content_sha256 %s  entries_sha256 %s" % (csha, esha))

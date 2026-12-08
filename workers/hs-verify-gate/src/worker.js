@@ -37,10 +37,14 @@ import * as nenrin from "./nenrin_instant.js";
 import { keyHistoryDocument, cardJwksKeys } from "./key_history.js";
 import { answerWitnessRequest, measureWitnessSurfaces, loadWitnessKeyFromEnv, extractRequest as extractWitnessRequest, rpcReplyResult as witnessRpcResult, WITNESS_SURFACES } from "./witness.js";
 import { aeRoute } from "./ae_challenge.js";
+// 2026-10-13 (concurrency audit G4, G5). 掃引の単走。cron と運営の POST /sweep が重なると、履歴と変化ログと窓の塩を
+// 二つの古い写しから書く。Durable Object の lease で一度に一本だけ走らせる。中身は src/sweep_lease.js。
+import { SweepLeaseDO, acquireSweepLease, releaseSweepLease } from "./sweep_lease.js";
+export { SweepLeaseDO };
 
 // 仕様確定までの暫定値。名称や閾値はここだけ直せば全体に効く。
 const CONFIG = {
-  version: "0.4.20",  // 2026-09-29. 0.4.20: /usage に requesters を足す(頼んだ側の軸)。external_checks は測る相手が自ゾーンの外かで数えとって、うちが外のサーバーを測った回も「外の誰かが使った」に入っとった。MCP の tools/call は網の数しか無く、道具ごとの回数が無かった。新しい計数 usage:req:<日> は face|道具|頼んだ側の種類|相手の種類 の回数だけ(種類は閉じた一覧、IP も UA の文字列も書かん)。x-hs-requester: operator の名乗りは認証せん(偽っても外の数が減る向きにしか動かん)。見出しは outside_measurements_of_external_endpoints。うちの定期の呼び出しは known_own_schedules に書く。既存の欄は 1 つも変えん。判定規則も status も条件も動かさん。card の version 行が変わるので再署名要。2026-09-29. 0.4.19: 表面の指紋に extras を足す (extras_covers = annotations, _meta, outputSchema, title の閉じた一覧、extras_manifest_hash、道具ごとの extras_hashes)。0.4.18 までの tool_hashes と manifest_hash は name / description / inputSchema しか覆わんので、destructiveHint を黙って外した版も outputSchema の差し替えも見えんかった (Arthur Teboul, DokuTrak, 2026-09-28)。既存の欄は 1 バイトも変えん (過去の記録の指紋と今の指紋を比べられるまま)。差分は surface_change.extras_changed に書く。extras を持たん前回との比較では extras を比べん (配った直後に全道具が変わったと誤報せん)。判定規則も status も条件も動かさん。card の version 行が変わるので再署名要。2026-09-28. 0.4.18: 鍵の履歴 key-history-v1 を /.well-known/key-history.json で配る(4 本の公開鍵: card hs-2026-09、agreement、witness、operator。いつからか、今の状態、盗まれた疑いの時刻)。失効した鍵の署名は、盗まれ得た時刻より前にそのバイトが在ったと運営者の外の時計(Bitcoin 錨など)で示せる時だけ運営者に帰属する。JWKS は履歴の active と retired の card 鍵から作る(revoked は配らん)、今は 1 本なので配信バイトは不変。判定規則も status も条件も動かさん。card の version 行が変わるので再署名要。仕様 ext/KEY_HISTORY_v1.md。0.4.17: MCP tool preflight_agent (相手の A2A agent を任せる前に 1 回で確かめる: card、誰が払うか、登録簿の読み、証人の出し先)。0.4.16: /a2a の応答が「/mcp が応えた」と書いとった(仕様 3 節の /endpoint を定数で埋めとった)。外からの歩き 1 本で発覚。conduct-v1.4 (仕様 14 節) で /served_by を足し、/endpoint は「記録が当たる測定対象」に意味を絞る。下の 0.4.16 の段を見よ。 2026-09-20. 0.4.14: 扉を TSUGI v2 籤の被証人側にする。/a2a が witness_request (nenrin-witness-request-v1) を受けたら、相手の公開 9 表面を自分の vantage で測り、Ed25519 で署名した nenrin-witness-observation-v1 を返す (src/witness.js、Node 参照 recovery-v0/witness_reply.mjs と byte 一致を test/witness_parity.test.mjs が守る)。署名鍵は運営者鍵とも card 鍵とも別の証人鍵 (env.WITNESS_PRIVKEY_B64、公開鍵は /keys/witness.json と env.WITNESS_PUBKEY_B64)。self_witness と非公開 target は断る、鍵未設定は witness_not_configured で正直に断る。card の conduct params に witness_policy.reciprocal と witness_reply の宣言を足す (池入りの条件、宣言と実装の差は残さん)。判定規則も status も条件も動かさん。card 本体が変わるので再署名要。0.4.13: card に Security declaration を足す(securitySchemes.operator = x-sweep-token の apiKeySecurityScheme、securityRequirements [{}] = 匿名で呼べる)。/a2a も /mcp も無認証のまま、動きは 1 バイトも変わらん。同時に、相手の card を読む写し(cardProject)が securitySchemes / securityRequirements を公式 SDK と同じ bytes に写すようになった(map、oneof、StringList、scopes)。0.4.12 までは持っとるだけで「検証できん」と言うとった。今「検証できん」と言うのは公式 SDK 自身が投げる形(null の要素)だけ。写しの粗も揃えた(String()/Boolean() の型変換、camel と snake の両置きは camel が勝つ)。canon_equiv.test.mjs に全部固定。判定規則も status も条件も動かさん。card の本体が変わるので再署名要。0.4.12: card に did:web:gate.horizonshield.dev の identity を足す。/.well-known/did.json で DID document を配り(card 署名鍵 kid hs-2026-09 と、在れば運営者鍵を registry 非依存でドメインに縛る。両方この扉が既に配る公開鍵、秘密鍵は Worker に無い)、card の conduct params に identity {kind:did, ref} で参照を足す(仕様 11.5 が params の identity を許す)。Agenstry の identity 3/10「no registry identifier」への手当。判定規則も status も条件も動かさん。card の本体が変わるので再署名要。0.4.11: card を 1.0 主体に。root protocolVersion を 0.3.0 から 1.0 に上げ(0.3 は supportedInterfaces に残す)、provider に url(shield.the-horizons-innovation.com)を足す。判定規則も status も条件も 1 つも動かさん。A2A を喋る動きも 1 バイト変わらん。外部 discovery が root の 0.3.0 を pre-1.0 と読んで減点し、provider が名前だけで url 無しやったのへの手当。card の本体が変わるので再署名要(incident 2 と同じ規律)。0.4.10: TSUGI の隔離の口 POST /register/quarantine (運営のみ、提案 hash 必須、解除も記録)。隔離中の行は掃引で測らん、lookup と /register は quarantined と言う。判定規則も status の意味も条件も動かさん: 隔離は停止であって所見やない。0.4.9: /keys/operator.json の説明文を柱の新名 TSUGI に (旧称 Proof-of-Recovery)。判定規則も status も条件も 1 つも動かさん。0.4.8: 運営者の許可鍵を配る口 /keys/operator.json を足す。判定規則も status も条件も 1 つも動かさん。この口は判定に一切関わらん。Proof-of-Recovery の Policy Gate (nenrin-authorization-v1) は運営者の Ed25519 鍵で署名される。読む側は recovery_verify の strict モードにこの公開鍵を渡し、署名の無い / 信用してない鍵 / 期限切れの許可の後に実行された修復を弾く。agreement.json / witness.json と同じ規律: 未設定なら 404 で「無い」と言う、空を 200 で返さん。秘密鍵はこの Worker に無い、署名は手元 (recovery-v0/authorize.mjs)。発端は 2026-09-19 の Agenstry の指摘から回った最初の回復一周 (recovery_fixture_20260920.json)。あの許可はチャットの「approved」で鍵で署名しとらんかった。v1 の検証器はそれを authorization_unsigned と言う。以後は鍵で閉じ、その鍵をここで配る。 2026-09-11. 0.4.7: conduct-v1.3 を配る。判定規則も status も条件も 1 つも動かさん。この扉は歩く側やないから、動きは 1 バイトも変わっとらん。変わるんは「配っとる仕様の本文」と「公開しとる assertion の一覧」の 2 つだけや。中身は 2 点。(1) 402 Payment Required は答えであって沈黙やない。v1 の 4 節は measured_endpoint_answered を「status 200」だけで定義しとったから、自分の card の宣言どおりに金を要求した endpoint が、壊れた endpoint と同じ 1 つの結果に落ちとった。設計上の判断と故障が、記録の上で区別が付かん。歩きは絶対に払たらあかん(払た witness は歩いた相手と金銭関係を持つ = この層が開示させる当のもの)ので、402 は n/a にして、新しい主張 payment_required_as_declared が起きた事を書く。宣言せずに課金しとったら FAIL や。この行が無かったら「全部 402 で返せば二度と測られん」が成立する。(2) compensation_well_formed が拡張の話をやめる。今までは拡張が無いだけで「宣言が壊れとる」と書き、証拠として capabilities.extensions の文を貼っとった。違う 2 つの問いに 1 つの答えを出しとった。どっちの穴も fixture では永遠に出ん。手元の偽 agent が全部 無料で全部 宣言済みやったからで、実在の agent(api.babyblueviper.com)を 1 枚歩いて初めて出た。新 spec sha 25f3e3efaf2e3cf208537d1d1fb4dd4559c90b8c379e679b4fd1eec9faa086a1。仕様・扉の一覧・歩きの実装の 3 箇所がこの一覧を持っとるのに、一致を見張る物が 1 つも無かった。walk_selftest の d01/d02/d03 がそれや。d03 は名前やのうて定義を突き合わせる。今回の本体は定義のズレやったから、名前だけ見る見張りは緑のまま通り抜けとった。 0.4.6: 合意記録の署名鍵を配る口 /keys/agreement.json を足す。判定規則も status も条件も 1 つも動かさん。この口は判定に一切関わらん。a2a-agreement-v1.1 の記録は鍵を署名バイトの中に持つから、検証にこの URL は要らん。効くのは「その鍵はその当事者が自分のドメインで配っとる鍵か」という帰属の主張だけや。鍵が未設定なら 404 で「無い」と言う。空の値を 200 で返したら、読む側は「鍵が違う」と判断してまう。「無い」と「空」は違う。秘密鍵はこの Worker に無い。署名は手元でやる。 2026-09-10. 0.4.5: 帰属の行に「鍵が相手のドメインの下にあること」を要求する。0.4.4 は署名が verify しさえすれば「運営者に帰属する」と書いとった。jku が他所のホストでも書いとった。それは嘘や。この行の存在理由は「TLS は取った瞬間しか押さえん、署名が効くのは持ち出した時と時間が経った時」やのに、鍵が第三者のサーバにあったら、その第三者が鍵を消せば帰属は消えるし、運営者はいつでも否認できる。転送に耐える著者性という肝心の性質が立っとらん。さらに悪いのは、自ドメインの署名が verify せんかった card でも、他所の署名が 1 本 verify すれば帰属しとった(実測で確認)。同じ日に合意記録層では key_url が自分のドメインの下に無ければ拒否しとる。片方で拒否して片方で帰属させとった。直しは 3 状態: 自ドメインの鍵で verify = 帰属、自ドメインの署名が false = 帰属せん(理由を書く)、他所の鍵でだけ verify = 帰属せん(鍵の場所を名指しして書く)。判定も status も条件も 1 つも動かさん。動くのは「この記録が何を証明するか」だけ。この穴は test/attributability.test.mjs の 1 本を control(正しい振る舞い)として固定してしもとった。attack に直した。0.4.4: 署名の有無を establishes / does_not_establish に効かせる。合否は動かさん(条件も赤も増えん)。動かすのは「この記録が何を証明するか」。無署名の card = その宣言は持ち出せん = 登録簿の行は相手の言葉やなく この扉の観測に帰属するだけで、相手はいつでも否認できる。うちの看板は「信用が要らん」やのに、無署名の相手の行は読む側が うちを信用するしかない状態やった。その差を記録に書いてなかったのは相手の穴やなく うちの穴。署名が verify したら宣言は運営者に帰属する = この扉が消えても意味が残る。0.4.3: 拡張の永続識別子(w3id.org)を読む側で認める。perma-id/w3id.org#6653 が merge され https://w3id.org/horizonshield/conduct/v1 が 302 で扉の URI に解決するようになった。A2A 本家の拡張ガイダンスが perma-id を推しとるので、それに従って書かれた card を黙って「宣言無し」に落とすわけにいかん。識別子は 1 本のまま(v1 は今までの文字列)、綴りは閉じた 2 本の一覧で完全一致、どっちで宣言されたかは判定のバイトに必ず書く。check の最中に redirect は叩かん。判定規則の変更はこれ 1 点(読む場所が 1 つ増える。求める形は 5 鍵のまま)。0.4.2: 判定に number_safety を入れる(判定自身のバイトの中の数値が全部 RFC 7493 の安全域の整数か。条件07 が測る相手の表面に課しとる規則を、扉自身の出力に課す。Federico Blanco Sanchez-Llanos が 2026-09-09 に payments 側から公開した同じ型: 精度はパースの時点で失われるので散文では間に合わん)。欄は数値を 1 つも持たんので、足しても答えは変わらん。hash の手順は不変。0.4.1: 掃引の判定は hash 対象のバイトそのものを KV に保存し、GET /record/<record_sha256> でそのまま配る(SEP-1913 で vaaraio が /is-verified の投影を 1024 通り直列化しても再現できんかった件。公開しとった sha のバイトは掃引では保存しとらんかった。recompute_url は /history を指しとった)。判定規則と hash の手順は不変。0.4.0 (conduct-v1.1): 判定と /self に establishes / does_not_establish を入れて hash に含める(Federico の 2026-09-07 の指摘: 「正しさは判定しとらん」の断りが落とせて conformance は通っとった)。塩の commitment を掃引ごとに台帳の witness intake へ commitment 型記録で錨打ち(窓ごとに 1 回、/nenrin/window に commitment_filed)。GET /register/lookup(verified/pending/declined/unknown + 先月の輪の数 + 証明せん物、24h cache)。well-known の notify / identity / witness_policy を読む(掃引後に notify へ POST、1 時間 1 回、/check からは飛ばさん)。判定規則は 0.3.0 のまま。0.3.5 (2026-09-06): 時刻座標の本番と設計のズレを直す(履歴に coordinate_derivation を残す、次の窓の salt を先に作り beacon は salt より後の block に限る、基準高さは quorum 番目の tip - 6 で hash の一致だけを要求、窓ごとに規則を固定、GET /nenrin/window で commitment を公開。判定規則は 0.3.0 のまま)。0.3.4: 相手の card の A2A 署名(§8.4)を読んで detail に書く(判定不変)。扉自身の card も署名可(署名は Mac で作る、鍵は Worker に無い)。0.3.2: A2A Conduct Extension v1(条件3 を capabilities.extensions[].params.compensation からも読む、両方あれば一致必須、/ext/conduct/v1 で仕様を配る)。0.3.3: 扉自身が A2A を喋る(/a2a に SendMessage と message/send、両綴りの拡張ヘッダ、1.0 と 0.3 の両線)。判定規則は 0.3.0 のまま。
+  version: "0.4.24",  // 2026-11-06. 0.4.24: MCP の呼び方を Streamable HTTP の仕様に合わせる。0.4.22 までは Accept に text/event-stream が無く、text/event-stream の答えを読めず、initialize に capabilities と clientInfo を渡さず、Mcp-Session-Id を持ち回らず、notifications/initialized も MCP-Protocol-Version も送らなかった。そのため仕様どおりの server の一部を「MCP endpoint が通らない」と書いていた (こちらの照らしで見つけた)。(1) すべての POST に Accept: application/json, text/event-stream。(2) initialize に protocolVersion (話せる一番新しい版 2025-11-25)、capabilities {}、clientInfo を渡す。server が返した版が話せる版なら、以後はその版を MCP-Protocol-Version で送る。(3) 答えに Mcp-Session-Id があれば以後の要求に付け、測り終えたら DELETE で閉じる。閉じられなくても判定に入れない。中継の道では閉じる呼びを出さない。(4) initialize の後に notifications/initialized を送る。status は記録に書くだけ。(5) text/event-stream の答えは event を読み、要求の id に合う答えを取る。上限は 2 MiB と timeout_ms で、超えたら読み切れなかったと書き、通ったとは書かない。(6) 理由の文に扉がどう呼んだか (Accept、版、session の有無) を足し、checks.mcp_endpoint.detail.client に記録する (session の値は書かない)。(7) 1 行の fetch の見込み SUBREQUEST_PER_ENDPOINT を 6 から 8 に。1 回の席の数 (40) は替わらない。判定の規則、status、条件、record_sha256 の再計算の規則は替えない。記録の形は detail.client の分だけ変わる。過去の記録は消さず、掃引で測り直す。/spec に mcp_client を足す。card の version 行が変わるので card は署名し直す。2026-11-05. 0.4.23: 同じコードを別の置き場 (Azure Functions の写し) でも動かせるようにし、Marketplace の客の行は写しが毎日測り、扉はその結果を確かめてから公開の登録簿に載せる。(1) 記録 (record_sha256 の対象のバイト) に measured_from {platform, origin} を足す。どこで測ったかを記録自身が持つ。値は env の GATE_PLATFORM と GATE_PUBLIC_ORIGIN で、既定は cloudflare と https://gate.horizonshield.dev。(2) GATE_PUBLIC_ORIGIN で、履歴・記録・lookup・知らせの URL と、窓の塩の commitment の base と witness を上書きできる。/check、/watch の案内、/register、/e/、拡張の識別子は上書きしない (写しは出さない口)。(3) OWN_ROWS=off で自前の行 (DEFAULT_WATCHLIST と watch:endpoints) を測らない。(4) GATE_PATHS=replica で出す path を絞る (一覧は REPLICA_ROUTES、他は 404)。POST /watch は運営の鍵が要る。(5) 写し (GATE_PATHS=replica) は掃引の初めに MARKETPLACE_DAILY_URL (hs-ms-marketplace の GET /admin/daily) を MARKETPLACE_DAILY_TOKEN で読み、載っている endpoint を source marketplace の有料の行として足す。一覧から外れた行は消さずに marketplace_unlisted の印を付け、写しはその行を測らない (戻れば印を外す)。一覧が読めない回は何も変えない。(6) 写しも GET /register を出す。返すのは source marketplace の行だけで、形は扉の /register と同じ。(7) 扉は REPLICA_ORIGIN がある時だけ、掃引の初めに写しの /register を読み、行ごとに写しの /record/<sha> を取り、そのバイトの SHA-256 が path と一致し、measured_from が REPLICA_PLATFORM (既定 azure) と REPLICA_ORIGIN で、記録の endpoint・status・checked_at が写しの一覧と同じ物だけを、その行の replica.record_url として付ける。合わない行も隠さず replica.note「replica record does not recompute」と理由を付けて出す。読んだ結果は replica:import の 1 鍵に置き、扉の登録簿の行は書き換えない。(8) 写しが 48 時間以内に測り、扉が確かめられた endpoint は、扉の掃引では測らない (excused measured_by_replica)。確かめられない時や写しが答えない時は扉が今までどおり測る。(9) /health に measured_from を足す。(10) 扉も MARKETPLACE_DAILY_URL と MARKETPLACE_DAILY_TOKEN がある時は、cron の掃引の初めに同じ一覧を読み、まだ扉に無い endpoint を source marketplace の有料の行として足す。有料の席 (paidCapacity、自前の行も数える) に数え、席が無ければ足さずに refused に書く。source の無い既存の行は書き換えない。HTTP から始めた掃引 (POST /sweep) では読まない。普段は (8) のとおり写しに任せ、写しの記録が 48 時間を超えて無い、合わない、古い時に扉が測る。一覧から外れた行は写しと同じく印を付けて測らない。/register の行に source と marketplace_unlisted を出す。既定の var では、記録のバイトは measured_from の 1 欄が増えるだけで、ほかは 0.4.22 と同じ。記録の形が変わるので、同じ測定でも record_sha256 は 0.4.22 と違う値になる。古い記録 (measured_from が無い物) はそのまま読める。判定規則も status も条件も動かさない。check の outputSchema に measured_from を足す。card の version 行が変わるので card は署名し直す。2026-11-05. 0.4.22: probed_via の文脈 (http か cron) と掃引の fetch の数を、module の変わる値 (GATE_CONTEXT と sweepBudget) ではなく呼びごとに渡す (pc)。0.4.21 までは、cron の掃引の途中に HTTP の入口が走ると GATE_CONTEXT が "http" に書き換わり、その後に測った行の記録の probed_via が "(http context)" (自ゾーンの行は中継の文) になり得た。同じ間に HTTP の /check が使った fetch は掃引の予算に数えられ、扉自身を測る呼びには掃引の印 x-hs-own-sweep が付き得た。直した事: 掃引は自分の pc ({ via, budget }) を持ち、cron の入口なら cron、POST /sweep なら http (0.4.21 までと同じ文)。HTTP の入口は既定の HTTP_PROBE (http、数えない)。判定の規則、status、条件、記録の形は動かさない (既定の var で、記録のバイトは版の文字のほかは 0.4.21 と同じ)。card の version 行が変わるので card は署名し直す (再署名が要る)。2026-10-23. 0.4.21: 掃引がその日の due を全部測り切る形にする。0.4.20 までは 18:00Z の 1 回だけで、MAX_PER_SWEEP 8 と予算 50 (Workers Free の上限の写し) に当たり、2026-10-22 は due 18 行のうち 7 行しか測れず、自前 9 行は全部 over MAX_PER_SWEEP やった。変えた事: その UTC 日に既に測った行は due から外す (force を除く)。並べ方は 有料 → 自前 → 無料、層の中は一番長く測っていない物から。cron は 18:00, 19:00, 20:00, 21:00 UTC の 4 回で、後の回は前の回の続きを測る。席と予算は Workers Paid の上限から決め直し、一か所 (掃引の席と予算) に置く: MAX_PER_SWEEP 40、fetch の予算 1000、1 回の wall は 10 分まで。日ごとの記録 sweep:day:<日> に全部の回を積み、GET /sweep/day が complete と missing を返す (読めなければ 503、空とは言わない)。有料の行が毎日測れる数を超える登録は 409。掃引だけを頼める鍵 SWEEP_ONLY_TOKEN を足す (POST /sweep だけ、force は不可、記録には鍵の種類だけを書く)。自分の掃引が扉自身の /mcp を測った呼び出しは、鍵で作る短命の印 x-hs-own-sweep で見分けて /usage に数えない。判定規則・status・条件は動かさん。card の version 行が変わるので card は署名し直す。2026-09-29. 0.4.20: /usage に requesters を足す(頼んだ側の軸)。external_checks は測る相手が自ゾーンの外かで数えとって、うちが外のサーバーを測った回も「外の誰かが使った」に入っとった。MCP の tools/call は網の数しか無く、道具ごとの回数が無かった。新しい計数 usage:req:<日> は face|道具|頼んだ側の種類|相手の種類 の回数だけ(種類は閉じた一覧、IP も UA の文字列も書かん)。x-hs-requester: operator の名乗りは認証せん(偽っても外の数が減る向きにしか動かん)。見出しは outside_measurements_of_external_endpoints。うちの定期の呼び出しは known_own_schedules に書く。既存の欄は 1 つも変えん。判定規則も status も条件も動かさん。card の version 行が変わるので再署名要。2026-09-29. 0.4.19: 表面の指紋に extras を足す (extras_covers = annotations, _meta, outputSchema, title の閉じた一覧、extras_manifest_hash、道具ごとの extras_hashes)。0.4.18 までの tool_hashes と manifest_hash は name / description / inputSchema しか覆わんので、destructiveHint を黙って外した版も outputSchema の差し替えも見えんかった (Arthur Teboul, DokuTrak, 2026-09-28)。既存の欄は 1 バイトも変えん (過去の記録の指紋と今の指紋を比べられるまま)。差分は surface_change.extras_changed に書く。extras を持たん前回との比較では extras を比べん (配った直後に全道具が変わったと誤報せん)。判定規則も status も条件も動かさん。card の version 行が変わるので再署名要。2026-09-28. 0.4.18: 鍵の履歴 key-history-v1 を /.well-known/key-history.json で配る(4 本の公開鍵: card hs-2026-09、agreement、witness、operator。いつからか、今の状態、盗まれた疑いの時刻)。失効した鍵の署名は、盗まれ得た時刻より前にそのバイトが在ったと運営者の外の時計(Bitcoin 錨など)で示せる時だけ運営者に帰属する。JWKS は履歴の active と retired の card 鍵から作る(revoked は配らん)、今は 1 本なので配信バイトは不変。判定規則も status も条件も動かさん。card の version 行が変わるので再署名要。仕様 ext/KEY_HISTORY_v1.md。0.4.17: MCP tool preflight_agent (相手の A2A agent を任せる前に 1 回で確かめる: card、誰が払うか、登録簿の読み、証人の出し先)。0.4.16: /a2a の応答が「/mcp が応えた」と書いとった(仕様 3 節の /endpoint を定数で埋めとった)。外からの歩き 1 本で発覚。conduct-v1.4 (仕様 14 節) で /served_by を足し、/endpoint は「記録が当たる測定対象」に意味を絞る。下の 0.4.16 の段を見よ。 2026-09-20. 0.4.14: 扉を TSUGI v2 籤の被証人側にする。/a2a が witness_request (nenrin-witness-request-v1) を受けたら、相手の公開 9 表面を自分の vantage で測り、Ed25519 で署名した nenrin-witness-observation-v1 を返す (src/witness.js、Node 参照 recovery-v0/witness_reply.mjs と byte 一致を test/witness_parity.test.mjs が守る)。署名鍵は運営者鍵とも card 鍵とも別の証人鍵 (env.WITNESS_PRIVKEY_B64、公開鍵は /keys/witness.json と env.WITNESS_PUBKEY_B64)。self_witness と非公開 target は断る、鍵未設定は witness_not_configured で正直に断る。card の conduct params に witness_policy.reciprocal と witness_reply の宣言を足す (池入りの条件、宣言と実装の差は残さん)。判定規則も status も条件も動かさん。card 本体が変わるので再署名要。0.4.13: card に Security declaration を足す(securitySchemes.operator = x-sweep-token の apiKeySecurityScheme、securityRequirements [{}] = 匿名で呼べる)。/a2a も /mcp も無認証のまま、動きは 1 バイトも変わらん。同時に、相手の card を読む写し(cardProject)が securitySchemes / securityRequirements を公式 SDK と同じ bytes に写すようになった(map、oneof、StringList、scopes)。0.4.12 までは持っとるだけで「検証できん」と言うとった。今「検証できん」と言うのは公式 SDK 自身が投げる形(null の要素)だけ。写しの粗も揃えた(String()/Boolean() の型変換、camel と snake の両置きは camel が勝つ)。canon_equiv.test.mjs に全部固定。判定規則も status も条件も動かさん。card の本体が変わるので再署名要。0.4.12: card に did:web:gate.horizonshield.dev の identity を足す。/.well-known/did.json で DID document を配り(card 署名鍵 kid hs-2026-09 と、在れば運営者鍵を registry 非依存でドメインに縛る。両方この扉が既に配る公開鍵、秘密鍵は Worker に無い)、card の conduct params に identity {kind:did, ref} で参照を足す(仕様 11.5 が params の identity を許す)。Agenstry の identity 3/10「no registry identifier」への手当。判定規則も status も条件も動かさん。card の本体が変わるので再署名要。0.4.11: card を 1.0 主体に。root protocolVersion を 0.3.0 から 1.0 に上げ(0.3 は supportedInterfaces に残す)、provider に url(shield.the-horizons-innovation.com)を足す。判定規則も status も条件も 1 つも動かさん。A2A を喋る動きも 1 バイト変わらん。外部 discovery が root の 0.3.0 を pre-1.0 と読んで減点し、provider が名前だけで url 無しやったのへの手当。card の本体が変わるので再署名要(incident 2 と同じ規律)。0.4.10: TSUGI の隔離の口 POST /register/quarantine (運営のみ、提案 hash 必須、解除も記録)。隔離中の行は掃引で測らん、lookup と /register は quarantined と言う。判定規則も status の意味も条件も動かさん: 隔離は停止であって所見やない。0.4.9: /keys/operator.json の説明文を柱の新名 TSUGI に (旧称 Proof-of-Recovery)。判定規則も status も条件も 1 つも動かさん。0.4.8: 運営者の許可鍵を配る口 /keys/operator.json を足す。判定規則も status も条件も 1 つも動かさん。この口は判定に一切関わらん。Proof-of-Recovery の Policy Gate (nenrin-authorization-v1) は運営者の Ed25519 鍵で署名される。読む側は recovery_verify の strict モードにこの公開鍵を渡し、署名の無い / 信用してない鍵 / 期限切れの許可の後に実行された修復を弾く。agreement.json / witness.json と同じ規律: 未設定なら 404 で「無い」と言う、空を 200 で返さん。秘密鍵はこの Worker に無い、署名は手元 (recovery-v0/authorize.mjs)。発端は 2026-09-19 の Agenstry の指摘から回った最初の回復一周 (recovery_fixture_20260920.json)。あの許可はチャットの「approved」で鍵で署名しとらんかった。v1 の検証器はそれを authorization_unsigned と言う。以後は鍵で閉じ、その鍵をここで配る。 2026-09-11. 0.4.7: conduct-v1.3 を配る。判定規則も status も条件も 1 つも動かさん。この扉は歩く側やないから、動きは 1 バイトも変わっとらん。変わるんは「配っとる仕様の本文」と「公開しとる assertion の一覧」の 2 つだけや。中身は 2 点。(1) 402 Payment Required は答えであって沈黙やない。v1 の 4 節は measured_endpoint_answered を「status 200」だけで定義しとったから、自分の card の宣言どおりに金を要求した endpoint が、壊れた endpoint と同じ 1 つの結果に落ちとった。設計上の判断と故障が、記録の上で区別が付かん。歩きは絶対に払たらあかん(払た witness は歩いた相手と金銭関係を持つ = この層が開示させる当のもの)ので、402 は n/a にして、新しい主張 payment_required_as_declared が起きた事を書く。宣言せずに課金しとったら FAIL や。この行が無かったら「全部 402 で返せば二度と測られん」が成立する。(2) compensation_well_formed が拡張の話をやめる。今までは拡張が無いだけで「宣言が壊れとる」と書き、証拠として capabilities.extensions の文を貼っとった。違う 2 つの問いに 1 つの答えを出しとった。どっちの穴も fixture では永遠に出ん。手元の偽 agent が全部 無料で全部 宣言済みやったからで、実在の agent(api.babyblueviper.com)を 1 枚歩いて初めて出た。新 spec sha 25f3e3efaf2e3cf208537d1d1fb4dd4559c90b8c379e679b4fd1eec9faa086a1。仕様・扉の一覧・歩きの実装の 3 箇所がこの一覧を持っとるのに、一致を見張る物が 1 つも無かった。walk_selftest の d01/d02/d03 がそれや。d03 は名前やのうて定義を突き合わせる。今回の本体は定義のズレやったから、名前だけ見る見張りは緑のまま通り抜けとった。 0.4.6: 合意記録の署名鍵を配る口 /keys/agreement.json を足す。判定規則も status も条件も 1 つも動かさん。この口は判定に一切関わらん。a2a-agreement-v1.1 の記録は鍵を署名バイトの中に持つから、検証にこの URL は要らん。効くのは「その鍵はその当事者が自分のドメインで配っとる鍵か」という帰属の主張だけや。鍵が未設定なら 404 で「無い」と言う。空の値を 200 で返したら、読む側は「鍵が違う」と判断してまう。「無い」と「空」は違う。秘密鍵はこの Worker に無い。署名は手元でやる。 2026-09-10. 0.4.5: 帰属の行に「鍵が相手のドメインの下にあること」を要求する。0.4.4 は署名が verify しさえすれば「運営者に帰属する」と書いとった。jku が他所のホストでも書いとった。それは嘘や。この行の存在理由は「TLS は取った瞬間しか押さえん、署名が効くのは持ち出した時と時間が経った時」やのに、鍵が第三者のサーバにあったら、その第三者が鍵を消せば帰属は消えるし、運営者はいつでも否認できる。転送に耐える著者性という肝心の性質が立っとらん。さらに悪いのは、自ドメインの署名が verify せんかった card でも、他所の署名が 1 本 verify すれば帰属しとった(実測で確認)。同じ日に合意記録層では key_url が自分のドメインの下に無ければ拒否しとる。片方で拒否して片方で帰属させとった。直しは 3 状態: 自ドメインの鍵で verify = 帰属、自ドメインの署名が false = 帰属せん(理由を書く)、他所の鍵でだけ verify = 帰属せん(鍵の場所を名指しして書く)。判定も status も条件も 1 つも動かさん。動くのは「この記録が何を証明するか」だけ。この穴は test/attributability.test.mjs の 1 本を control(正しい振る舞い)として固定してしもとった。attack に直した。0.4.4: 署名の有無を establishes / does_not_establish に効かせる。合否は動かさん(条件も赤も増えん)。動かすのは「この記録が何を証明するか」。無署名の card = その宣言は持ち出せん = 登録簿の行は相手の言葉やなく この扉の観測に帰属するだけで、相手はいつでも否認できる。うちの看板は「信用が要らん」やのに、無署名の相手の行は読む側が うちを信用するしかない状態やった。その差を記録に書いてなかったのは相手の穴やなく うちの穴。署名が verify したら宣言は運営者に帰属する = この扉が消えても意味が残る。0.4.3: 拡張の永続識別子(w3id.org)を読む側で認める。perma-id/w3id.org#6653 が merge され https://w3id.org/horizonshield/conduct/v1 が 302 で扉の URI に解決するようになった。A2A 本家の拡張ガイダンスが perma-id を推しとるので、それに従って書かれた card を黙って「宣言無し」に落とすわけにいかん。識別子は 1 本のまま(v1 は今までの文字列)、綴りは閉じた 2 本の一覧で完全一致、どっちで宣言されたかは判定のバイトに必ず書く。check の最中に redirect は叩かん。判定規則の変更はこれ 1 点(読む場所が 1 つ増える。求める形は 5 鍵のまま)。0.4.2: 判定に number_safety を入れる(判定自身のバイトの中の数値が全部 RFC 7493 の安全域の整数か。条件07 が測る相手の表面に課しとる規則を、扉自身の出力に課す。Federico Blanco Sanchez-Llanos が 2026-09-09 に payments 側から公開した同じ型: 精度はパースの時点で失われるので散文では間に合わん)。欄は数値を 1 つも持たんので、足しても答えは変わらん。hash の手順は不変。0.4.1: 掃引の判定は hash 対象のバイトそのものを KV に保存し、GET /record/<record_sha256> でそのまま配る(SEP-1913 で vaaraio が /is-verified の投影を 1024 通り直列化しても再現できんかった件。公開しとった sha のバイトは掃引では保存しとらんかった。recompute_url は /history を指しとった)。判定規則と hash の手順は不変。0.4.0 (conduct-v1.1): 判定と /self に establishes / does_not_establish を入れて hash に含める(Federico の 2026-09-07 の指摘: 「正しさは判定しとらん」の断りが落とせて conformance は通っとった)。塩の commitment を掃引ごとに台帳の witness intake へ commitment 型記録で錨打ち(窓ごとに 1 回、/nenrin/window に commitment_filed)。GET /register/lookup(verified/pending/declined/unknown + 先月の輪の数 + 証明せん物、24h cache)。well-known の notify / identity / witness_policy を読む(掃引後に notify へ POST、1 時間 1 回、/check からは飛ばさん)。判定規則は 0.3.0 のまま。0.3.5 (2026-09-06): 時刻座標の本番と設計のズレを直す(履歴に coordinate_derivation を残す、次の窓の salt を先に作り beacon は salt より後の block に限る、基準高さは quorum 番目の tip - 6 で hash の一致だけを要求、窓ごとに規則を固定、GET /nenrin/window で commitment を公開。判定規則は 0.3.0 のまま)。0.3.4: 相手の card の A2A 署名(§8.4)を読んで detail に書く(判定不変)。扉自身の card も署名可(署名は Mac で作る、鍵は Worker に無い)。0.3.2: A2A Conduct Extension v1(条件3 を capabilities.extensions[].params.compensation からも読む、両方あれば一致必須、/ext/conduct/v1 で仕様を配る)。0.3.3: 扉自身が A2A を喋る(/a2a に SendMessage と message/send、両綴りの拡張ヘッダ、1.0 と 0.3 の両線)。判定規則は 0.3.0 のまま。
   tier_pass: "verified",        // 通過時の称号(暫定)
   tier_fail: "pending",         // 未通過(不合格とは呼ばない)
   tier_held: "held",            // 到達できず測れなかった。不適合とは別の状態
@@ -213,10 +217,10 @@ const CARD_SIGNATURE = {
   "jku": "https://gate.horizonshield.dev/.well-known/jwks.json",
   "alg": "ES256",
   "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJocy0yMDI2LTA5Iiwiamt1IjoiaHR0cHM6Ly9nYXRlLmhvcml6b25zaGllbGQuZGV2Ly53ZWxsLWtub3duL2p3a3MuanNvbiJ9",
-  "signature": "PUMhZ7gYpLhuQARiVqbNrCwzOn7CEQxkmLvzkz5so87sZIscApMdFu8rHfETZHOFhWpsTECq8Aq2SJuy_duY2w",
+  "signature": "IBw9JhIrN4NQp9xSoYiXWBj5OmIwby8Sd3iYmT2cGUM0rK6Rpq00IafpQ__LUY7AP50KCFqQ9NdZJJFkMLoBUA",
   "plain": {
     "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJocy0yMDI2LTA5Iiwiamt1IjoiaHR0cHM6Ly9nYXRlLmhvcml6b25zaGllbGQuZGV2Ly53ZWxsLWtub3duL2p3a3MuanNvbiJ9",
-    "signature": "CgmLoZvgbKudOsXmzFNpUZgZ-BMwsOdB6jE_8SzGU3NG-G0ylT8mF85xgVIYIuQLH9ONjKYumfe8kfkz_j3oHA"
+    "signature": "7SLWUwpV0uN-ON3V2kveyVWvglqWHPpdWvHw_P0srDPqQJYCkTDtyfMbn18x399AtBG1kZo8awyQhtxXdXUIJA"
   },
   "jwk": {
     "kty": "EC",
@@ -227,8 +231,8 @@ const CARD_SIGNATURE = {
     "alg": "ES256",
     "use": "sig"
   },
-  "canonical_sha256": "093ed47a1c1d9f559dd4f616d46cf35661c9d166de09372d1495db15b8090b20",
-  "jcs_sha256": "c577d9bbd59c868dd3ad09ea56d97d9ed5990e3ffb356f9716eae6359f95dfac"
+  "canonical_sha256": "a07bee5c859246394ed929085a625913156ac8aa025f6cd751cc332b1dc1082b",
+  "jcs_sha256": "269d54eeded4ed58aa09e6da06738008a72cfb07443b179f1bf8174b683dbee8"
 };
 /* @@CARD_SIGNATURE_END */
 // GCP twin は別ドメインで動くので、entrypoint が globalThis.CARD_ORIGIN_OVERRIDE を先に立てて上書きできる。
@@ -250,6 +254,42 @@ function withCardSignature(card, origin) {
   if (CARD_SIGNATURE.plain && CARD_SIGNATURE.plain.protected && CARD_SIGNATURE.plain.signature) entries.push({ protected: CARD_SIGNATURE.plain.protected, signature: CARD_SIGNATURE.plain.signature });
   entries.push({ protected: CARD_SIGNATURE.protected, signature: CARD_SIGNATURE.signature });
   return Object.assign({}, card, { signatures: entries });
+}
+// 2026-10-16. Which signature on the card covers which bytes. The card carries two signatures by one key (0.4.15) and
+// said nothing about which was which, so a reader whose verifier checked the served bytes saw signature 1 fail and had
+// to ask (probityai/agent-evidence-vectors#55, Sankalp Gilda, walking this card with his own verifier and key). This
+// document answers without anyone asking. It is not part of the card and is not signed; every value in it can be
+// recomputed from the card and the JWKS, which is the point. Served only where the card itself carries signatures.
+function cardSignatureForms(origin) {
+  const o = String(origin || "").replace(/\/+$/, "");
+  if (typeof globalThis !== "undefined" && globalThis.CARD_ORIGIN_OVERRIDE) return null;
+  if (o !== CARD_CANONICAL_ORIGIN || !CARD_SIGNATURE || !CARD_SIGNATURE.signature) return null;
+  const forms = [];
+  if (CARD_SIGNATURE.plain && CARD_SIGNATURE.plain.signature) forms.push({
+    index: forms.length,
+    form: "served-rfc8785",
+    payload: "RFC 8785 of the card exactly as served at " + o + "/.well-known/agent-card.json, with the top-level signatures member removed",
+    covers: "every member the card serves, including those outside the A2A AgentCard schema (url, protocolVersion, preferredTransport, securityRequirements, compensation, provider.legalEntity)",
+    payload_sha256: CARD_SIGNATURE.jcs_sha256,
+  });
+  forms.push({
+    index: forms.length,
+    form: "a2a-sdk-proto",
+    payload: "the card with signatures removed, passed through canonicalizeAgentCard in @a2a-js/sdk 1.1.0 (a protobuf fromJSON/toJSON round trip of the AgentCard message), then RFC 8785",
+    covers: "the members the A2A AgentCard schema keeps; members outside the schema, and members at their default value such as required: false, are not covered",
+    payload_sha256: CARD_SIGNATURE.canonical_sha256,
+  });
+  return {
+    kind: "agent-card-signature-forms-v1",
+    card: o + "/.well-known/agent-card.json",
+    jwks: CARD_SIGNATURE.jku,
+    kid: CARD_SIGNATURE.kid,
+    alg: CARD_SIGNATURE.alg,
+    signing_input: "BASE64URL(protected) || '.' || BASE64URL(payload), ES256 (RFC 7518 section 3.4, r || s)",
+    signatures: forms,
+    reading: "Both signatures are by the same key. A verifier that implements the official SDK form accepts the card through the a2a-sdk-proto signature; a verifier that checks the served bytes accepts it through the served-rfc8785 signature. Only the served-rfc8785 signature covers compensation and provider.legalEntity: a card edited in those members after signing still verifies through the other signature, so a reader who relies on them must check the served-rfc8785 one. Order in the card is not part of what is signed.",
+    found_by: "https://github.com/probityai/agent-evidence-vectors/issues/55",
+  };
 }
 function jwksDocument() {
   // 0.4.18. 署名に使うとる鍵(CARD_SIGNATURE.jwk、sign.mjs が書く)を先頭に、鍵の履歴で retired の card 鍵を後ろに足す。
@@ -694,7 +734,9 @@ async function requesterReport(env, n) {
     const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
     if (d < USAGE_REQ_SINCE) { by_day.push({ day: d, state: "not_counted_yet" }); continue; }
     let row = null;
-    try { row = await env.HS_VERIFY_KV.get(reqUsageKey(d), "json"); } catch (_e) { row = null; }
+    // 2026-10-13 (#13). A day whose counter could not be read is unreadable, not none_recorded (as netReport does).
+    try { row = await env.HS_VERIFY_KV.get(reqUsageKey(d), "json"); }
+    catch (_e) { by_day.push({ day: d, state: "unreadable", outside_measurements_of_external_endpoints: null, counts: null }); continue; }
     const counts = (row && row.counts) || {};
     let dayOutsideExternal = 0;
     for (const [k, v] of Object.entries(counts)) {
@@ -732,6 +774,7 @@ async function requesterReport(env, n) {
       other: "anything else, including our own GitHub runner walks that cannot declare themselves",
     },
     key_format: "face|tool|class|target: face is check, a2a or mcp; tool is the MCP tool name (- for check and a2a); target is own, external or none",
+    own_sweeps_not_counted: "Since 0.4.21 (2026-10-23) the gate's own scheduled sweeps (the cron runs and POST /sweep) are not counted here. When a sweep measures this gate's own /mcp it goes out through the relay and comes back looking like an outside caller; those calls carry " + OWN_SWEEP_HEADER + ", a short-lived HMAC made with the gate's own key, and the gate leaves them out of every counter on this page. A forged or replayed mark can only lower the counts.",
     known_own_schedules: KNOWN_OWN_SCHEDULES,
     totals,
     by_day,
@@ -746,10 +789,13 @@ async function usageReport(env, days) {
   const out = [];
   const totals = { external_checks: 0, own_checks: 0, testbed_hits: 0, spec_hits: 0 };
   const hosts = [];
+  const unreadable = [];
   for (let i = 0; i < n; i++) {
     const d = new Date(today.getTime() - i * 86400000).toISOString().slice(0, 10);
     let row = null;
-    try { row = await env.HS_VERIFY_KV.get(usageKey(d), "json"); } catch (_e) { row = null; }
+    // 2026-10-13 (#13). A day that could not be read was skipped like a day with no requests, and honest_status then
+    // said nobody outside had used it. The day is now listed as unreadable and the status says it cannot tell.
+    try { row = await env.HS_VERIFY_KV.get(usageKey(d), "json"); } catch (_e) { unreadable.push(d); out.push({ day: d, state: "unreadable", external_checks: null, own_checks: null, testbed_hits: null }); continue; }
     if (!row) continue;
     for (const f of Object.keys(totals)) totals[f] += Number(row[f]) || 0;
     for (const h of (row.external_hosts || [])) if (hosts.indexOf(h) < 0) hosts.push(h);
@@ -777,10 +823,13 @@ async function usageReport(env, days) {
       "A lower bound. Counters are read and written back, so simultaneous requests overwrite each other and " +
       "the loss is silently absorbed. A number here is never higher than the truth, and we would rather " +
       "under-report our own usage than publish a figure we cannot defend.",
+    ...(unreadable.length ? { unreadable_days: unreadable, totals_note: "totals leave out the unreadable_days, whose counters could not be read (storage error); they are a lower bound of a lower bound and NOT a statement that those days had no requests" } : {}),
     honest_status:
       totals.external_checks > 0
         ? "Someone outside this operator has used it. That is a fact about usage, not about usefulness."
-        : "Nobody outside this operator has used it yet. Calling it infrastructure today would be a claim with no measurement behind it, so we do not."
+        : unreadable.length
+          ? "No outside use was found in the days that could be read, but " + unreadable.length + " day(s) could not be read (storage error), so this response cannot say whether anyone outside this operator has used it."
+          : "Nobody outside this operator has used it yet. Calling it infrastructure today would be a claim with no measurement behind it, so we do not."
   };
 }
 
@@ -1109,15 +1158,98 @@ function mouldIssueToBody(issue) {
   };
 }
 
+// 2026-10-13 (concurrency audit G2). One key per record, listed by prefix. The list GET /mould serves used to be the
+// single blob mould:index that every writer (the GitHub workflow's POST /mould/from-issue, the operator's POST /mould)
+// read whole, unshifted its line onto and put back whole. Two writers that overlapped (or one that read a copy up to
+// 60 s stale) put back a list without the other's line: the record itself stayed at mould:<id> but dropped off the
+// list. Now the record key mould:<id> is the only thing a writer writes, with the list line in its metadata (when it
+// fits; a record whose line is too large for metadata is read with one get). mouldIndex() lists mould:* and overlays
+// the old blob read only: a blob line stands for its id, a per-key line fills in the ids the blob does not have, and
+// the result keeps the blob's shape and order (newest first, capped at 500). Migration: the blob is never rewritten
+// or deleted here. Rollback: code before this change lists from the blob only, so records written after this
+// deploy are served at /mould/<id> but not in the list until the blob is updated by hand (never needed if this stays).
+const MOULD_KEY_PREFIX = "mould:";
+const MOULD_INDEX_KEY = "mould:index";   // the old blob, read only
+const MOULD_INDEX_MAX = 500;
+const MOULD_LINE_METADATA_MAX = 1000;    // KV metadata is capped at 1024 bytes serialized
+function mouldIndexLine(rec) {
+  if (!rec || typeof rec !== "object" || typeof rec.id !== "string") return null;
+  return { id: rec.id, recorded_at: rec.recorded_at, class: rec.class,
+    searched: Array.isArray(rec.searched) ? rec.searched.length : 0, found: Array.isArray(rec.found) ? rec.found.length : 0,
+    repro: Array.isArray(rec.reproduce) ? rec.reproduce.length : 0,
+    by: rec.submission ? (rec.submission.by || null) : null, via: rec.submission ? (rec.submission.via || "operator") : "operator",
+    record_sha256: rec.record_sha256 };
+}
+// The old blob's lines, in the blob's order. Throws when storage throws.
+async function mouldIndexBlob(env) {
+  const idx = await env.HS_VERIFY_KV.get(MOULD_INDEX_KEY, "json");
+  return Array.isArray(idx) ? idx.filter((l) => l && typeof l.id === "string") : [];
+}
+// Every record id in storage, with its line from metadata when it rides there (null when it must be fetched).
+// Throws when storage throws.
+async function mouldRecordKeys(env) {
+  const out = [];
+  let cursor;
+  for (let guard = 0; guard < 50; guard++) {
+    const r = await env.HS_VERIFY_KV.list({ prefix: MOULD_KEY_PREFIX, cursor, limit: 1000 });
+    for (const k of (r && Array.isArray(r.keys)) ? r.keys : []) {
+      if (k.name === MOULD_INDEX_KEY) continue;
+      const id = k.name.slice(MOULD_KEY_PREFIX.length);
+      if (!id) continue;
+      const md = k.metadata;
+      out.push({ id, line: (md && typeof md.id === "string" && md.id === id && typeof md.record_sha256 === "string") ? md : null });
+    }
+    if (!r || r.list_complete || !r.cursor) break;
+    cursor = r.cursor;
+  }
+  return out;
+}
+// The list GET /mould serves: the old blob overlaid by the per-key records, newest first, at most MOULD_INDEX_MAX.
+// Throws when storage throws (the caller answers 503; a failed read is not an empty ledger).
+async function mouldIndex(env) {
+  const blob = await mouldIndexBlob(env);
+  const keys = await mouldRecordKeys(env);
+  const byId = new Map();
+  blob.forEach((l, i) => { if (!byId.has(l.id)) byId.set(l.id, { line: l, blob_pos: i }); });
+  for (const k of keys) {
+    if (byId.has(k.id)) continue;
+    let line = k.line;
+    if (!line) line = mouldIndexLine(await env.HS_VERIFY_KV.get(MOULD_KEY_PREFIX + k.id, "json"));
+    if (line) byId.set(k.id, { line, blob_pos: null });
+  }
+  const all = [...byId.values()];
+  // newest first, the order the blob kept (it was built by unshift at write time); ties fall back to the blob's own
+  // position, then the id, so the order is stable between two reads.
+  all.sort((a, b) => {
+    const x = String(a.line.recorded_at || ""), y = String(b.line.recorded_at || "");
+    if (x !== y) return x < y ? 1 : -1;
+    if (a.blob_pos !== null && b.blob_pos !== null) return a.blob_pos - b.blob_pos;
+    if (a.blob_pos !== null) return -1;
+    if (b.blob_pos !== null) return 1;
+    return a.line.id < b.line.id ? -1 : a.line.id > b.line.id ? 1 : 0;
+  });
+  return all.slice(0, MOULD_INDEX_MAX).map((x) => x.line);
+}
+const MOULD_READ_FAILED = { error: "mould_read_failed", read_failed: true, means: "The mould ledger could not be read (storage error). This is a read failure, NOT a statement that nothing is recorded, and nothing was written. Try again." };
+
 // 記録の作成そのもの。運営経路と Issue 経路の両方がここを通る。
 // 二つの入口が別々に記録を組み立てると、いつか片方だけ仕様が変わる。それも鋳型。
 async function mouldWrite(env, b) {
   const t = (v, n) => (v == null ? "" : String(v)).slice(0, n);
   const cls = t(b.class, 400);
   if (!cls) return { status: 400, body: { error: "class is required", usage: MOULD_USAGE } };
-  const idx = (await env.HS_VERIFY_KV.get("mould:index", "json")) || [];
-  const newId = t(b.id, 60) || ("mould-" + String(idx.length + 1).padStart(4, "0"));
-  if (await env.HS_VERIFY_KV.get("mould:" + newId)) {
+  let newId = t(b.id, 60);
+  if (!newId) {
+    // The operator's auto id counts the records (blob and per-key, as the list does), not the blob alone.
+    let count;
+    try { count = (await mouldIndex(env)).length; } catch (_e) { return { status: 503, body: MOULD_READ_FAILED }; }
+    newId = "mould-" + String(count + 1).padStart(4, "0");
+  }
+  // 2026-10-13 (G2). The append only check reads the record key itself, never the list, and a failed read is a
+  // failure (503), not "absent": a stale or failed read here used to let a record be rewritten.
+  let existing;
+  try { existing = await env.HS_VERIFY_KV.get(MOULD_KEY_PREFIX + newId); } catch (_e) { return { status: 503, body: { ...MOULD_READ_FAILED, id: newId } }; }
+  if (existing) {
     return { status: 409, body: { error: "already_recorded", id: newId, means: "This ledger is append only. A record is never rewritten." } };
   }
   const searched = (Array.isArray(b.searched) ? b.searched : []).map((x) => t(x, 300)).filter(Boolean).slice(0, 40);
@@ -1181,9 +1313,12 @@ async function mouldWrite(env, b) {
   };
   rec.record_sha256 = await sha256hex(JSON.stringify(rec));
   rec.recompute_note = RECOMPUTE_NOTE;
-  await env.HS_VERIFY_KV.put("mould:" + newId, JSON.stringify(rec));
-  idx.unshift({ id: newId, recorded_at: rec.recorded_at, class: rec.class, searched: searched.length, found: found.length, repro: reproduce.length, by: subBy, via: subVia, record_sha256: rec.record_sha256 });
-  await env.HS_VERIFY_KV.put("mould:index", JSON.stringify(idx.slice(0, 500)));
+  // 2026-10-13 (G2). The record key is the only write. Its list line rides in the metadata when it fits; the old blob
+  // mould:index is not touched (mouldIndex overlays it read only).
+  let md = mouldIndexLine(rec);
+  if (new TextEncoder().encode(JSON.stringify(md)).length > MOULD_LINE_METADATA_MAX) md = { id: newId, big: true };
+  try { await env.HS_VERIFY_KV.put(MOULD_KEY_PREFIX + newId, JSON.stringify(rec), { metadata: md }); }
+  catch (_e) { return { status: 503, body: { error: "mould_write_failed", id: newId, means: "The record could not be written (storage error). Nothing was recorded. Try again." } }; }
   return { status: 201, body: rec };
 }
 
@@ -1228,7 +1363,367 @@ const PROBE_UA = "HORIZON-SHIELD-verify-gate/0.2 (+https://gate.horizonshield.de
 const OWN_ZONE = "horizonshield.dev";
 const GATE_HOST = "gate.horizonshield.dev"; // patch52: 自己参照かどうかの判定に使う
 let GATE_ENV = null;       // 入口で env を差す。値は毎回同一なので競合しない
-let GATE_CONTEXT = "none"; // "http" | "cron"。patch52: 中継の要否は文脈だけでなく「相手が自分か」で決まる
+// 0.4.22. 文脈 ("http" | "cron") は module の変わる値 (旧 GATE_CONTEXT) をやめ、測る呼びごとに渡す (下の pc)。
+// 旧形では、1 つの process が HTTP と cron を同時に受けると、掃引の途中で HTTP の入口が GATE_CONTEXT を "http" に書き換え、
+// 掃引の記録の probed_via が "(http context)" になり得た。Workers の isolate でも、Azure Functions の 1 process でも起こる。
+// patch52: 中継の要否は文脈だけでなく「相手が自分か」で決まる。
+// pc = { via: "http" | "cron", budget: null | { used } }。budget は掃引の間だけ持つ (旧 sweepBudget)。
+const HTTP_PROBE = Object.freeze({ via: "http", budget: null });
+
+// 0.4.23. 公開の origin とどこで測ったか。既定は Cloudflare の扉そのもの。
+// 写し (Azure Functions など) は env の GATE_PUBLIC_ORIGIN と GATE_PLATFORM で自分の値を名乗る。
+// 値は判定のバイト (measured_from) に入るので、形の合わない値は黙って使わず既定に落とす (既定に落ちた事は試験で縛る)。
+const DEFAULT_PUBLIC_ORIGIN = "https://" + GATE_HOST;
+const DEFAULT_PLATFORM = "cloudflare";
+function gateOrigin() {
+  const v = GATE_ENV && GATE_ENV.GATE_PUBLIC_ORIGIN;
+  if (typeof v !== "string" || !v) return DEFAULT_PUBLIC_ORIGIN;
+  try {
+    const u = new URL(v);
+    if (u.protocol !== "https:" || u.username || u.password || (u.pathname !== "/" && u.pathname !== "") || u.search || u.hash) return DEFAULT_PUBLIC_ORIGIN;
+    return u.origin;
+  } catch (_e) { return DEFAULT_PUBLIC_ORIGIN; }
+}
+function gatePlatform() {
+  const v = GATE_ENV && GATE_ENV.GATE_PLATFORM;
+  return (typeof v === "string" && /^[a-z][a-z0-9-]{0,31}$/.test(v)) ? v : DEFAULT_PLATFORM;
+}
+// 窓の塩の commitment の witness.vantage。0.4.0 からの "cloudflare-worker" は既定のまま変えない。
+function gateVantageLabel() {
+  const p = gatePlatform();
+  return p === "cloudflare" ? "cloudflare-worker" : (p === "azure" ? "azure-functions" : p);
+}
+function measuredFrom() {
+  return { platform: gatePlatform(), origin: gateOrigin() };
+}
+// 0.4.23. 自前の行 (DEFAULT_WATCHLIST と watch:endpoints) を測るか。写しは OWN_ROWS=off で外す。
+// 無いか "on" の時だけ測る。打ち間違いを含め、それ以外の値は外す側に倒す (写しが自前の行を測るより安全)。
+function ownRowsOn(env) {
+  const v = env && env.OWN_ROWS;
+  return v === undefined || v === null || v === "" || String(v).toLowerCase() === "on";
+}
+
+// 0.4.23. 出す path を絞る。写し (GATE_PATHS=replica) は、行ごとの記録と履歴、運営の掃引と登録、行を 1 本読む口だけを出す。
+// 無いか "all" の時だけ全部を出す (Cloudflare の扉の既定)。打ち間違いを含め、それ以外の値は絞る側に倒す。
+// /nenrin/window は、写しが台帳に出す塩の commitment の base がここを指し、窓が閉じた後の塩もここで配るので出す。
+// POST /watch は、扉では誰でも無料の行を足せる口だが、写しでは運営の鍵 (x-sweep-token が SWEEP_TOKEN) が要る。
+const REPLICA_ROUTES = [
+  { method: "GET", path: "/health" },
+  { method: "GET", prefix: "/record/" },
+  { method: "GET", path: "/history" },
+  { method: "GET", path: "/nenrin/window" },
+  { method: "GET", re: /^\/nenrin\/window\/w\d+$/ },
+  { method: "GET", path: "/register/lookup" },
+  // 0.4.23. 写しの /register は Marketplace の客の行 (source marketplace) だけを返す。扉はこれを読み、記録を確かめてから載せる。
+  { method: "GET", path: "/register" },
+  { method: "GET", path: "/is-verified" },
+  { method: "GET", path: "/watch" },
+  { method: "POST", path: "/watch", operator: true },
+  { method: "DELETE", path: "/watch" },
+  { method: "POST", path: "/register/quarantine" },
+  { method: "POST", path: "/sweep" },
+  { method: "GET", path: "/sweep/last" },
+  { method: "GET", path: "/sweep/day" }
+];
+function pathsLimited(env) {
+  const v = env && env.GATE_PATHS;
+  return !(v === undefined || v === null || v === "" || String(v).toLowerCase() === "all");
+}
+function replicaRouteLabel(r) {
+  return r.method + " " + (r.path || (r.prefix ? r.prefix + "<record_sha256>" : "/nenrin/window/w<n>"));
+}
+function replicaRoute(method, path) {
+  return REPLICA_ROUTES.find((r) => r.method === method &&
+    (r.path ? r.path === path : (r.prefix ? path.startsWith(r.prefix) : r.re.test(path)))) || null;
+}
+
+// ---- 0.4.23 (2026-11-05): Marketplace の客の行を写しが測り、扉が確かめて載せる ----
+// 振り分けの正本は hs-ms-marketplace の GET /admin/daily (毎日測ると約束した endpoint の一覧)。写しは掃引の初めにそれを読み、
+// 自分の登録簿の行 (source marketplace、有料) に写す。一覧から外れた行は消さずに印 (marketplace_unlisted) を付け、測らない。
+// 扉は写しの /register を一覧として信じない。行ごとに写しの /record/<sha> を取って SHA-256 を計算し直し、合った物だけを載せる。
+const MARKETPLACE_SOURCE = "marketplace";
+const ROUTE_FETCH_TIMEOUT_MS = 10000;
+const ROUTE_SYNC_MAX = 500;                 // 一覧の行の上限 (REGISTRY_MAX と同じ)。超えたら何も変えない
+const REPLICA_IMPORT_KEY = "replica:import";
+const REPLICA_IMPORT_SCHEMA = "hs-replica-import-v1";
+const REPLICA_IMPORT_MAX_ROWS = 500;
+const REPLICA_RECORD_FETCH_MAX = 60;        // 1 回の掃引で取る記録の数。同じ sha を同じ UTC 日に確かめた行は取り直さない
+const REPLICA_RECORD_MAX_BYTES = 1024 * 1024;
+const REPLICA_FRESH_MS = 48 * 3600 * 1000;  // 写しが測ってからこの時間の内なら、扉は同じ endpoint を測らない
+const HEX64_RE = /^[0-9a-f]{64}$/;
+const REPLICA_CHECKS = [
+  "SHA-256 of the bytes served at record_url equals the sha in the path",
+  "measured_from in those bytes names the replica's platform and origin",
+  "endpoint, status and checked_at in those bytes are the ones the replica's register lists"
+];
+
+function httpsUrlOrNull(v, originOnly) {
+  if (typeof v !== "string" || !v) return null;
+  try {
+    const u = new URL(v);
+    if (u.protocol !== "https:" || u.username || u.password || u.hash) return null;
+    if (originOnly) return (u.pathname === "/" || u.pathname === "") && !u.search ? u.origin : null;
+    return u.href;
+  } catch (_e) { return null; }
+}
+function endpointShapeOk(ep) {
+  return typeof ep === "string" && ep.length <= 2048 && /^https:\/\/[^\s]+$/.test(ep) && !!httpsUrlOrNull(ep, false);
+}
+// 一覧を読むのは URL と鍵の両方がある時だけ。写し (GATE_PATHS=replica) も扉も同じ一覧を読む。
+// 扉が読むのは、写しが長く止まった時に客の endpoint を扉が測れるようにするため。扉の行は普段は写しに任せ (excused measured_by_replica)、
+// 写しの記録が 48 時間を超えて無い、合わない、古い時に扉が測る。扉の行は有料の席 (paidCapacity) を食う。席の無い行は足さない (refused)。
+function routeSyncOn(env) {
+  return !!httpsUrlOrNull(env && env.MARKETPLACE_DAILY_URL, false) && !!(env && env.MARKETPLACE_DAILY_TOKEN);
+}
+// 扉の側: 写しを読むのは GATE_PATHS が絞られていない (扉の役) 時で、REPLICA_ORIGIN がある時だけ。
+function replicaOrigin(env) { return pathsLimited(env) ? null : httpsUrlOrNull(env && env.REPLICA_ORIGIN, true); }
+function replicaPlatform(env) {
+  const v = env && env.REPLICA_PLATFORM;
+  return (typeof v === "string" && /^[a-z][a-z0-9-]{0,31}$/.test(v)) ? v : "azure";
+}
+async function sha256hexBytes(u8) {
+  const buf = await crypto.subtle.digest("SHA-256", u8);
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function readBodyCapped(res, max) {
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.length > max) throw new Error("body over " + max + " bytes");
+  return buf;
+}
+
+// 写しと扉の両方。一覧を読み、行を足し、外れた行に印を付ける。一覧が読めない、形が違う、登録簿が読めない時は 1 行も変えない
+// (読めなかった一覧を空の一覧として扱うと、全部の客の行に印が付く)。鍵の値は記録にも答えにも書かない。
+// 扉の役の違い: (1) source の無い行 (運営か誰かが POST /watch で足した行) は書き換えない (kept_rows)。扉の行の層と履歴は扉の物のまま。
+// (2) 席は自前の行 (self) も数えて決める (POST /watch の 409 と同じ式)。
+async function syncMarketplaceRows(env, pc, nowIso) {
+  const gateRole = !pathsLimited(env);
+  const src = httpsUrlOrNull(env.MARKETPLACE_DAILY_URL, false);
+  const shown = (() => { try { const u = new URL(src); return u.origin + u.pathname; } catch (_e) { return null; } })();
+  const out = { source: shown, at: nowIso, role: gateRole ? "gate" : "replica", ok: false, listed: 0, added: [], relisted: [], unlisted: [], unchanged: 0, refused: [], write_failed: [], ...(gateRole ? { kept_rows: [] } : {}) };
+  const stop = (reason) => { out.reason = reason; out.note = "Nothing on the register was changed in this run; rows keep what the last readable list said."; return out; };
+  let body;
+  try {
+    const res = await withTimeout(countingFetch(src, { method: "GET", headers: { authorization: "Bearer " + env.MARKETPLACE_DAILY_TOKEN, accept: "application/json" }, redirect: "manual" }, pc), ROUTE_FETCH_TIMEOUT_MS);
+    if (res.status !== 200) return stop("the daily list answered HTTP " + res.status);
+    body = JSON.parse(new TextDecoder().decode(await readBodyCapped(res, REPLICA_RECORD_MAX_BYTES)));
+  } catch (e) { return stop("the daily list could not be read: " + String((e && e.message) || e).slice(0, 160)); }
+  if (!body || !Array.isArray(body.daily)) return stop("the daily list has no daily array");
+  if (body.daily.length > ROUTE_SYNC_MAX) return stop("the daily list has " + body.daily.length + " entries, over " + ROUTE_SYNC_MAX);
+  const want = new Set();
+  for (const d of body.daily) {
+    const ep = d && d.endpoint;
+    if (endpointShapeOk(ep)) want.add(ep);
+    else out.refused.push({ endpoint: typeof ep === "string" ? ep.slice(0, 200) : null, reason: "not an https endpoint" });
+  }
+  out.listed = want.size;
+  const reg = await readRegistryForWrite(env);
+  if (!reg) return stop("the register could not be read (storage error)");
+  const live = (r) => r && r.tier === "paid" && !r.marketplace_unlisted;
+  let paidRows = Object.keys(reg).filter((ep) => live(reg[ep])).length;
+  const freeRows = Object.keys(reg).filter((ep) => reg[ep] && reg[ep].tier !== "paid").length;
+  let selfRows = 0;
+  if (gateRole) {
+    const wl = await watchlist(env, reg, true);
+    if (!wl) return stop("the gate's own rows could not be read (storage error)");
+    selfRows = wl.filter((w) => w.tier === "self").length;
+  }
+  const cap = paidCapacity(env, selfRows, freeRows);
+  const write = async (ep, row, bucket) => {
+    if (await writeRegistryRow(env, ep, row)) { if (bucket) bucket.push(ep); } else out.write_failed.push(ep);
+  };
+  for (const ep of want) {
+    const prev = reg[ep] || null;
+    if (prev && prev.source === MARKETPLACE_SOURCE && prev.tier === "paid" && !prev.marketplace_unlisted) { out.unchanged++; continue; }
+    if (gateRole && prev && prev.source !== MARKETPLACE_SOURCE) { out.kept_rows.push(ep); continue; }
+    if (!live(prev) && paidRows + 1 > cap.capacity) { out.refused.push({ endpoint: ep, reason: "paid_capacity_full (" + cap.capacity + " paid rows a day)" }); continue; }
+    if (!prev) {
+      await write(ep, { tier: "paid", webhook: null, added_at: nowIso, requested_by: "operator", owner_file_at_request: "unread", source: MARKETPLACE_SOURCE, marketplace_listed_at: nowIso }, out.added);
+    } else {
+      const row = { ...prev, tier: "paid", source: MARKETPLACE_SOURCE };
+      const was = row.marketplace_unlisted;
+      delete row.marketplace_unlisted;
+      if (was) row.marketplace_relisted_at = nowIso; else row.marketplace_listed_at = row.marketplace_listed_at || nowIso;
+      await write(ep, row, was ? out.relisted : out.added);
+    }
+    if (!live(prev)) paidRows++;
+  }
+  for (const ep of Object.keys(reg)) {
+    const row = reg[ep];
+    if (!row || row.source !== MARKETPLACE_SOURCE || row.marketplace_unlisted || want.has(ep)) continue;
+    await write(ep, { ...row, marketplace_unlisted: { at: nowIso, note: "no longer on the Microsoft Marketplace daily list; not measured on this origin while off it. The row and its history are kept." } }, out.unlisted);
+  }
+  out.ok = true;
+  return out;
+}
+
+// 扉の側。写しの記録 1 本を確かめる。recomputes: true (合った) / false (合わない、または写しが一覧に載せた記録を配らない) /
+// null (網や写しの故障で確かめられなかった。次の回にもう一度)。
+async function checkReplicaRecord(origin, platform, endpoint, claimed, pc, nowIso) {
+  const url = origin + "/record/" + claimed.record_sha256;
+  const no = (reason) => ({ recomputes: false, reason, checked_at: nowIso });
+  const unknown = (reason) => ({ recomputes: null, reason, checked_at: nowIso });
+  let res, bytes;
+  try { res = await withTimeout(countingFetch(url, { method: "GET", redirect: "manual" }, pc), ROUTE_FETCH_TIMEOUT_MS); }
+  catch (e) { return unknown("the replica did not answer for the record: " + String((e && e.message) || e).slice(0, 120)); }
+  if (res.status === 404) return no("the replica lists this record on its register but does not serve its bytes (404)");
+  if (res.status !== 200) return unknown("the replica answered HTTP " + res.status + " for the record");
+  try { bytes = await readBodyCapped(res, REPLICA_RECORD_MAX_BYTES); } catch (e) { return no("the record body could not be read whole: " + String((e && e.message) || e).slice(0, 120)); }
+  const got = await sha256hexBytes(bytes);
+  if (got !== claimed.record_sha256) return no("SHA-256 of the served bytes is " + got + ", not the sha in the path");
+  let rec;
+  try { rec = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); } catch (_e) { return no("the bytes hash to the sha but are not a JSON record"); }
+  if (!rec || typeof rec !== "object") return no("the bytes hash to the sha but are not a JSON record");
+  const mf = rec.measured_from;
+  if (!mf || mf.platform !== platform || mf.origin !== origin) return no("measured_from in the record is " + JSON.stringify(mf || null).slice(0, 160) + ", not {platform: " + platform + ", origin: " + origin + "}");
+  if (rec.endpoint !== endpoint) return no("the record is about " + String(rec.endpoint).slice(0, 200) + ", not this endpoint");
+  if (rec.status !== claimed.status || rec.checked_at !== claimed.at) return no("the replica's register says " + claimed.status + " at " + claimed.at + ", the record says " + rec.status + " at " + rec.checked_at);
+  return {
+    recomputes: true, reason: null, checked_at: nowIso,
+    latest: {
+      at: rec.checked_at, status: rec.status, record_sha256: claimed.record_sha256, record_url: url,
+      consent_source: rec.consent_source || null,
+      establishes: Array.isArray(rec.establishes) ? rec.establishes : null,
+      does_not_establish: Array.isArray(rec.does_not_establish) ? rec.does_not_establish : null
+    }
+  };
+}
+
+// 扉の側。写しの /register を読み、行ごとに記録を確かめ、replica:import の 1 鍵に置く (書くのは掃引の lease の内側だけ)。
+// 写しが答えない回は、前の回の行をそのまま残し、last_attempt にそう書く。前の回が読めない時は何も書かない。
+// 返すのは { summary (掃引の記録に載せる), state (この回に置いた中身。読めなかった時は null) }。
+async function importReplicaRows(env, pc, nowMs) {
+  const origin = replicaOrigin(env), platform = replicaPlatform(env);
+  const nowIso = new Date(nowMs).toISOString();
+  let prev = null;
+  try { prev = await env.HS_VERIFY_KV.get(REPLICA_IMPORT_KEY, "json"); }
+  catch (_e) { return { summary: { ok: false, origin, at: nowIso, reason: "the previous import could not be read (storage error); nothing was written" }, state: null }; }
+  if (prev && prev.origin !== origin) prev = null;   // REPLICA_ORIGIN を替えた時は前の行を持ち越さない
+  const save = async (state) => { try { await env.HS_VERIFY_KV.put(REPLICA_IMPORT_KEY, JSON.stringify(state)); return true; } catch (_e) { return false; } };
+  let body;
+  try {
+    const res = await withTimeout(countingFetch(origin + "/register", { method: "GET", headers: { accept: "application/json" }, redirect: "manual" }, pc), ROUTE_FETCH_TIMEOUT_MS);
+    if (res.status !== 200) throw new Error("HTTP " + res.status);
+    body = JSON.parse(new TextDecoder().decode(await readBodyCapped(res, 8 * REPLICA_RECORD_MAX_BYTES)));
+    if (!body || !Array.isArray(body.rows)) throw new Error("no rows array");
+  } catch (e) {
+    const reason = "the replica's register did not answer: " + String((e && e.message) || e).slice(0, 160);
+    const state = prev ? { ...prev, last_attempt: { at: nowIso, ok: false, reason } }
+      : { schema: REPLICA_IMPORT_SCHEMA, origin, platform, imported_at: null, last_ok_at: null, rows: [], unlisted: [], last_attempt: { at: nowIso, ok: false, reason } };
+    const written = await save(state);
+    return { summary: { ok: false, origin, at: nowIso, reason, kept_rows_from: prev ? prev.last_ok_at : null, written }, state };
+  }
+  const prevBy = new Map(((prev && prev.rows) || []).map((r) => [r.endpoint, r]));
+  const rows = [];
+  let fetched = 0, skippedShape = 0;
+  const seen = new Set();
+  for (const r of body.rows.slice(0, REPLICA_IMPORT_MAX_ROWS)) {
+    const ep = r && r.endpoint;
+    if (!endpointShapeOk(ep) || seen.has(ep)) { skippedShape++; continue; }
+    seen.add(ep);
+    const lt = r.latest && typeof r.latest === "object" ? r.latest : null;
+    const sha = lt && typeof lt.record_sha256 === "string" && HEX64_RE.test(lt.record_sha256) ? lt.record_sha256 : null;
+    const claimed = { record_sha256: sha, status: lt ? (lt.status || null) : null, at: lt ? (lt.at || null) : null };
+    const p = prevBy.get(ep);
+    let check, latest = null;
+    if (!sha) check = { recomputes: null, reason: lt ? "the replica's register gives no usable record sha for this row" : "the replica has not measured this endpoint yet", checked_at: nowIso };
+    // 同じ sha を同じ UTC 日に確かめた物は取り直さない (4 回の掃引で 4 回取らない)。日が替われば取り直し、写しが同じバイトを配り続けているかを見る。
+    else if (p && p.check && p.check.recomputes === true && p.latest && p.latest.record_sha256 === sha && String(p.check.checked_at || "").slice(0, 10) === nowIso.slice(0, 10)) { check = p.check; latest = p.latest; }
+    else if (fetched >= REPLICA_RECORD_FETCH_MAX) {
+      check = p && p.check ? { ...p.check, pending: "a newer record " + sha + " is listed and is checked on the next run" } : { recomputes: null, reason: "not checked in this run (over " + REPLICA_RECORD_FETCH_MAX + " records per run); checked on the next run", checked_at: nowIso };
+      latest = p && p.check && p.check.recomputes === true ? p.latest : null;
+    } else {
+      fetched++;
+      const c = await checkReplicaRecord(origin, platform, ep, claimed, pc, nowIso);
+      latest = c.latest || null;
+      check = { recomputes: c.recomputes, reason: c.reason, checked_at: c.checked_at };
+    }
+    rows.push({ endpoint: ep, claimed, check, latest, measurements_claimed: Number.isInteger(r.measurements) ? r.measurements : null, history_url: origin + "/history?endpoint=" + encodeURIComponent(ep) });
+  }
+  const unlisted = (Array.isArray(body.unlisted) ? body.unlisted : []).filter((u) => u && endpointShapeOk(u.endpoint)).slice(0, REPLICA_IMPORT_MAX_ROWS)
+    .map((u) => ({ endpoint: u.endpoint, since: typeof u.since === "string" ? u.since.slice(0, 40) : null }));
+  const state = { schema: REPLICA_IMPORT_SCHEMA, origin, platform, imported_at: nowIso, last_ok_at: nowIso, rows, unlisted, last_attempt: { at: nowIso, ok: true } };
+  const written = await save(state);
+  return { state, summary: {
+    ok: true, origin, at: nowIso, rows: rows.length, records_fetched: fetched, rows_with_bad_shape: skippedShape, written,
+    recomputes: rows.filter((x) => x.check.recomputes === true).length,
+    does_not_recompute: rows.filter((x) => x.check.recomputes === false).map((x) => ({ endpoint: x.endpoint, reason: x.check.reason })),
+    not_checked: rows.filter((x) => x.check.recomputes === null).length,
+    unlisted: unlisted.length
+  } };
+}
+
+// 扉の掃引が測らない endpoint: 写しの一覧が 48 時間以内に読めて、その行の記録を扉が確かめられ、記録が 48 時間以内の物。
+// それ以外 (写しが答えない、記録が合わない、古い) は扉が自分の行として今までどおり測る。
+function replicaCoverage(state, nowMs) {
+  const out = new Map();
+  if (!state || !state.last_ok_at || !(nowMs - Date.parse(state.last_ok_at) <= REPLICA_FRESH_MS)) return out;
+  for (const r of state.rows || []) {
+    if (!r || !r.check || r.check.recomputes !== true || !r.latest) continue;
+    if (!(nowMs - Date.parse(r.latest.at) <= REPLICA_FRESH_MS)) continue;
+    out.set(r.endpoint, r.latest);
+  }
+  return out;
+}
+
+// 扉の公開の登録簿の行に付ける欄。
+function replicaBlock(r, state, nowMs) {
+  const stale = !state.last_ok_at || !(nowMs - Date.parse(state.last_ok_at) <= REPLICA_FRESH_MS);
+  const base = {
+    measured_by: "replica", origin: state.origin, platform: state.platform,
+    checked_by_this_gate_at: (r.check && r.check.checked_at) || null,
+    ...(stale ? { stale: true, stale_note: "The replica's register has not been read since " + (state.last_ok_at || "never") + "; this is the last check that could be made." } : {})
+  };
+  const c = r.check || {};
+  if (c.recomputes === true && r.latest) {
+    return { ...base, recomputes: true, record_url: r.latest.record_url, note: "measured by the replica, record: " + r.latest.record_url, checks: REPLICA_CHECKS,
+      ...(c.pending ? { pending: c.pending } : {}) };
+  }
+  if (c.recomputes === false) {
+    return { ...base, recomputes: false, note: "replica record does not recompute", reason: c.reason || null, claimed_record_sha256: (r.claimed && r.claimed.record_sha256) || null,
+      effect: "No link to the replica's record is given for this row, and the gate measures the endpoint itself if it has its own row for it." };
+  }
+  return { ...base, recomputes: null, note: c.reason || "not checked yet" };
+}
+
+// 扉の /register に写しの行を足す。読めない時は 503 にせず、そう書いて扉の行だけを返す (扉の行は読めているので)。
+async function mergeReplicaRows(env, rows, nowMs) {
+  let state = null;
+  try { state = await env.HS_VERIFY_KV.get(REPLICA_IMPORT_KEY, "json"); }
+  catch (_e) { return { origin: replicaOrigin(env), read_failed: true, note: "The gate's copy of the replica's rows could not be read (storage error). This is a read failure, NOT a statement that the replica has no rows. Try again." }; }
+  if (!state || state.origin !== replicaOrigin(env)) {
+    return { origin: replicaOrigin(env), imported_at: null, rows: 0, note: "The replica's register has not been read yet. Its rows appear here after the next sweep." };
+  }
+  const byEp = new Map(rows.map((r) => [r.endpoint, r]));
+  for (const r of state.rows || []) {
+    const block = replicaBlock(r, state, nowMs);
+    const own = byEp.get(r.endpoint);
+    if (own) { own.replica = block; continue; }
+    const latest = block.recomputes === true ? r.latest : null;
+    const row = {
+      endpoint: r.endpoint, tier: "paid", cadence: "daily", measured_by: "replica",
+      measurements: null, measurements_on_replica: r.measurements_claimed, first_at: null, latest,
+      history_url: r.history_url, requested_by: "operator",
+      tool_call_consent: !!(latest && latest.consent_source === "well_known"),
+      replica: block
+    };
+    if (!row.tool_call_consent) {
+      row.why_not_verified = "No owner consent for tool calls is on record, so determinism is not measured and this row cannot reach verified. That is not a failure, it is an unmeasured condition. " +
+        "To consent, publish " + CONSENT_WELL_KNOWN_PATH + " on the origin with {\"allow_tool_call\": true}; the next scheduled measurement reads it and records where it read it (0.2.4).";
+    }
+    rows.push(row);
+    byEp.set(r.endpoint, row);
+  }
+  const la = state.last_attempt || null;
+  return {
+    origin: state.origin, platform: state.platform, imported_at: state.imported_at, last_ok_at: state.last_ok_at,
+    last_attempt: la, rows: (state.rows || []).length,
+    recomputes: (state.rows || []).filter((r) => r.check && r.check.recomputes === true).length,
+    does_not_recompute: (state.rows || []).filter((r) => r.check && r.check.recomputes === false).length,
+    unlisted: state.unlisted || [],
+    note: "Rows measured by the replica are listed with replica.record_url only when this gate fetched the record from the replica and its SHA-256, measured_from, endpoint, status and time matched. A row that did not is listed with replica.note \"replica record does not recompute\" and the reason." +
+      (la && la.ok === false ? " The last read of the replica's register failed (" + la.reason + "); the rows are from the read at " + (state.last_ok_at || "never") + "." : "")
+  };
+}
 // 2026-08-19 patch53. patch52 がこの行から消してしまった実測を書き戻す。
 //   旧: 「★中継は http 文脈のみ。cron→workers.dev は塞がっている(実測)」
 // 消したのは誤りだった。79行目の古い記述は残して訂正を積んだのに、ここだけ消していた。
@@ -1271,16 +1766,16 @@ function relayConfigured() {
 // cron 文脈: 自ゾーンの別ワーカーへは直接届く(2026-08-18T18:00Z の巡回で5本を実測)。
 //            届かないのは自分自身への subrequest だけ(同じ巡回で gate だけ http 522)。
 // だから条件は「自ゾーンか」ではなく「自分自身か」で分ける。
-function useRelay(u) {
+function useRelay(u, pc) {
   if (!relayConfigured()) return false;
   if (!isOwnZone(u)) return false;
-  return GATE_CONTEXT === "http" || isSelf(u);
+  return (pc || HTTP_PROBE).via === "http" || isSelf(u);
 }
 
-function probeVia(endpoint) {
-  return useRelay(endpoint)
+function probeVia(endpoint, pc) {
+  return useRelay(endpoint, pc)
     ? "relay (hs-verify-relay, a separate worker outside this zone path; the whole probe traverses the public edge, because a Worker invoked over HTTP cannot reach its own zone directly. Measured 2026-08-14/15)"
-    : "direct from the gate worker (" + GATE_CONTEXT + " context)";
+    : "direct from the gate worker (" + (pc || HTTP_PROBE).via + " context)";
 }
 
 // デプロイ時に deploy_gate.sh が --var GATE_COMMIT:<sha> で注入する。
@@ -1302,17 +1797,16 @@ function gateCommit() {
 // 0.4.0 の commitment(+2)で、自前 8 行の日は 44 + 7 + 2 = 53 になっとった(MAX_PER_SWEEP の注記は init+list+card=5 で
 // 数えとって、tools/call ×2 と jwks を落としとった)。数えるのは掃引の間だけ、fetch を 1 回呼んだら 1。
 // 残りが 1 行分(SUBREQUEST_PER_ENDPOINT)を切ったら、その行は測らずに理由を書いて次回に回す(次回は least recently measured で先頭)。
-// 予算は env.SUBREQUEST_BUDGET で変えられる(Paid なら 1000)。既定は Free の 50。
-const SUBREQUEST_BUDGET_DEFAULT = 50;
-const SUBREQUEST_PER_ENDPOINT = 6;   // init + tools/list + card + jwks(署名付き card) + tools/call ×2。pagination や再試行で増える
-let sweepBudget = null;              // 掃引中だけ { used }。掃引外は null で何も数えん
-function countSubrequest() { if (sweepBudget) sweepBudget.used += 1; }
-async function countingFetch(u, init) { countSubrequest(); return fetch(u, init); }
+// 予算は env.SUBREQUEST_BUDGET で変えられる。既定の数 (SUBREQUEST_BUDGET_DEFAULT) は 0.4.21 から下の「掃引の席と予算」の一か所に置く。
+const SUBREQUEST_PER_ENDPOINT = 8;   // init + tools/list + card + jwks(署名付き card) + tools/call ×2。pagination や再試行で増える。0.4.24: notifications/initialized と session を閉じる DELETE の 2 本を足して 8
+// 0.4.22. 掃引の数は pc.budget に持つ (旧 module の sweepBudget)。掃引の外 (budget null) では何も数えない。
+function countSubrequest(pc) { if (pc && pc.budget) pc.budget.used += 1; }
+async function countingFetch(u, init, pc) { countSubrequest(pc); return fetch(u, init); }
 
-async function fetchSameOriginOnly(url, opts) {
+async function fetchSameOriginOnly(url, opts, pc) {
   let cur = url;
   for (let hop = 0; hop < 4; hop++) {
-    const res = await countingFetch(cur, { ...opts, redirect: "manual" });
+    const res = await countingFetch(cur, { ...opts, redirect: "manual" }, pc);
     if (res.status < 300 || res.status >= 400) return res;
     const loc = res.headers.get("location");
     if (!loc) return res;
@@ -1330,13 +1824,19 @@ async function fetchSameOriginOnly(url, opts) {
     // 307/308 はメソッドと本文を保つ。それ以外は GET に落ちる(fetch の既定と同じ)
     if (!(res.status === 307 || res.status === 308)) opts = { ...opts, method: "GET", body: undefined };
   }
-  return await countingFetch(cur, opts);
+  return await countingFetch(cur, opts, pc);
 }
 
-async function probeFetch(url, init) {
+async function probeFetch(url, init, pcIn) {
+  const pc = pcIn || HTTP_PROBE;
   const opts = init ? { ...init } : {};
   opts.headers = { ...(opts.headers || {}), "user-agent": PROBE_UA };
-  if (!useRelay(url)) {
+  // 0.4.21. 掃引が扉自身 (gate.horizonshield.dev) を測る時だけ、自分の掃引である印を付ける。受け手の /mcp はこれを見て /usage に数えない。
+  if (pc.budget && isSelf(url)) {
+    const mark = await ownSweepMark(GATE_ENV, Date.now());
+    if (mark) opts.headers[OWN_SWEEP_HEADER] = mark;
+  }
+  if (!useRelay(url, pc)) {
     // 2026-08-19 patch52. 中継が無い状態で自分自身を直接叩くと必ず http 522 になる。
     // 522 は gatewayish なので transport 扱いになり、公開の記録に reachable:false が載る。
     // それは相手についての主張であり、ここでの相手は自分自身で、
@@ -1345,7 +1845,7 @@ async function probeFetch(url, init) {
     if (isSelf(url)) {
       throw new Error("relay unavailable (self-probe has no relay path): gate-side failure, not a statement about the target");
     }
-    return await fetchSameOriginOnly(url, opts);
+    return await fetchSameOriginOnly(url, opts, pc);
   }
   // 2026-08-19 patch53. ここは patch52 の取りこぼし。
   // 中継が「返した」場合しか見ていなかった。fetch that throws は素通りして、
@@ -1365,7 +1865,7 @@ async function probeFetch(url, init) {
         headers: opts.headers,
         body: typeof opts.body === "string" ? opts.body : null
       })
-    });
+    }, pc);
   } catch (e) {
     throw new Error("relay unreachable (" + String((e && e.message) || e) + "): gate-side failure, not a statement about the target");
   }
@@ -1502,29 +2002,220 @@ function parseInfoOf(v) {
   return (v && typeof v === "object" && v[PARSE_INFO]) || { detectable: false, lost: [] };
 }
 
-async function rpcCall(endpoint, method, params) {
+// ---- 0.4.24 (2026-11-06): MCP の呼び方を Streamable HTTP (2025-03-26 以降) に合わせる ----
+// 0.4.22 までの呼び方は仕様に足りていなかった: Accept に application/json しか書かず (text/event-stream が無い)、
+// 答えを JSON としてだけ読み、initialize に protocolVersion しか渡さず、Mcp-Session-Id を持ち回らず、
+// notifications/initialized も MCP-Protocol-Version も送らなかった。仕様どおりの server の一部を「MCP endpoint が通らない」と
+// 書いていた (406、SSE を JSON と読めない、params の error、session が無い 400)。こちらの照らしで見つけた。
+// 判定の線は替えない: 仕様どおりに呼んで、なお 406、JSON でない、params の error が返るなら、今までどおり相手の不適合と書く。
+// 理由の文には、扉がどう呼んだか (Accept、出した版と合わせた版、session の有無) を足す。
+const MCP_ACCEPT = "application/json, text/event-stream";
+// 扉が initialize で話せる版。先頭が一番新しく、これを出す。server が返した版がこの中にあれば、以後はその版で呼ぶ。
+// 2026-07-28 (initialize の無い 1 回ずつの形) は話さない。扉は initialize から測るので、その版は出さない。
+const MCP_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+// SSE の答えを読む上限。量はこの byte 数、時間は 1 回の呼びの timeout (CONFIG.timeout_ms) と同じ。超えたら読み切れなかったと書く。
+const MCP_SSE_MAX_BYTES = 2097152;
+
+// 1 回の測定 (runCheck の 1 回) の間の呼びの状態。session の値そのものは記録に書かない (有無だけを書く)。
+function mcpClient(endpoint, pc) {
+  return {
+    endpoint: endpoint,
+    pc: pc,
+    nextId: 1,
+    offered: MCP_PROTOCOL_VERSIONS[0],
+    negotiated: null,
+    returned: null,
+    sessionId: null,
+    sessionNote: null,
+    initialized: null,
+    closed: null,
+    forms: [],
+    relay: useRelay(endpoint, pc)
+  };
+}
+
+function mcpHeaders(c) {
+  const h = { ...JSON_HEADERS, accept: MCP_ACCEPT };
+  if (c && c.sessionId) h["mcp-session-id"] = c.sessionId;
+  if (c && c.negotiated) h["mcp-protocol-version"] = c.negotiated;
+  return h;
+}
+
+// 理由の文に足す、扉がどう呼んだか。
+function mcpHowCalled(c) {
+  if (!c) return "";
+  return " [the gate called with Accept: " + MCP_ACCEPT + "; protocolVersion offered " + c.offered +
+    (c.returned === null ? "" : (c.negotiated ? ", " + c.negotiated + " in use" : ", the server returned " + JSON.stringify(String(c.returned).slice(0, 40)) + ", not a version the gate speaks, so no MCP-Protocol-Version header was sent")) +
+    "; " + (c.sessionId ? "Mcp-Session-Id carried" : (c.relay ? "no Mcp-Session-Id (the relay path returns no response headers but content-type)" : "no Mcp-Session-Id was issued")) + "]";
+}
+
+// 記録に書く、扉がどう呼んだか。値は閉じた形で、session の値は書かない。
+function mcpClientBlock(c) {
+  return {
+    since: "0.4.24",
+    accept: MCP_ACCEPT,
+    client_info: { name: "hs-verify-gate", version: CONFIG.version },
+    protocol_version_offered: c.offered,
+    protocol_version_returned: c.returned === null ? null : String(c.returned).slice(0, 40),
+    protocol_version_in_use: c.negotiated,
+    session: c.sessionId ? "carried" : (c.sessionNote || "none issued"),
+    initialized_notification: c.initialized,
+    session_closed: c.closed,
+    response_forms: c.forms.slice(0, 12)
+  };
+}
+
+function sseOver(c, id, what) {
+  const e = new Error("could not read to the end: the event stream exceeded the gate's " + what + " (" + MCP_SSE_MAX_BYTES + " bytes, " + CONFIG.timeout_ms + " ms) before a JSON-RPC response with id " + id + " arrived, so nothing was read as the answer");
+  e.answered = true;
+  return e;
+}
+
+// text/event-stream の答えから、要求の id に合う JSON-RPC の答え (result か error を持つ物) を取る。返すのはその data の文字列。
+// 通知 (id の無い物) と server からの要求は飛ばす。量と時間の上限を超えたら投げ、通ったとは書かない。
+async function readSseResponse(res, id, deadline, c) {
+  if (!res.body) {
+    const e = new Error("the server answered with text/event-stream and no body"); e.answered = true; throw e;
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "", bytes = 0, data = [], found = null;
+  const dispatch = () => {
+    if (!data.length) return;
+    const text = data.join("\n");
+    data = [];
+    let v;
+    try { v = JSON.parse(text); } catch (_e) { return; }
+    const hit = (m) => m && typeof m === "object" && !Array.isArray(m) && m.id !== undefined && m.id !== null && String(m.id) === String(id) && ("result" in m || "error" in m);
+    if (hit(v) || (Array.isArray(v) && v.some(hit))) found = text;
+  };
+  try {
+    while (found === null) {
+      const left = deadline - Date.now();
+      if (left <= 0) throw sseOver(c, id, "time limit");
+      let r;
+      try { r = await withTimeout(reader.read(), left); }
+      catch (e) {
+        if (String(e && e.message) === "timeout") throw sseOver(c, id, "time limit");
+        const e2 = new Error("the event stream broke off (" + String((e && e.message) || e).slice(0, 60) + ") before a JSON-RPC response with id " + id + " arrived"); e2.answered = true; throw e2;
+      }
+      if (r.done) { buf += dec.decode(); break; }
+      bytes += r.value.byteLength;
+      if (bytes > MCP_SSE_MAX_BYTES) throw sseOver(c, id, "size limit");
+      buf += dec.decode(r.value, { stream: true });
+      let m;
+      while (found === null && (m = /\r\n|\n|\r(?!$)/.exec(buf))) {
+        const line = buf.slice(0, m.index);
+        buf = buf.slice(m.index + m[0].length);
+        if (line === "") { dispatch(); continue; }
+        if (line[0] === ":") continue;
+        const k = line.indexOf(":");
+        const field = k < 0 ? line : line.slice(0, k);
+        let value = k < 0 ? "" : line.slice(k + 1);
+        if (value[0] === " ") value = value.slice(1);
+        if (field === "data") data.push(value);
+      }
+    }
+    if (found === null) {
+      // 流れが閉じた。最後の行が改行で終わっていなければ、それも 1 行として読む。
+      if (buf !== "") {
+        const line = buf.replace(/\r$/, "");
+        if (line.startsWith("data")) { const v = line.slice(line.indexOf(":") + 1); data.push(v[0] === " " ? v.slice(1) : v); }
+      }
+      dispatch();
+    }
+  } finally {
+    try { await reader.cancel(); } catch (_e) {}
+  }
+  if (found === null) {
+    const e = new Error("the event stream ended without a JSON-RPC response with id " + id); e.answered = true; throw e;
+  }
+  return found;
+}
+
+async function rpcCall(endpoint, method, params, pc, client) {
+  const c = client || mcpClient(endpoint, pc);
+  const id = c.nextId++;
+  const t0 = Date.now();
   const res = await withTimeout(probeFetch(endpoint, {
     method: "POST",
-    headers: JSON_HEADERS,
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: params || {} })
-  }), CONFIG.timeout_ms);
+    headers: mcpHeaders(c),
+    body: JSON.stringify({ jsonrpc: "2.0", id: id, method, params: params || {} })
+  }, c.pc), CONFIG.timeout_ms);
   if (!res.ok) {
     // 0.2.2. HTTP のステータスは相手からの「答え」である(checkAgentCard の 404 と同じ理屈)。
     // gateway 系(502-504, 52x)だけが「相手の origin は答えていない」。それ以外の 4xx/5xx は
     // 届いた上での不適合であり、reachable:false と公開してはいけない(redteam: mcp_http_404 / 401)。
     const gatewayish = (res.status >= 502 && res.status <= 504) || (res.status >= 520 && res.status <= 530);
+    try { if (res.body) await res.body.cancel(); } catch (_e) {}
     const e = new Error("http " + res.status + (gatewayish ? "" : " (the server answered, but not with JSON-RPC)"));
     e.answered = !gatewayish;
     throw e;
   }
-  const text = await res.text();
+  // 0.4.24. initialize の答えに Mcp-Session-Id があれば、以後の要求に付ける (形は仕様の visible ASCII)。
+  if (method === "initialize") {
+    const sid = res.headers.get("mcp-session-id");
+    if (sid !== null && sid !== "") {
+      if (/^[\x21-\x7e]{1,512}$/.test(sid)) c.sessionId = sid;
+      else c.sessionNote = "issued in a form outside visible ASCII, not carried";
+    }
+  }
+  const ct = String(res.headers.get("content-type") || "").toLowerCase();
+  let text;
+  if (/^\s*text\/event-stream/.test(ct)) {
+    c.forms.push(method + ": sse");
+    text = await readSseResponse(res, id, t0 + CONFIG.timeout_ms, c);
+  } else {
+    c.forms.push(method + ": " + (/json/.test(ct) ? "json" : (ct.split(";")[0].trim() || "no content-type")));
+    text = await res.text();
+  }
+  let v;
   try {
-    return parseJsonTracked(text);
+    v = parseJsonTracked(text);
   } catch (pe) {
     // 0.2.2. 200 で HTML を返す相手は「届いたが MCP ではない」。到達不能ではない(redteam: mcp_http_200_html)。
     const e = new Error("response is not JSON (" + String((pe && pe.message) || pe).slice(0, 60) + "): the server answered, but not with JSON-RPC");
     e.answered = true;
     throw e;
+  }
+  // SSE の 1 event が JSON-RPC の配列 (2025-03-26 の batch) なら、id の合う 1 つを取る。
+  if (Array.isArray(v)) {
+    const one = v.find((m) => m && typeof m === "object" && String(m.id) === String(id));
+    if (one) { try { Object.defineProperty(one, PARSE_INFO, { value: parseInfoOf(v), enumerable: false }); } catch (_e) {} v = one; }
+  }
+  return v;
+}
+
+// initialize の後。server が返した版が扉の話せる版なら以後その版で呼び、notifications/initialized を送る。
+// 答えの status は記録に書くだけで、判定には入れない (202、200、204 が仕様どおり)。
+async function mcpAfterInitialize(c, initResult) {
+  const pv = initResult && initResult.protocolVersion;
+  c.returned = pv === undefined ? null : pv;
+  c.negotiated = (typeof pv === "string" && MCP_PROTOCOL_VERSIONS.indexOf(pv) >= 0) ? pv : null;
+  try {
+    const res = await withTimeout(probeFetch(c.endpoint, {
+      method: "POST",
+      headers: mcpHeaders(c),
+      body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })
+    }, c.pc), CONFIG.timeout_ms);
+    try { if (res.body) await res.body.cancel(); } catch (_e) {}
+    c.initialized = res.status;
+  } catch (e) {
+    c.initialized = "not answered: " + String((e && e.message) || e).slice(0, 80);
+  }
+}
+
+// 測り終えたら、session があれば DELETE で閉じる。閉じられなくても判定に入れない。
+// 中継 (自ゾーン) の道は GET と POST しか通さず、session も受け取れないので、閉じる呼びは出さない。
+async function mcpClose(c) {
+  if (!c || !c.sessionId) return;
+  if (c.relay) { c.closed = "not sent (the relay path carries GET and POST only)"; return; }
+  try {
+    const res = await withTimeout(probeFetch(c.endpoint, { method: "DELETE", headers: mcpHeaders(c) }, c.pc), CONFIG.timeout_ms);
+    try { if (res.body) await res.body.cancel(); } catch (_e) {}
+    c.closed = res.status;
+  } catch (e) {
+    c.closed = "not answered: " + String((e && e.message) || e).slice(0, 80);
   }
 }
 
@@ -1731,7 +2422,10 @@ function measureAbsenceVsFailure(tools) {
 }
 
 // ---- 条件1. 実在する MCP エンドポイント ----
-async function checkMcp(endpoint) {
+// 0.4.24. client は 1 回の測定の呼びの状態 (mcpClient)。session と版を tools/list と決定論性の tools/call に持ち回る。
+async function checkMcp(endpoint, pc, clientIn) {
+  const client = clientIn || mcpClient(endpoint, pc);
+  const how = () => mcpHowCalled(client);
   const detail = {};
   let initResult = null;
   // 応答テキストの段階で、丸められた整数リテラルを見たかどうかを集める。
@@ -1742,7 +2436,8 @@ async function checkMcp(endpoint) {
     for (const s of i.lost) if (parseNotes.lost.indexOf(s) < 0) parseNotes.lost.push(s);
   };
   try {
-    const init = await rpcCall(endpoint, "initialize", { protocolVersion: "2024-11-05" });
+    // 0.4.24. 仕様の必須の 3 つ (protocolVersion、capabilities、clientInfo) を渡す。0.4.22 までは protocolVersion "2024-11-05" だけ。
+    const init = await rpcCall(endpoint, "initialize", { protocolVersion: client.offered, capabilities: {}, clientInfo: { name: "hs-verify-gate", version: CONFIG.version } }, pc, client);
     noteParse(init);
     detail.initialize = !!(init && init.result);
     detail.server_name = (init && init.result && init.result.serverInfo && init.result.serverInfo.name) || null;
@@ -1750,11 +2445,12 @@ async function checkMcp(endpoint) {
     // 0.2.2. initialize が JSON-RPC error や result 無しで答えたのに、tools/list だけで通していた
     // (redteam: initialize_jsonrpc_error / initialize_result_null)。条件1は「initialize と tools/list に答える」。
     if (init && init.error) {
-      return { pass: false, reason: "initialize returned a JSON-RPC error: " + String((init.error && init.error.message) || JSON.stringify(init.error)).slice(0, 80), detail };
+      return { pass: false, reason: "initialize returned a JSON-RPC error: " + String((init.error && init.error.message) || JSON.stringify(init.error)).slice(0, 80) + how(), detail };
     }
     if (!init || !init.result || typeof init.result !== "object") {
-      return { pass: false, reason: "initialize returned no result object", detail };
+      return { pass: false, reason: "initialize returned no result object" + how(), detail };
     }
+    await mcpAfterInitialize(client, init.result);
   } catch (e) {
     if (/gate-side failure/.test(String(e && e.message))) {
       // 中継の故障。対象のことは何も分かっていない。boolean にもそう言わせる。
@@ -1762,7 +2458,7 @@ async function checkMcp(endpoint) {
     }
     if (e && e.answered === true) {
       // 0.2.2. 届いた上での不適合。transport(到達不能)と混ぜない。
-      return { pass: false, reason: "initialize failed: " + e.message, detail };
+      return { pass: false, reason: "initialize failed: " + e.message + how(), detail };
     }
     const hint = /1104|1042|Failed to fetch|fetch failed/i.test(String(e.message))
       ? " (the gate could not reach this host. Cloudflare blocks Worker-to-Worker calls within the " +
@@ -1777,13 +2473,13 @@ async function checkMcp(endpoint) {
     let cursor = null;
     let pages = 0;
     do {
-      const list = await rpcCall(endpoint, "tools/list", cursor ? { cursor: cursor } : {});
+      const list = await rpcCall(endpoint, "tools/list", cursor ? { cursor: cursor } : {}, pc, client);
       noteParse(list);
       const batchRaw = (list && list.result && list.result.tools);
       // 0.2.2. tools が配列でなければ、それは MCP の tools/list ではない(redteam: tools_is_object_not_array。
       // 旧実装は concat でオブジェクトを1本のツールとして数え、verified を出していた)。
       if (batchRaw !== undefined && batchRaw !== null && !Array.isArray(batchRaw)) {
-        return { pass: false, reason: "tools/list returned tools that is not an array", detail };
+        return { pass: false, reason: "tools/list returned tools that is not an array" + how(), detail };
       }
       const batch = batchRaw || [];
       tools = tools.concat(batch);
@@ -1814,7 +2510,7 @@ async function checkMcp(endpoint) {
       return { pass: false, gate_side: true, measured: false, reason: "not measured: " + e.message, detail };
     }
     if (e && e.answered === true) {
-      return { pass: false, reason: "tools/list failed: " + e.message, detail };
+      return { pass: false, reason: "tools/list failed: " + e.message + how(), detail };
     }
     return { pass: false, transport: true, reason: "tools/list failed: " + e.message, detail };
   }
@@ -1822,11 +2518,11 @@ async function checkMcp(endpoint) {
 }
 
 // ---- 条件2. A2A エージェントカード ----
-async function checkAgentCard(endpoint) {
+async function checkAgentCard(endpoint, pc) {
   const origin = new URL(endpoint).origin;
   const url = origin + "/.well-known/agent-card.json";
   try {
-    const res = await withTimeout(probeFetch(url), CONFIG.timeout_ms);
+    const res = await withTimeout(probeFetch(url, undefined, pc), CONFIG.timeout_ms);
     if (!res.ok) {
       // An HTTP status IS an answer from the far side. 404 means "reached,
       // and no card is published there": a failed condition, not
@@ -1854,7 +2550,7 @@ async function checkAgentCard(endpoint) {
     }
     // 0.3.4. 署名があれば読む。判定には効かん(条件2は「公開されとる、形が整うとる」のまま)。detail.signature に verified true / false / null(読めん)を書く。
     // 無効な署名で条件 2 を落とすかどうかは判定規則の変更で、ここでは決めん(記録には残る)。
-    const signature = await verifyCardSignatures(card, origin);
+    const signature = await verifyCardSignatures(card, origin, pc);
     return {
       pass: true,
       reason: "agent-card published and well-formed" + (signature.verified === true ? "; signature verifies" : signature.verified === false ? "; a signature is present but does not verify" : ""),
@@ -2030,7 +2726,7 @@ function bytesToB64url(bytes) {
   let bin = ""; for (const x of bytes) bin += String.fromCharCode(x);
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-async function verifyCardSignatures(card, origin) {
+async function verifyCardSignatures(card, origin, pc) {
   const sigs = Array.isArray(card && card.signatures) ? card.signatures : [];
   if (!sigs.length) return { present: 0, verified: null, reason: "card carries no signatures (A2A 1.0 §8.4 is optional)" };
   const { canonical, unsupported } = cardSignatureCanonical(card);
@@ -2057,7 +2753,7 @@ async function verifyCardSignatures(card, origin) {
       if (hdr.alg !== "ES256") { r.reason = "alg " + String(hdr.alg) + " not supported by this gate (ES256 only)"; results.push(r); continue; }
       if (!r.kid) { r.reason = "protected header has no kid"; r.verified = false; results.push(r); continue; }
       if (!/^https:\/\//.test(r.jku)) { r.reason = "jku is not https"; r.verified = false; results.push(r); continue; }
-      const res = await withTimeout(probeFetch(r.jku), CONFIG.timeout_ms);
+      const res = await withTimeout(probeFetch(r.jku, undefined, pc), CONFIG.timeout_ms);
       if (!res.ok) { r.reason = "jwks not readable (http " + res.status + ")"; results.push(r); continue; }
       let jwks; try { jwks = await res.json(); } catch (_e) { r.reason = "jwks is not JSON"; results.push(r); continue; }
       const key = (jwks && Array.isArray(jwks.keys) ? jwks.keys : []).find((k) => k && k.kid === r.kid);
@@ -2166,7 +2862,7 @@ function checkCompensation(card) {
 
 // ---- 条件4. 数値主張の再計算可能性(決定論性) ----
 // 同じ入力を複数回投げ、返る内容が一致するかを実測する。
-async function checkDeterminism(endpoint, toolNames, allowToolCall, coord) {
+async function checkDeterminism(endpoint, toolNames, allowToolCall, coord, pc, client) {
   // 0.2.2. 引数は「呼べるツール名の配列」。旧実装は先頭1本の名前だった。
   const names = Array.isArray(toolNames) ? toolNames.filter((n) => typeof n === "string" && n) : (toolNames ? [toolNames] : []);
   const toolName = names[0] || null;
@@ -2212,13 +2908,15 @@ async function checkDeterminism(endpoint, toolNames, allowToolCall, coord) {
     for (let i = 0; i < CONFIG.determinism_runs; i++) {
       let r;
       try {
-        r = await rpcCall(endpoint, "tools/call", { name: name, arguments: {} });
+        r = await rpcCall(endpoint, "tools/call", { name: name, arguments: {} }, pc, client);
       } catch (e) {
-        return { pass: false, reason: "tools/call failed: " + e.message, detail: { tool: name, tried: tried } };
+        return { pass: false, reason: "tools/call failed: " + e.message + mcpHowCalled(client), detail: { tool: name, tried: tried } };
       }
       if (r && r.error) { errored = "JSON-RPC error: " + String((r.error && r.error.message) || JSON.stringify(r.error)).slice(0, 60); break; }
       if (r && r.result && r.result.isError === true) { errored = "result.isError true"; break; }
-      outs.push(JSON.stringify((r && r.result && r.result.content) || r));
+      // 0.4.24. 要求の id は呼びごとに替わる (同じ session の中で id を使い回さない、仕様の決め)。content の無い答えは答え全体を比べるので、
+      // 扉が替えた id で「出力が変わった」と書かないよう、比べる時だけ id を外す。0.4.22 までは id が毎回 1 で、比べる中身は同じ。
+      outs.push(JSON.stringify((r && r.result && r.result.content) || ((r && typeof r === "object" && !Array.isArray(r)) ? { ...r, id: null } : r)));
     }
     if (errored) { tried.push({ tool: name, outcome: "error response, not a measurement (" + errored + ")" }); continue; }
     const same = outs.every((o) => o === outs[0]);
@@ -2241,12 +2939,16 @@ async function checkDeterminism(endpoint, toolNames, allowToolCall, coord) {
 }
 
 // ---- 判定の組み立て ----
-async function runCheck(endpoint, allowToolCall, consentBasis, consentSource, consentLookup, coord) {
+// 0.4.22. pc は測る呼びの文脈 (上の HTTP_PROBE の注)。HTTP の入口からは省いてよい (http)、掃引は自分の pc を渡す。
+async function runCheck(endpoint, allowToolCall, consentBasis, consentSource, consentLookup, coord, pcIn) {
+  const pc = pcIn || HTTP_PROBE;
   const started = new Date().toISOString();
   const results = {};
 
-  results.mcp_endpoint = await checkMcp(endpoint);
-  const cardRes = await checkAgentCard(endpoint);
+  // 0.4.24. 1 回の測定の間、MCP の session と版を持ち回る。測り終えたら閉じ、どう呼んだかを detail.client に書く。
+  const mcp = mcpClient(endpoint, pc);
+  results.mcp_endpoint = await checkMcp(endpoint, pc, mcp);
+  const cardRes = await checkAgentCard(endpoint, pc);
   results.agent_card = { pass: cardRes.pass, transport: cardRes.transport === true, ...(cardRes.gate_side === true ? { gate_side: true, measured: false } : {}), reason: cardRes.reason, detail: cardRes.detail };
   // カードが「取れなかった」のが中継故障なら、開示の有無も分かっていない。落ちた顔をさせない。
   results.compensation_disclosure = cardRes.gate_side === true
@@ -2262,7 +2964,11 @@ async function runCheck(endpoint, allowToolCall, consentBasis, consentSource, co
   // 探していないのに無いと書くのは、8/19 に verify-event の tags で直したのと同じ形。
   results.determinism = results.mcp_endpoint.gate_side === true
     ? { pass: false, gate_side: true, measured: false, reason: "not measured: the tool list could not be read because the gate's relay path was unavailable, so there was nothing to test determinism against" }
-    : await checkDeterminism(endpoint, firstTool, allowToolCall === true, coord);
+    : await checkDeterminism(endpoint, firstTool, allowToolCall === true, coord, pc, mcp);
+  await mcpClose(mcp);
+  if (results.mcp_endpoint.gate_side !== true) {
+    results.mcp_endpoint.detail = { ...(results.mcp_endpoint.detail || {}), client: mcpClientBlock(mcp) };
+  }
 
   const passed = Object.values(results).every((r) => r.pass);
   // gate-side = こちらの測定装置の故障。unreachable(相手に届かない)と混ぜない。
@@ -2304,7 +3010,9 @@ async function runCheck(endpoint, allowToolCall, consentBasis, consentSource, co
           "Only the owner of the origin can place a file there, so the gate treats it as consent, measures determinism on the register with it, and records where it read it."
       }
     } : {}),
-    probed_via: probeVia(endpoint),
+    probed_via: probeVia(endpoint, pc),
+    // 0.4.23. どこで測ったか。hash を取るバイトの中に置く (後から付け替えられない)。platform と origin は env から、既定は cloudflare と扉の origin。
+    measured_from: measuredFrom(),
     ...(gateSide ? {
       measurement_note:
         "This measurement did not happen. The gate's own relay path was unavailable, so nothing in " +
@@ -2541,6 +3249,20 @@ function spec() {
       why: "Only the owner of an origin can place a file under its /.well-known/. So the file is proof of consent, where a request field is only an assertion. The gate reads it with the same same-origin rules as the agent card, executes nothing from it, and records in the verdict where and when it read it.",
       effect: "Determinism is measured on /check without asserting allow_tool_call, and on every scheduled measurement of the public register. The verdict of a check without consent names this path under consent_lookup.how_to_consent."
     },
+    // 0.4.24. 扉がどう MCP の endpoint を呼ぶか。下の correction は CHANGELOG.md の 0.4.24 の段と同じ文。
+    mcp_client: {
+      since: "0.4.24 (2026-11-06)",
+      transport: "Streamable HTTP (MCP 2025-03-26 and later), POST to the stated URL",
+      accept: MCP_ACCEPT,
+      initialize: "params carry protocolVersion (the newest version in protocol_versions), capabilities {} and clientInfo {name: \"hs-verify-gate\", version: <gate version>}. When the server returns one of protocol_versions, the gate uses it from then on and sends it as MCP-Protocol-Version on every later request.",
+      protocol_versions: MCP_PROTOCOL_VERSIONS,
+      session: "When the initialize answer carries Mcp-Session-Id, the gate sends it on every later request of the same measurement and closes the session with DELETE at the end. The close never affects the verdict. Through the relay path (the gate's own zone) no response header but content-type comes back, so no session is carried and no DELETE is sent.",
+      initialized: "After initialize the gate sends notifications/initialized. 202, 200 and 204 are the expected answers; the status is recorded and never affects the verdict.",
+      event_stream: "An answer with content-type text/event-stream is read event by event, and the JSON-RPC response whose id matches the request is taken. Notifications and server requests on the stream are skipped. Limits: " + MCP_SSE_MAX_BYTES + " bytes and the request time limit (" + CONFIG.timeout_ms + " ms). When a limit is reached the gate writes \"could not read to the end\" and never writes a pass.",
+      recorded: "checks.mcp_endpoint.detail.client: accept, client_info, the version offered, returned and in use, whether a session was carried, the status of notifications/initialized and of the close, and the form of each answer (json or sse). The session value itself is never recorded. A failing mcp_endpoint reason ends with how the gate called.",
+      verdict: "Unchanged. A server that still answers 406, a body that is not JSON, or a params error when called this way fails condition mcp_endpoint as before.",
+      correction: "How the gate calls an MCP endpoint now follows the Streamable HTTP transport. Gate 0.4.22 and earlier sent Accept: application/json only (without text/event-stream), read every answer as JSON and so could not read an answer sent as text/event-stream (SSE), sent initialize with protocolVersion only (without capabilities and clientInfo), did not carry Mcp-Session-Id, and sent neither notifications/initialized nor MCP-Protocol-Version. Because of this, the gate has written \"MCP endpoint did not pass\" for some Streamable HTTP servers that follow the specification (answers such as http 406, a response that is not JSON, an error on the initialize params, or http 400 for a missing session). From 0.4.24 every POST carries Accept: application/json, text/event-stream; initialize carries protocolVersion (the newest version the gate speaks, 2025-11-25), capabilities and clientInfo; the gate follows the version the server returns and sends it as MCP-Protocol-Version; it carries Mcp-Session-Id when one is issued, sends notifications/initialized, and closes the session with DELETE at the end (the close never affects the verdict); it reads a text/event-stream answer up to 2 MiB and within the same time limit as before, and when a limit is reached it writes \"could not read to the end\" and never writes a pass. The verdict rules, the status meanings, the conditions and the record_sha256 recompute recipe are unchanged. A server that still answers 406, a body that is not JSON, or a params error when called this way is recorded as before, and the reason now says how the gate called. Past records are not deleted; the sweep measures each endpoint again. The gap was found by our own checks, not reported from outside."
+    },
     red_team: "test/redteam_gate.mjs in the public repository attacks this gate with adversarial mock servers (hollow tools, error echoes, cross-origin redirects, malformed cards and disclosures, misclassified reachability). Fail-closed and deterministic. v0.2.1 scored 17 of 48; v0.2.2 scored 48 of 48; v0.2.4 scored 63 of 63 (the added cases being attacks on the well-known consent file: absent, wrong type, HTML, http 500, off-origin redirect, an endpoints list that excludes the endpoint, and two proving that consent never excuses a failed condition); v0.3.2 scored 74 of 74 (eleven cases on the compensation declaration living in capabilities.extensions[].params, including two declarations that disagree); v0.3.4 scored 82 of 82 (eight cases on reading A2A card signatures: verified, edited after signing, unreadable jwks, unknown kid, unsupported alg, foreign jku, malformed entry; none of them changes the verdict, all of them are disclosed); v0.4.13 scores 85 of 85 (three cases on security declarations inside signed cards: a signed card carrying securitySchemes and securityRequirements verifies, a scheme edited after signing is disclosed as false, and a null scheme value, which the official SDK canonicalizer rejects, is reported unverifiable rather than judged). Run it yourself: node test/redteam_gate.mjs. Known residual: determinism is measured on one tool per instant. Since 0.3.0 that tool is chosen by the instant coordinate over the sorted tool-name set whenever the beacon is available, and is the first tool listed only in the legacy fallback; the verdict names which of the two applied (coordinate_derivation), so the choice is disclosed rather than hidden.",
     also_measured_no_verdict: {
       absence_vs_failure: {
@@ -2589,8 +3311,72 @@ const CHANGES_MAX = 50;   // 変化ログの保持件数
 const REGISTRY_KEY = "watch:registry";
 const REMOVED_KEY = "watch:removed";   // 0.3.1. 外した行の墓標。外した事実は公開する。
 const REGISTRY_MAX = 500;
-const MAX_PER_SWEEP = 8;         // 1本あたり 1(init)+1〜3(tools/list)+1(card)+1(jwks、署名付き card)+2(tools/call、同意あり)= 6 が普通。8×6=48。予算の実測は sweepBudget(下)
-// 0.3.0 で 9 から 8 に下げた。窓の初回だけ beacon の取得が +4 乗る(tip 2 源 + block 2 源)。
+// ---- 0.4.21 (2026-10-23). 掃引の席と予算 ----
+// 席・予算・時刻はこの一か所で決める。数を変える時はここだけ直す (試験 sweep_stage2 が wrangler.jsonc の crons との一致を縛る)。
+// 出典: Cloudflare Workers の Limits (https://developers.cloudflare.com/workers/platform/limits/、Last updated Oct 12, 2026)。
+// この account は Workers Paid (TOshi が確かめた)。Paid の 1 回の実行の subrequest は既定 10,000 で、KV の呼び出しも数える。
+// Cron の CPU は予定の間隔が 1 時間以上なら 15 分 (1 時間未満なら 30 秒)、Cron の wall time は 15 分。HTTP の CPU は既定 30 秒。
+// 0.4.20 までの MAX_PER_SWEEP 8 と予算 50 は Workers Free の上限の写しで、Cloudflare の数ではなかった。
+// 実測 (本番の /history と /sweep/last、2026-10-12〜22): 1 行の wall は 1〜11 秒 (多くは 2〜3 秒)、fetch は 1 行 6〜7 本。
+// 手元の計測 (test/sweep_stage2.test.mjs の 9 節、Node): 履歴 200 KB 台の行で 1 行の CPU は 6 ms 前後、KV の呼び出しは 1 行 8 本前後 (登録簿の読みを含む)。
+const SWEEP_CRONS = ["0 18 * * *", "0 19 * * *", "0 20 * * *", "0 21 * * *"];  // 1 時間おきの 4 回。間隔が 1 時間以上なので Cron の CPU 上限は 15 分
+const SWEEP_RUNS_PER_DAY = SWEEP_CRONS.length;
+const MAX_PER_SWEEP = 40;        // 1 回で測る行の上限。40 行 × 1 行 3 秒 = 2 分が普通、遅い相手ばかり (1 行 11 秒) でも 7〜8 分。下の wall の上限が先に効く
+const SUBREQUEST_BUDGET_DEFAULT = 1000;  // 掃引が数える fetch の上限。40 行 × 9 本 + 窓の初回 9 本 = 369 本の 2.7 倍 (0.4.24 で 1 行 2 本増えた。0.4.23 までは 7 本で 289 本)。KV を足しても Paid の 10,000 の 1 割台
+const SUBREQUEST_WINDOW_OVERHEAD = 9;     // 窓の初回の掃引だけ: beacon の 3 源 7 本 + commitment 2 本
+const SWEEP_WALL_BUDGET_MS = 10 * 60 * 1000;  // 掃引を始めて 10 分を過ぎたら新しい行を始めない。最後の 1 行 (fetch の timeout 10 秒 × 数本) と書き込みを入れても 15 分に届かない
+const PAID_SPARE_RUNS = 1;       // 有料の席を数える時、4 回のうち 1 回は予備として数えない (cron が 1 回落ちても有料の行は毎日測れる)
+const FREE_DAY_PEAK_FACTOR = 2;  // 無料の行の測る日は HMAC で決まり、日ごとに偏る (2026-10-22 は 33 行のうち 9 行、平均の約 2 倍)。席の見積もりは平均の 2 倍を取る
+function sweepBudgetLimit(env) { return Number(env && env.SUBREQUEST_BUDGET) || SUBREQUEST_BUDGET_DEFAULT; }
+function sweepSeatsPerRun(env) {
+  return Math.max(0, Math.min(MAX_PER_SWEEP, Math.floor((sweepBudgetLimit(env) - SUBREQUEST_WINDOW_OVERHEAD) / SUBREQUEST_PER_ENDPOINT)));
+}
+// 有料の行を何行まで受けられるか。有料の行は毎日測る約束なので、毎日測れる数を超える登録は 409 で断る (POST /watch)。
+function paidCapacity(env, selfRows, freeRows) {
+  const seatsPerRun = sweepSeatsPerRun(env);
+  const runsCounted = Math.max(0, SWEEP_RUNS_PER_DAY - PAID_SPARE_RUNS);
+  const seatsPerDay = runsCounted * seatsPerRun;
+  const freeReserve = Math.ceil((Number(freeRows) || 0) * FREE_DAY_PEAK_FACTOR / FREE_INTERVAL_DAYS);
+  const capacity = Math.max(0, seatsPerDay - (Number(selfRows) || 0) - freeReserve);
+  return {
+    capacity, seats_per_run: seatsPerRun, runs_counted: runsCounted, runs_per_day: SWEEP_RUNS_PER_DAY, seats_per_day: seatsPerDay,
+    self_rows: Number(selfRows) || 0, free_rows: Number(freeRows) || 0, free_reserve: freeReserve,
+    formula: "capacity = (runs_per_day - " + PAID_SPARE_RUNS + " spare) x seats_per_run - self_rows - ceil(free_rows x " + FREE_DAY_PEAK_FACTOR + " / " + FREE_INTERVAL_DAYS + "); seats_per_run = min(MAX_PER_SWEEP " + MAX_PER_SWEEP + ", floor((subrequest budget - " + SUBREQUEST_WINDOW_OVERHEAD + ") / " + SUBREQUEST_PER_ENDPOINT + "))"
+  };
+}
+// 0.4.21. 自分の掃引の印。掃引が扉自身の /mcp を中継越しに測ると、受け手からは外の誰か (class other) に見えて /usage に数えられていた。
+// 印は "v1.<秒>.<HMAC-SHA256(SWEEP_TOKEN, 'hs-own-sweep-v1|<秒>') の hex>"。鍵の値そのものは送らない。受け手は同じ鍵で計算し直し、
+// 時刻が前後 15 分の内で一致した時だけ数えない。印を盗んで使い回しても、できるのは 15 分の間 /usage の数を減らす事だけ (外の利用を盛る向きには動かない)。
+const OWN_SWEEP_HEADER = "x-hs-own-sweep";
+const OWN_SWEEP_MAX_SKEW_MS = 15 * 60 * 1000;
+async function hmacSha256Hex(key, msg) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(key)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(String(msg)));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function ownSweepMark(env, nowMs) {
+  if (!env || !env.SWEEP_TOKEN) return null;
+  const t = String(Math.floor(nowMs / 1000));
+  return "v1." + t + "." + (await hmacSha256Hex(env.SWEEP_TOKEN, "hs-own-sweep-v1|" + t));
+}
+async function isOwnSweepRequest(request, env, nowMs) {
+  try {
+    const v = String((request && request.headers && request.headers.get(OWN_SWEEP_HEADER)) || "");
+    if (!v || !env || !env.SWEEP_TOKEN) return false;
+    const m = /^v1\.(\d{1,12})\.[0-9a-f]{64}$/.exec(v);
+    if (!m) return false;
+    if (Math.abs(nowMs - Number(m[1]) * 1000) > OWN_SWEEP_MAX_SKEW_MS) return false;
+    const expect = "v1." + m[1] + "." + (await hmacSha256Hex(env.SWEEP_TOKEN, "hs-own-sweep-v1|" + m[1]));
+    return await ctEqual(v, expect);
+  } catch (_e) { return false; }
+}
+// 0.4.21. 日ごとの掃引の記録 sweep:day:<YYYY-MM-DD>。その日の掃引 (cron 4 回と POST /sweep) を全部、走った順に積む。
+// 書くのは掃引の lease の内側だけなので、読んで足して書く形でも二人が同時に書く事はない。読めなかった日は書き戻さない (1 回分で上書きしない)。
+const SWEEP_DAY_PREFIX = "sweep:day:";
+const SWEEP_DAY_SCHEMA = "hs-sweep-day-v1";
+const SWEEP_DAY_TTL_DAYS = 400;  // /usage の計数と同じ。1 日の記録は数十 KB まで
+const SWEEP_DAY_MAX_RUNS = 64;   // 1 日の積む上限。cron 4 回と手の POST で届かない数。届いたら積まずに sweep:last にそう書く
+// 0.3.0 までの記録: MAX_PER_SWEEP は 9 から 8 に下げた (Free の 50 本の時代)。窓の初回だけ beacon の取得が +4 乗る(tip 2 源 + block 2 源)。
 // 9 のままやと 45+4=49 で余白 1 になり、endpoint が 1 つ余計に redirect しただけで掃引が死ぬ。
 // 溢れた分は skipped に "over MAX_PER_SWEEP" として必ず記録される。黙って切らん。
 // 0.4.0 の足し算: 窓の初回に commitment の filing +2(beacon と同じ日)。外部の行は well-known +1 で 6。
@@ -2599,10 +3385,127 @@ const FREE_INTERVAL_DAYS = 7;    // 無料層は週1回
 const NOTIFY_TIMEOUT_MS = 5000;
 const NOTIFY_MAX_PER_SWEEP = 3;
 
+// 2026-10-13 (concurrency audit G1). One key per row. The register used to be the single blob watch:registry, and every
+// writer (anonymous POST /watch, the sweep's markDeclined / markDeclared, the operator's quarantine and DELETE) read
+// the whole blob, changed one row and put the whole blob back. KV has no compare-and-swap and is eventually
+// consistent, so two writers that overlapped (or a writer that read a copy up to 60 s stale) put back a blob without
+// the other's row: a registration answered ok:true could vanish. Now each writer writes only its own row, at
+// watch:reg:<sha256(endpoint)> as { endpoint, row } (row null is a removal), so writers of different rows cannot
+// collide. Migration: the old blob is still read and never deleted or rewritten here; a per-key row overrides the
+// blob's row for the same endpoint, and a per-key null hides it. The row also rides in the key's metadata when it
+// fits, so reading the register is one list() plus one get per row too large for metadata.
+const REG_ROW_PREFIX = "watch:reg:";
+const REG_ROW_METADATA_MAX = 1000;   // KV metadata is capped at 1024 bytes serialized
+async function regRowKey(endpoint) { return REG_ROW_PREFIX + (await sha256hex(endpoint)); }
+
+// The per-key rows: Map endpoint -> row (null = removed). Throws when storage throws.
+async function readRegRows(env) {
+  const out = new Map();
+  let cursor;
+  for (let guard = 0; guard < 50; guard++) {
+    const r = await env.HS_VERIFY_KV.list({ prefix: REG_ROW_PREFIX, cursor, limit: 1000 });
+    for (const k of (r && Array.isArray(r.keys)) ? r.keys : []) {
+      const md = k.metadata;
+      let rec = (md && typeof md.e === "string" && Object.prototype.hasOwnProperty.call(md, "r")) ? { endpoint: md.e, row: md.r } : null;
+      if (!rec) rec = await env.HS_VERIFY_KV.get(k.name, "json");
+      if (rec && typeof rec.endpoint === "string") out.set(rec.endpoint, rec.row && typeof rec.row === "object" ? rec.row : null);
+    }
+    if (!r || r.list_complete || !r.cursor) break;
+    cursor = r.cursor;
+  }
+  return out;
+}
+
+// The whole register: the old blob, overlaid by the per-key rows. Rows only in per-key form follow the blob's rows
+// in added_at order (the order the blob kept by insertion). Throws when storage throws.
+async function loadRegistry(env) {
+  const blob = (await env.HS_VERIFY_KV.get(REGISTRY_KEY, "json")) || {};
+  const rows = await readRegRows(env);
+  const reg = {};
+  for (const ep of Object.keys(blob)) reg[ep] = blob[ep];
+  const fresh = [];
+  for (const [ep, row] of rows) {
+    if (!row) { delete reg[ep]; continue; }
+    if (Object.prototype.hasOwnProperty.call(reg, ep)) reg[ep] = row;
+    else fresh.push([ep, row]);
+  }
+  fresh.sort((a, b) => { const x = String(a[1].added_at || ""), y = String(b[1].added_at || ""); return x < y ? -1 : x > y ? 1 : (a[0] < b[0] ? -1 : 1); });
+  for (const [ep, row] of fresh) reg[ep] = row;
+  return reg;
+}
+
+// One row, for a writer. { row } (row null when the endpoint is not on the register), or null when storage threw.
+async function readRegistryRowForWrite(env, endpoint) {
+  if (!env || !env.HS_VERIFY_KV) return null;
+  try {
+    const rec = await env.HS_VERIFY_KV.get(await regRowKey(endpoint), "json");
+    if (rec && rec.endpoint === endpoint) return { row: rec.row && typeof rec.row === "object" ? rec.row : null };
+    const blob = (await env.HS_VERIFY_KV.get(REGISTRY_KEY, "json")) || {};
+    return { row: blob[endpoint] || null };
+  } catch (_e) { return null; }
+}
+
+// Writes one row (row null removes it). Never touches another row or the old blob.
+async function writeRegistryRow(env, endpoint, row) {
+  if (!env || !env.HS_VERIFY_KV) return false;
+  const rec = { endpoint, row: row || null };
+  let md = { e: endpoint, r: row || null };
+  if (new TextEncoder().encode(JSON.stringify(md)).length > REG_ROW_METADATA_MAX) md = { e: endpoint, big: true };
+  try { await env.HS_VERIFY_KV.put(await regRowKey(endpoint), JSON.stringify(rec), { metadata: md }); return true; }
+  catch (_e) { return false; }
+}
+
 async function readRegistry(env) {
   if (!env || !env.HS_VERIFY_KV) return {};
-  try { return (await env.HS_VERIFY_KV.get(REGISTRY_KEY, "json")) || {}; }
+  try { return await loadRegistry(env); }
   catch (_e) { return {}; }
+}
+
+// 2026-10-13. Every path that writes the registry back must read it with this, not readRegistry. readRegistry turns a
+// failed KV read into {}, and a writer then saved {} plus its one row: one transient failure during an anonymous
+// POST /watch would have erased every other row and answered ok:true. null here means "could not read"; an absent
+// key is still an empty registry. A writer that gets null writes nothing.
+async function readRegistryForWrite(env) {
+  if (!env || !env.HS_VERIFY_KV) return null;
+  try { return await loadRegistry(env); }
+  catch (_e) { return null; }
+}
+const REGISTRY_READ_FAILED = { error: "registry_read_failed", note: "The register could not be read, so nothing was written. Try again; no row was changed." };
+
+// 2026-10-13 (#13). For read-only users that must not mistake a failed read for an empty register: {} when storage is
+// not bound (as readRegistry), null when the read threw.
+async function readRegistryChecked(env) {
+  if (!env || !env.HS_VERIFY_KV) return {};
+  return readRegistryForWrite(env);
+}
+
+// 2026-10-13 (#13). A read that failed is not a read that found nothing. Thrown by lookupServer, registerLookup and
+// readRecordBytes when storage throws, so no caller can turn the failure into "absent"; every caller already has a
+// failure path, and the ones facing outside callers answer 503 or isError with this body.
+class ReadFailure extends Error {
+  constructor(code, what) {
+    const note = what + " could not be read (storage error). This is a read failure, NOT a statement that nothing is recorded. Try again.";
+    super(code + ": " + note);
+    this.readFailure = true;
+    this.body = { error: code, read_failed: true, note };
+  }
+}
+
+// 2026-10-13 (#13). The watch list for read-only public answers (/watchlist, /register and every page built on it).
+// watchlist() alone reads a failed register as {} and a failed legacy list as nothing, so the answer came back 200
+// without the rows it could not read. This throws ReadFailure instead.
+async function watchlistChecked(env) {
+  const reg = await readRegistryChecked(env);
+  if (reg === null) throw new ReadFailure("registry_read_failed", "The register");
+  const wl = await watchlist(env, reg, true);
+  if (wl === null) throw new ReadFailure("watchlist_read_failed", WATCHLIST_LEGACY_WHAT);
+  return wl;
+}
+const WATCHLIST_LEGACY_WHAT = "The operator's list of watched endpoints (watch:endpoints)";
+// A route's answer to a ReadFailure: 503 with its body. Anything else is not ours to answer and is rethrown.
+function readFailureJson(e, extra) {
+  if (e && e.readFailure) return json({ ...(extra || {}), ...e.body }, 503);
+  throw e;
 }
 
 // 0.4.10 TSUGI. 隔離中か。until が在って過ぎとったら隔離は切れとる (切れた事実は行に残る)。
@@ -2614,21 +3517,23 @@ function isQuarantined(row, nowIso) {
 
 // 0.3.1. 断った/撤回した事実を登録簿の行に書く。変わった時だけ書く(KV の書き込みは掃引ごとに 8 回で足りる)。
 async function markDeclined(env, endpoint, declined) {
-  const reg = await readRegistry(env);
-  const row = reg[endpoint];
+  const got = await readRegistryRowForWrite(env, endpoint);   // 2026-10-13 (G1): this row only
+  if (!got) return;
+  const row = got.row;
   if (!row) return;
   const was = !!row.owner_declined_at;
   if (declined === was) return;
   if (declined) row.owner_declined_at = new Date().toISOString();
   else { row.owner_declined_withdrawn_at = new Date().toISOString(); delete row.owner_declined_at; }
-  await writeRegistry(env, reg);
+  await writeRegistryRow(env, endpoint, row);
 }
 
 // 0.4.0. 所有者が consent file に書いた identity / witness_policy を登録簿の行に写す(宣言であって判定やない)。
 // 変わった時だけ書く。notify の URL は写さん(他人の webhook を公開する理由が無い。置いてある事実だけ)。
 async function markDeclared(env, endpoint, declared) {
-  const reg = await readRegistry(env);
-  const row = reg[endpoint];
+  const got = await readRegistryRowForWrite(env, endpoint);   // 2026-10-13 (G1): this row only
+  if (!got) return;
+  const row = got.row;
   if (!row) return;
   const next = declared ? {
     identity: declared.identity && declared.identity.ref ? { kind: declared.identity.kind, ref: declared.identity.ref } : null,
@@ -2639,19 +3544,95 @@ async function markDeclared(env, endpoint, declared) {
   if (JSON.stringify(cur) === JSON.stringify(next)) return;
   if (next) { row.declared = next; row.declared_read_at = new Date().toISOString(); }
   else { delete row.declared; delete row.declared_read_at; }
-  await writeRegistry(env, reg);
+  await writeRegistryRow(env, endpoint, row);
 }
 
+// 2026-10-13 (concurrency audit G3). One key per stone. The removal stones were one blob (watch:removed) that DELETE
+// /watch read whole, pushed onto and put back whole; two removals that overlapped, or one that read a copy up to 60 s
+// stale, put back a list without the other's stone, and a removal the public list is the only record of was lost.
+// Now a stone is written to watch:removed:<sha256(endpoint)> as the stone itself, also in the key's metadata when
+// it fits (reading the list is one list() plus one get per oversized stone). A second removal of the same endpoint
+// (re-registered in between) writes the same key with the earlier stones under `earlier`, so none is lost; the list
+// flattens them. readRemoved returns the old blob (read only, never rewritten or deleted) followed by the per-key
+// stones in removed_at order, the same flat list of stones as before. Rollback: code before this change reads the
+// blob only, so stones written after this deploy are not listed by it (they stay in KV).
+const REMOVED_STONE_PREFIX = "watch:removed:";   // the blob is "watch:removed" (no colon), so the prefix excludes it
+const REMOVED_STONE_METADATA_MAX = 1000;
+async function removedStoneKey(endpoint) { return REMOVED_STONE_PREFIX + (await sha256hex(endpoint)); }
+const stoneId = (s) => String(s.endpoint) + "\n" + String(s.removed_at);
+function flattenStone(rec, out, seen) {
+  if (!rec || typeof rec !== "object" || typeof rec.endpoint !== "string") return;
+  const earlier = Array.isArray(rec.earlier) ? rec.earlier : [];
+  for (const e of earlier) flattenStone(e, out, seen);
+  const { earlier: _drop, ...stone } = rec;
+  const id = stoneId(stone);
+  if (seen.has(id)) return;
+  seen.add(id);
+  out.push(stone);
+}
+// The per-key stones, flat, in removed_at order. Throws when storage throws.
+async function readRemovedStones(env) {
+  const recs = [];
+  let cursor;
+  for (let guard = 0; guard < 50; guard++) {
+    const r = await env.HS_VERIFY_KV.list({ prefix: REMOVED_STONE_PREFIX, cursor, limit: 1000 });
+    for (const k of (r && Array.isArray(r.keys)) ? r.keys : []) {
+      const md = k.metadata;
+      let rec = (md && typeof md.endpoint === "string" && typeof md.removed_at === "string" && !md.big) ? md : null;
+      if (!rec) rec = await env.HS_VERIFY_KV.get(k.name, "json");
+      if (rec && typeof rec.endpoint === "string") recs.push(rec);
+    }
+    if (!r || r.list_complete || !r.cursor) break;
+    cursor = r.cursor;
+  }
+  const out = [], seen = new Set();
+  for (const rec of recs) flattenStone(rec, out, seen);
+  out.sort((a, b) => { const x = String(a.removed_at || ""), y = String(b.removed_at || ""); return x < y ? -1 : x > y ? 1 : (a.endpoint < b.endpoint ? -1 : a.endpoint > b.endpoint ? 1 : 0); });
+  return out;
+}
+// 2026-10-13 (#13). null means the list could not be read; [] means nothing has been removed.
 async function readRemoved(env) {
   if (!env || !env.HS_VERIFY_KV) return [];
-  try { return (await env.HS_VERIFY_KV.get(REMOVED_KEY, "json")) || []; } catch (_e) { return []; }
+  try {
+    const blob = (await env.HS_VERIFY_KV.get(REMOVED_KEY, "json")) || [];
+    const seen = new Set();
+    const out = [];
+    for (const s of Array.isArray(blob) ? blob : []) { if (s && typeof s === "object") { seen.add(stoneId(s)); out.push(s); } }
+    for (const s of await readRemovedStones(env)) { if (!seen.has(stoneId(s))) { seen.add(stoneId(s)); out.push(s); } }
+    return out;
+  } catch (_e) { return null; }
 }
-
-async function writeRegistry(env, reg) {
-  if (!env || !env.HS_VERIFY_KV) return false;
-  try { await env.HS_VERIFY_KV.put(REGISTRY_KEY, JSON.stringify(reg)); return true; }
+// The stone already under this endpoint's key, if any: { stone } (stone null when none), or null when storage threw.
+async function readRemovedStoneForWrite(env, endpoint) {
+  try {
+    const rec = await env.HS_VERIFY_KV.get(await removedStoneKey(endpoint), "json");
+    return { stone: rec && typeof rec === "object" && rec.endpoint === endpoint ? rec : null };
+  } catch (_e) { return null; }
+}
+// Writes one stone (with the earlier stones of the same endpoint kept under it). Never touches the old blob.
+async function writeRemovedStone(env, stone, prev) {
+  const rec = { ...stone };
+  if (prev) {
+    const { earlier: pe, ...prevStone } = prev;
+    rec.earlier = (Array.isArray(pe) ? pe : []).concat([prevStone]);
+  }
+  let md = rec;
+  if (rec.earlier || new TextEncoder().encode(JSON.stringify(md)).length > REMOVED_STONE_METADATA_MAX) md = { endpoint: stone.endpoint, big: true };
+  try { await env.HS_VERIFY_KV.put(await removedStoneKey(stone.endpoint), JSON.stringify(rec), { metadata: md }); return true; }
   catch (_e) { return false; }
 }
+// 2026-11-23. The ISO time of a new stone, kept after every earlier stone of the same endpoint (prev and prev.earlier).
+function laterThanEarlierStones(now, prev) {
+  let t = now.getTime();
+  const all = prev ? [prev].concat(Array.isArray(prev.earlier) ? prev.earlier : []) : [];
+  for (const s of all) {
+    const p = Date.parse(s && s.removed_at);
+    if (Number.isFinite(p) && p >= t) t = p + 1;
+  }
+  return new Date(t).toISOString();
+}
+const REMOVED_READ_FAILED_NOTE = "The public list of removals could not be read (storage error). This is NOT a statement that no row was ever removed.";
+
 
 async function readSweepLast(env) {
   if (!env || !env.HS_VERIFY_KV) {
@@ -2660,8 +3641,76 @@ async function readSweepLast(env) {
   try {
     const v = await env.HS_VERIFY_KV.get("sweep:last", "json");
     if (v) return v;
-  } catch (_e) {}
+  } catch (_e) {
+    // 2026-10-13 (#13). A failed read used to answer "No sweep has completed yet".
+    return { ran: null, error: "sweep_last_read_failed", read_failed: true, note: "The record of the last sweep could not be read (storage error). This is NOT a statement that no sweep has run. Try again." };
+  }
   return { ran: false, note: "No sweep has completed yet. If the cron is registered, the first run happens at 18:00 UTC." };
+}
+
+// 0.4.21. 掃引の並べ方の層。小さい方が先。
+const SWEEP_TIER_RANK = { paid: 0, self: 1, free: 2 };
+
+// 0.4.21. sweep:day:<日> に 1 回分を足す。呼ぶのは掃引の lease の内側だけ。
+// 読めなかった時、形が壊れていた時は書き戻さない (その日の前の回を 1 回分で上書きしない)。何が起きたかを返し、sweep:last に載せる。
+async function appendSweepDay(env, day, run) {
+  if (!env || !env.HS_VERIFY_KV) return { written: false, reason: "storage_not_bound" };
+  const key = SWEEP_DAY_PREFIX + day;
+  let cur;
+  try { cur = await env.HS_VERIFY_KV.get(key, "json"); }
+  catch (_e) { return { written: false, reason: "read_failed", key, note: "The day's record could not be read (storage error), so this run was not added and the record was not rewritten. GET /sweep/day may then miss this run; it never shows it as measured by mistake." }; }
+  if (cur && !Array.isArray(cur.runs)) return { written: false, reason: "malformed", key, note: "The day's record is not in the expected shape, so it was left as it is." };
+  const doc = cur || { schema: SWEEP_DAY_SCHEMA, day, runs: [] };
+  if (doc.runs.length >= SWEEP_DAY_MAX_RUNS) return { written: false, reason: "run_cap", key, runs: doc.runs.length, note: "The day already holds " + SWEEP_DAY_MAX_RUNS + " runs; this one was not added." };
+  doc.runs.push(run);
+  try { await env.HS_VERIFY_KV.put(key, JSON.stringify(doc), { expirationTtl: 60 * 60 * 24 * SWEEP_DAY_TTL_DAYS }); }
+  catch (_e) { return { written: false, reason: "write_failed", key }; }
+  return { written: true, key, runs: doc.runs.length };
+}
+
+// 0.4.21. GET /sweep/day?day=YYYY-MM-DD。その日の回を全部と、due の行が全部測られたか (complete) と、測られていない行 (missing)。
+// complete は「その日の回の記録が 1 件以上あり、どの回も登録簿を読めていて、due の行が全部、測られたか、断られた (excused) か」。
+// 測られたの根拠は、どれかの回が測った事、または回が「今日もう測ってある」と履歴で確かめた事。
+// 読めなかった時は read_failed で 503。記録が無い日は recorded:false で、complete は false (測ったとは言わない)。
+function summarizeSweepDay(day, doc) {
+  const runs = Array.isArray(doc.runs) ? doc.runs : [];
+  const due = new Map(), measured = new Map(), excusedMap = new Map(), errors = new Map();
+  for (const r of runs) {
+    for (const d of (r.due || [])) if (d && d.endpoint && !due.has(d.endpoint)) due.set(d.endpoint, d.tier || null);
+    for (const m of (r.measured || [])) if (m && m.endpoint) measured.set(m.endpoint, { by: "run at " + r.at, status: m.status || null });
+    for (const a of (r.already_measured_today || [])) if (a && a.endpoint && !measured.has(a.endpoint)) measured.set(a.endpoint, { by: "history (" + (a.at || "today") + ")", status: null });
+    for (const e of (r.excused || [])) if (e && e.endpoint) excusedMap.set(e.endpoint, e.reason_code || "excused");
+    for (const e of (r.errors || [])) if (e && e.endpoint) errors.set(e.endpoint, e.error || "error");
+  }
+  for (const [ep] of excusedMap) if (!due.has(ep)) due.set(ep, null);
+  const missing = [];
+  for (const [ep, tier] of due) {
+    if (measured.has(ep) || excusedMap.has(ep)) continue;
+    missing.push({ endpoint: ep, tier, ...(errors.has(ep) ? { last_error: errors.get(ep) } : {}) });
+  }
+  const registryFailed = runs.some((r) => r && r.registry_read_failed);
+  const complete = runs.length > 0 && !registryFailed && missing.length === 0;
+  return {
+    day, schema: doc.schema || SWEEP_DAY_SCHEMA, recorded: true,
+    complete,
+    run_count: runs.length,
+    due_count: due.size,
+    measured_count: [...due.keys()].filter((ep) => measured.has(ep)).length,
+    excused: [...excusedMap].map(([endpoint, reason_code]) => ({ endpoint, reason_code })),
+    missing,
+    ...(registryFailed ? { registry_read_failed_in_a_run: true } : {}),
+    complete_means: "every row that was due on this UTC day was measured (by a run of the day, or found already measured in its history) or excused (owner declined, quarantined, off the Marketplace list on the replica, measured by the replica), and every run of the day could read the register. A run whose own record could not be written is not listed here; see that run's day_record in /sweep/last.",
+    runs
+  };
+}
+async function readSweepDay(env, day) {
+  if (!env || !env.HS_VERIFY_KV) return { status: 503, body: { day, error: "storage_unavailable", complete: null, runs: null, note: "Storage is not bound here, so the gate cannot say. This is NOT an empty day." } };
+  let doc;
+  try { doc = await env.HS_VERIFY_KV.get(SWEEP_DAY_PREFIX + day, "json"); }
+  catch (_e) { return { status: 503, body: { day, error: "sweep_day_read_failed", read_failed: true, complete: null, runs: null, note: "The record of this day's sweeps could not be read (storage error). This is a read failure, NOT a statement that no sweep ran. Try again." } }; }
+  if (!doc) return { status: 200, body: { day, recorded: false, complete: false, run_count: 0, runs: [], missing: null, note: "No sweep run is recorded for this UTC day (none ran yet, or the day is older than " + SWEEP_DAY_TTL_DAYS + " days, or before 0.4.21). complete is false because nothing says the day's rows were measured." } };
+  if (!Array.isArray(doc.runs)) return { status: 503, body: { day, error: "sweep_day_malformed", read_failed: true, complete: null, runs: null, note: "The record of this day is not in the expected shape. This is NOT an empty day." } };
+  return { status: 200, body: summarizeSweepDay(day, doc) };
 }
 
 // 公開の登録簿。watchlist と既存の hist:* を読むだけで、何も測らず、何も保存しない。
@@ -2697,10 +3746,10 @@ const TOOL_CALL_CONSENT = new Set([
 // 読むだけで何も実行しない。取れなければ同意無し(fail-closed)。取れなかった理由は判定に刻む。
 const CONSENT_WELL_KNOWN_PATH = "/.well-known/mcp-conduct.json";
 
-async function wellKnownConsent(endpoint) {
+async function wellKnownConsent(endpoint, pc) {
   const url = new URL(endpoint).origin + CONSENT_WELL_KNOWN_PATH;
   try {
-    const res = await withTimeout(probeFetch(url), CONFIG.timeout_ms);
+    const res = await withTimeout(probeFetch(url, undefined, pc), CONFIG.timeout_ms);
     if (!res.ok) return { consent: false, url, file_present: false, declined: false, reason: "no consent file at " + CONSENT_WELL_KNOWN_PATH + " (http " + res.status + ")" };
     let body;
     try { body = await res.json(); } catch (_e) { return { consent: false, url, file_present: true, declined: false, reason: "consent file is not JSON" }; }
@@ -2738,7 +3787,7 @@ function notifyTargetProblem(u) {
   const h = p.hostname.toLowerCase();
   if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal")) return "notify must not point at a local name";
   if (/^\d+\.\d+\.\d+\.\d+$/.test(h) || h.startsWith("[")) return "notify must be a hostname, not an IP literal";
-  if (h === "gate.horizonshield.dev" || h === "ledger.horizonshield.dev") return "notify must not point at the gate or the ledger";
+  if (h === "gate.horizonshield.dev" || h === "ledger.horizonshield.dev" || h === new URL(gateOrigin()).hostname) return "notify must not point at the gate or the ledger";
   if (p.username || p.password) return "notify must not carry credentials";
   return null;
 }
@@ -2767,12 +3816,12 @@ function wellKnownDeclared(body) {
 
 // 同意の解決。順に: 扉のソースの同意リスト(公開)→ origin の well-known ファイル → 無し。
 // 要求者の申告はここに入れない。申告は所有の証明ではないので、別の根拠(requester)として刻む。
-async function resolveConsent(endpoint) {
+async function resolveConsent(endpoint, pc) {
   if (TOOL_CALL_CONSENT.has(endpoint)) {
     // 0.4.0. 自前の行は well-known を読まん(掃引の subrequest 枠 50 を守る。自前の行に notify は要らん)。
     return { consent: true, source: "operator_list", declined_listing: false, declared: null, basis: "operator consent list (TOOL_CALL_CONSENT in the gate's source, published)" };
   }
-  const wk = await wellKnownConsent(endpoint);
+  const wk = await wellKnownConsent(endpoint, pc);
   if (wk.consent) {
     return { consent: true, source: "well_known", declined_listing: wk.declined === true, declared: wk.declared || null, basis: "consent file on the origin (" + wk.url + ") sets allow_tool_call true, read at " + wk.fetched_at + "; only the owner of the origin can place a file there" };
   }
@@ -3001,6 +4050,7 @@ function openapiDocBase(origin) {
       },
       "/mould": g("Mould records. What class of assumption a fix came from, where the author searched for it, and what they found. A record with an empty search is published as such.", ""),
       "/sweep/last": g("When the last scheduled re-measurement ran, under which coordinate rule, and why", ""),
+      "/sweep/day": g("Every sweep run of one UTC day (query day=YYYY-MM-DD, default today), and whether every row due that day was measured or excused (complete, missing). A failed read is 503, never an empty day", ""),
       "/nenrin/window": g("The instant coordinate's public window: salt commitment at creation, pinned rule, beacon, salt revealed after the window closes (0.3.5), and since 0.4.0 whether the commitment was filed to the ledger witness intake before the window opened", ""),
       "/register/lookup": g("One read before connecting (conduct-v1.1 section 7): status verified / pending / declined / unknown, the last published ring's counts, where the record lives, and what the answer does not establish. Query endpoint=<https MCP endpoint>. Cached 24 hours. No score.", ""),
       "/watchlist": g("Endpoints scheduled for re-measurement", ""),
@@ -3046,7 +4096,9 @@ const OA_READ = {
 };
 const OA_REC_SHA = "8c78153b24677fe667158322f1703b2d93c36a353e1d31da619f92585d1ca244";
 const OA_EXAMPLES = {
-  "/health": { ok: true, gate_version: "0.4.15", gate_commit: "9475e33415c3" },
+  // 2026-10-13: the three fix markers (concurrency audit G2 to G5) added to the captured shape; the test demands key parity with the live route.
+  // 2026-11-05 (0.4.23): measured_from added the same way, with the gate's default value.
+  "/health": { ok: true, gate_version: "0.4.15", gate_commit: "9475e33415c3", measured_from: { platform: "cloudflare", origin: "https://gate.horizonshield.dev" }, mould_index: "per-key-20261013", removed_stones: "per-key-20261013", sweep: "single-flight-20261013" },
   "/register/lookup": {
     endpoint: "https://mcp.horizonshield.dev/mcp",
     status: "pending",
@@ -3089,6 +4141,7 @@ const OA_OPS = {
   "/health": ["get", "getHealth", "operations", "application/json"],
   "/mould": ["get", "listMouldRecords", "specification", "application/json"],
   "/sweep/last": ["get", "getLastSweep", "operations", "application/json"],
+  "/sweep/day": ["get", "getSweepDay", "operations", "application/json"],
   "/nenrin/window": ["get", "getCoordinateWindow", "operations", "application/json"],
   "/register/lookup": ["get", "lookupEndpoint", "register", "application/json", { parameters: [OA_EP_Q] }],
   "/watchlist": ["get", "listWatchlist", "register", "application/json"],
@@ -3102,6 +4155,7 @@ const OA_ADDED = {
   "/keys/agreement.json": { get: { summary: "The agreement record signing key", description: "a2a-agreement-v1.1 records carry their key inside the signed bytes; this URL only answers whether the key is the one this domain serves." } },
   "/keys/witness.json": { get: { summary: "The witness key this gate signs observations with", description: "Separate from the operator key and the card key." } },
   "/.well-known/did.json": { get: { summary: "DID document for did:web:gate.horizonshield.dev", description: "Binds the card signing key (and the operator key when present) to this domain without any registry." } },
+  "/.well-known/agent-card-signatures.json": { get: { summary: "Which card signature covers which bytes", description: "The card carries two ES256 signatures by one key: one over RFC 8785 of the served card, one over the official A2A SDK form. This names each, with the payload recipe and the payload's SHA-256, so a reader can recompute both without asking." } },
   "/.well-known/jwks.json": { get: { summary: "JWKS for the agent card signature", description: "The key that verifies the A2A section 8.4 signature on /.well-known/agent-card.json." } },
   "/.well-known/key-history.json": { get: { summary: "Every public key this domain has signed with, and its status", description: "key-history-v1: card, agreement, witness and operator keys, when each began, whether it is active, retired or revoked, and the rule under which a revoked key's signature still counts. history_sha256 is anchored on the JIDEC ledger when the list changes." } },
   "/watch": {
@@ -3145,6 +4199,7 @@ const OA_ADDED_IDS = {
   "/keys/agreement.json": ["getAgreementKey", "keys", "application/json"],
   "/keys/witness.json": ["getWitnessKey", "keys", "application/json"],
   "/.well-known/did.json": ["getDidDocument", "keys", "application/json"],
+  "/.well-known/agent-card-signatures.json": ["getCardSignatureForms", "keys", "application/json"],
   "/.well-known/jwks.json": ["getJwks", "keys", "application/json"],
   "/.well-known/key-history.json": ["getKeyHistory", "keys", "application/json"],
   "/watch": ["getWatch", "register", "application/json"]
@@ -3506,7 +4561,11 @@ function endpointPage(origin, row) {
 }
 
 async function publicRegister(env) {
-  const list = await watchlist(env);
+  // 2026-10-13 (#13). Throws ReadFailure when the register cannot be read; callers answer 503, never a shorter list.
+  const all = await watchlistChecked(env);
+  // 0.4.23. 写し (GATE_PATHS=replica) の /register は Marketplace の客の行だけ。一覧から外れた行は unlisted に分けて出す。
+  const replicaScope = pathsLimited(env);
+  const list = replicaScope ? all.filter((w) => w.source === MARKETPLACE_SOURCE && !w.marketplace_unlisted) : all;
   const rows = [];
   let joined = 0;
   for (const w of list) {
@@ -3517,13 +4576,16 @@ async function publicRegister(env) {
       measurements: null,
       first_at: null,
       latest: null,
-      history_url: "https://gate.horizonshield.dev/history?endpoint=" + encodeURIComponent(w.endpoint)
+      history_url: gateOrigin() + "/history?endpoint=" + encodeURIComponent(w.endpoint)
     };
     const lbl = OPERATOR_LABELS[w.endpoint];
     if (lbl) row.operator_label = lbl;
     row.requested_by = w.requested_by || "unrecorded (row added before 0.3.1)";
     if (w.quarantined) row.quarantined = { since: w.quarantined.since, proposal_sha256: w.quarantined.proposal_sha256, ...(w.quarantined.until ? { until: w.quarantined.until } : {}), active: isQuarantined(w), effect: "not measured and no verdict served while active; a stop, not a finding (TSUGI, gate 0.4.10)" };
     if (w.quarantine_lifted) row.quarantine_lifted = { at: w.quarantine_lifted.at, proposal_sha256: w.quarantine_lifted.proposal_sha256 };
+    // 0.4.23. Marketplace の一覧から写した行。扉の役では、一覧から外れた行も消さずに出し、測らない事を書く。
+    if (w.source === MARKETPLACE_SOURCE) row.source = MARKETPLACE_SOURCE;
+    if (w.marketplace_unlisted && !replicaScope) row.marketplace_unlisted = { since: w.marketplace_unlisted.at || null, effect: "off the Microsoft Marketplace daily list: not measured while it is off the list. The row and its history are kept." };
     if (w.owner_declined_at) row.owner_declined = { since: w.owner_declined_at, how: CONSENT_WELL_KNOWN_PATH + " on the origin sets listing to decline", effect: "not measured while the file says so; no verdict exists for this row" };
     row.tool_call_consent = TOOL_CALL_CONSENT.has(w.endpoint);
     if (joined < REGISTER_JOIN_MAX) {
@@ -3531,6 +4593,8 @@ async function publicRegister(env) {
       const hist = await readHistory(env, w.endpoint);
       const entries = (hist && Array.isArray(hist.entries)) ? hist.entries : [];
       row.measurements = entries.length;
+      // 2026-10-13 (#13). A failed history read is not zero measurements.
+      if (hist && hist.read_failed) { row.measurements = null; row.history_read_failed = true; row.history_note = hist.note; }
       row.first_at = entries.length ? (entries[0].at || null) : null;
       const latest = entries.length ? entries[entries.length - 1] : null;
       if (latest) {
@@ -3565,9 +4629,27 @@ async function publicRegister(env) {
     }
     rows.push(row);
   }
+  // 0.4.23. 扉の側: 写しが測った Marketplace の客の行を、扉が確かめた結果と一緒に載せる。扉の行は書き換えない。
+  let replicaImport = null;
+  if (replicaOrigin(env)) replicaImport = await mergeReplicaRows(env, rows, Date.now());
   const removed = await readRemoved(env);
+  if (replicaScope) {
+    return {
+      rows_scope: "Only the endpoints of Microsoft Marketplace customers measured on this origin. The full public register, which lists these rows too, is at " + DEFAULT_PUBLIC_ORIGIN + "/register.",
+      measured_from: measuredFrom(),
+      unlisted: all.filter((w) => w.source === MARKETPLACE_SOURCE && w.marketplace_unlisted).map((w) => ({ endpoint: w.endpoint, since: w.marketplace_unlisted.at || null })),
+      removed_rows: removed,
+      ...(removed === null ? { removed_read_failed: true, removed_note: REMOVED_READ_FAILED_NOTE } : {}),
+      count: rows.length,
+      gate_commit: gateCommit(),
+      note: "Rows are scheduled measurements, not endorsements. Every stored verdict carries a record_sha256; the bytes are at /record/<sha> on this origin and hash to it.",
+      rows: rows
+    };
+  }
   return {
+    ...(replicaImport ? { replica_import: replicaImport } : {}),
     removed_rows: removed,
+    ...(removed === null ? { removed_read_failed: true, removed_note: REMOVED_READ_FAILED_NOTE } : {}),
     count: rows.length,
     max: REGISTRY_MAX,
     gate_commit: gateCommit(),
@@ -3625,7 +4707,9 @@ const DEFAULT_WATCHLIST = [
 
 // 既定の自社分、旧来の watch:endpoints、新しい watch:registry を束ねて返す。
 // 返すのは {endpoint, tier, webhook} の配列。tier は self / free / paid。
-async function watchlist(env) {
+// 2026-10-13. regIn: a register the caller already read (with readRegistryChecked); omitted, it reads as before.
+// strict: a failed read of the legacy list returns null instead of continuing without its rows (#13).
+async function watchlist(env, regIn, strict) {
   const out = [];
   const seen = new Set();
   const push = (ep, tier, webhook, extra) => {
@@ -3633,21 +4717,27 @@ async function watchlist(env) {
     seen.add(ep);
     out.push({ endpoint: ep, tier: tier, webhook: webhook || null, ...(extra || {}) });
   };
-  for (const ep of DEFAULT_WATCHLIST) push(ep, "self", null, { requested_by: "operator" });
-  if (env && env.HS_VERIFY_KV) {
+  // 0.4.23. 写し (OWN_ROWS=off) は自前の行を測らない。自前の行は Cloudflare の扉が測る。写しが測ると同じ行を 2 か所で測り、
+  // 扉自身 (gate.horizonshield.dev) の行は中継の無い写しでは gate-side の例外になる。既定 (var 無し) は今までどおり載せる。
+  const ownRows = ownRowsOn(env);
+  if (ownRows) for (const ep of DEFAULT_WATCHLIST) push(ep, "self", null, { requested_by: "operator" });
+  if (ownRows && env && env.HS_VERIFY_KV) {
     try {
       const legacy = await env.HS_VERIFY_KV.get("watch:endpoints", "json");
       if (Array.isArray(legacy)) for (const ep of legacy) push(ep, "self", null, { requested_by: "operator" });
-    } catch (_e) { /* KV が読めなければ既定値で続ける */ }
+    } catch (_e) { if (strict) return null; /* KV が読めなければ既定値で続ける */ }
   }
-  const reg = await readRegistry(env);
+  const reg = regIn || await readRegistry(env);
   for (const ep of Object.keys(reg)) {
     const r = reg[ep] || {};
     push(ep, r.tier === "paid" ? "paid" : "free", r.webhook || null, {
       requested_by: r.requested_by || "unrecorded (row added before 0.3.1)",
       owner_declined_at: r.owner_declined_at || null,
       quarantined: r.quarantined || null,
-      quarantine_lifted: r.quarantine_lifted || null
+      quarantine_lifted: r.quarantine_lifted || null,
+      // 0.4.23. 写しの振り分け。source marketplace の行と、一覧から外れた印。
+      ...(r.source ? { source: r.source } : {}),
+      ...(r.marketplace_unlisted ? { marketplace_unlisted: r.marketplace_unlisted } : {})
     });
   }
   return out;
@@ -3789,7 +4879,9 @@ function summariseCoordinate(cd) {
 // SHA-256 するだけで path と一致する。散文の解釈が 1 文字も要らん。保存前に sha を再計算して一致を確かめる。
 const RECORD_KEY_PREFIX = "rec:";
 const RECORD_BYTES_SINCE = "2026-09-09";
-function recordBytesUrl(sha) { return "https://gate.horizonshield.dev/record/" + sha; }
+// 0.4.23. 行ごとの記録と履歴の URL は、測った所の origin (gateOrigin、既定は扉) を指す。写しの記録は写しが配る。
+// 公開の登録簿と誰でも使える口 (/register、/check、匿名の /watch、/e/、/embed) は扉 (DEFAULT_PUBLIC_ORIGIN) のまま。
+function recordBytesUrl(sha) { return gateOrigin() + "/record/" + sha; }
 function canonicalOf(record) {
   if (record && typeof record.__canonical === "string") return record.__canonical;
   if (!record || typeof record !== "object") return null;
@@ -3814,14 +4906,19 @@ async function storeRecordBytes(env, record) {
 }
 async function readRecordBytes(env, sha) {
   if (!env || !env.HS_VERIFY_KV) return null;
-  try { return await env.HS_VERIFY_KV.get(RECORD_KEY_PREFIX + sha, "text"); } catch (_e) { return null; }
+  // 2026-10-13 (#13). null only when nothing is stored; a failed read throws instead of reading as not_stored.
+  try { return await env.HS_VERIFY_KV.get(RECORD_KEY_PREFIX + sha, "text"); }
+  catch (_e) { throw new ReadFailure("record_read_failed", "The stored bytes for this sha"); }
 }
 
 async function recordHistory(env, endpoint, record) {
   if (!env || !env.HS_VERIFY_KV) return null;
   const key = await histKey(endpoint);
-  let prev = null;
-  try { prev = await env.HS_VERIFY_KV.get(key, "json"); } catch (_e) {}
+  let prev = null, prevReadFailed = false;
+  // 2026-10-13. A failed read used to leave prev null, and the put below then replaced up to HISTORY_MAX entries with
+  // this one and reported no change. Now a failed read writes nothing: the verdict is still returned, the history and
+  // the change feed stay as they were.
+  try { prev = await env.HS_VERIFY_KV.get(key, "json"); } catch (_e) { prevReadFailed = true; }
   const entries = (prev && Array.isArray(prev.entries)) ? prev.entries : [];
   const last = entries.length ? entries[entries.length - 1] : null;
   const entry = summarise(record);
@@ -3848,9 +4945,11 @@ async function recordHistory(env, endpoint, record) {
   entries.push(entry);
   while (entries.length > HISTORY_MAX) entries.shift();
 
-  try {
-    await env.HS_VERIFY_KV.put(key, JSON.stringify({ endpoint, entries }));
-  } catch (_e) { /* 書けなくても判定は返す */ }
+  if (!prevReadFailed) {
+    try {
+      await env.HS_VERIFY_KV.put(key, JSON.stringify({ endpoint, entries }));
+    } catch (_e) { /* 書けなくても判定は返す */ }
+  } else entry.history_note = "the previous history could not be read, so this measurement was not appended to it";
 
   // 到達できなかった回が連続で何回続いたか。1回の回線の詰まりで赤い通知を飛ばさない。
   // **誤報を1回でも出した監視に、二度目の金は払われない。**
@@ -3875,8 +4974,8 @@ async function recordHistory(env, endpoint, record) {
       }
     }
     lastFlips = flips;
-    let changes = [];
-    try { changes = (await env.HS_VERIFY_KV.get("changes:recent", "json")) || []; } catch (_e) {}
+    let changes = [], changesReadFailed = false;
+    try { changes = (await env.HS_VERIFY_KV.get("changes:recent", "json")) || []; } catch (_e) { changesReadFailed = true; }
     // 表面の移動を、条件の反転と同じ重さで書く。読み手にとってはこちらの方が実害が早い。
     const scBits = [];
     if (sc) {
@@ -3906,7 +5005,7 @@ async function recordHistory(env, endpoint, record) {
       } : {})
     });
     while (changes.length > CHANGES_MAX) changes.shift();
-    try { await env.HS_VERIFY_KV.put("changes:recent", JSON.stringify(changes)); } catch (_e) {}
+    if (!changesReadFailed) { try { await env.HS_VERIFY_KV.put("changes:recent", JSON.stringify(changes)); } catch (_e) {} }
   }
   // 3回連続で到達不能になった時点で、ちょうど1回だけ鳴らす。
   // 指紋は2回目以降変わらないので、changed だけを見ていると永久に鳴らない。
@@ -3925,10 +5024,13 @@ async function readHistory(env, endpoint) {
     return { endpoint, entries: [], note: "History storage is not bound on this deployment, so nothing has been recorded yet." };
   }
   const key = await histKey(endpoint);
-  try {
-    const v = await env.HS_VERIFY_KV.get(key, "json");
-    if (v) return annotateHistory(v);
-  } catch (_e) {}
+  let v;
+  try { v = await env.HS_VERIFY_KV.get(key, "json"); }
+  catch (_e) {
+    // 2026-10-13 (#13). A failed read used to come back as "No history recorded". entries is null, not [].
+    return { endpoint, entries: null, error: "history_read_failed", read_failed: true, note: "The history for this endpoint could not be read (storage error). This is a read failure, NOT a statement that nothing is recorded. Try again." };
+  }
+  if (v) return annotateHistory(v);
   return { endpoint, entries: [], note: "No history recorded for this endpoint yet. It may not be on the watchlist." };
 }
 
@@ -3945,7 +5047,8 @@ async function readChanges(env) {
       not_a_judgement: "The MCP specification treats tool list changes as normal operation. Nothing here says a change was wrong. It says a change happened, and on what date."
     };
   } catch (_e) {
-    return { changes: [], note: "could not read changes" };
+    // 2026-10-13 (#13). Was { changes: [] }, read by /changes and /feed.xml as "no change recorded".
+    return { changes: null, error: "changes_read_failed", read_failed: true, note: "The change feed could not be read (storage error). This is NOT a statement that nothing changed. Try again." };
   }
 }
 
@@ -3963,7 +5066,9 @@ async function fileInstantCommitment(env, wid, st, nowMs, fetchImpl) {
   if (!env || !env.HS_VERIFY_KV || !wid || !st || !st.commitment) return null;
   const key = "nenrin:commitfiled:" + wid;
   let prev = null;
-  try { prev = await env.HS_VERIFY_KV.get(key, "json"); } catch (_e) { prev = null; }
+  // 2026-10-13 (#13). A failed read used to file again and overwrite the first filing (and its before_open) with this one.
+  try { prev = await env.HS_VERIFY_KV.get(key, "json"); }
+  catch (_e) { return { window_id: wid, commitment: st.commitment, http: null, sha: null, error: "commitment_filed_read_failed", read_failed: true, note: "whether this window's commitment was already filed could not be read (storage error), so nothing was filed or written in this run" }; }
   if (prev && prev.sha) return prev;
   const bounds = nenrin.windowBounds(wid);
   const filedAt = new Date(nowMs).toISOString();
@@ -3973,8 +5078,9 @@ async function fileInstantCommitment(env, wid, st, nowMs, fetchImpl) {
     purpose: "nenrin-instant-commitment-v1: " + wid,
     walked_at: st.salt_created_at,
     walker: { tool: "hs-verify-gate", version: CONFIG.version },
-    base: "https://gate.horizonshield.dev/nenrin/window/" + wid,
-    witness: { name: "gate.horizonshield.dev", vantage: "cloudflare-worker" },
+    // 0.4.23. 写しは自分の窓の塩を作り、自分の origin の窓のページを base にして出す。既定は扉のまま (1 バイトも変わらない)。
+    base: gateOrigin() + "/nenrin/window/" + wid,
+    witness: { name: new URL(gateOrigin()).hostname, vantage: gateVantageLabel() },
     mode: "commitment",
     commitment: st.commitment,
     commitment_recipe: "sha256('nenrin-instant-salt-v1:' + salt); the salt is served at base once the window has closed",
@@ -4008,29 +5114,89 @@ async function fileInstantCommitment(env, wid, st, nowMs, fetchImpl) {
 }
 async function commitmentFiled(env, wid) {
   if (!env || !env.HS_VERIFY_KV || !wid) return null;
-  try { return await env.HS_VERIFY_KV.get("nenrin:commitfiled:" + wid, "json"); } catch (_e) { return null; }
+  // 2026-10-13 (#13). null means not filed (the page says so), so a failed read throws instead.
+  try { return await env.HS_VERIFY_KV.get("nenrin:commitfiled:" + wid, "json"); }
+  catch (_e) { throw new ReadFailure("commitment_filed_read_failed", "The filing record of this window's commitment"); }
 }
 
+// 2026-10-13 (concurrency audit G4, G5). One sweep at a time. The cron (18:00Z) and the operator's POST /sweep both
+// land here; two that overlapped wrote hist:<sha16> and changes:recent from two stale copies (one entry or change
+// line lost) and could both open the NENRIN window (two salts: the commitment filed for one, rows derived from the
+// other). The lease lives in SweepLeaseDO (src/sweep_lease.js), one instance, one block at a time. busy answers
+// { ran: false, error: "sweep_in_progress" } (POST /sweep sends it as 409; the cron skips); a lease error answers
+// { ran: false, error: "sweep_lease_unavailable" } and nothing is swept (fail closed, 503). Neither writes sweep:last:
+// that record belongs to the sweep that ran. Without the binding (unit tests, the GCP twin) the sweep runs unleased,
+// as before. The lease alone is the fix for hist:<sha16> and changes:recent: their public shape is one JSON value per
+// endpoint (entries, up to 400) and one list of 50 change lines, read whole by /history, /changes, /feed.xml and the
+// nightly archive, so one key per entry would turn one read into hundreds of gets without changing what a reader
+// sees; with every writer serialized here, the read-append-put is safe.
+const SWEEP_IN_PROGRESS = "sweep_in_progress";
+const SWEEP_LEASE_UNAVAILABLE = "sweep_lease_unavailable";
 async function runDailySweep(env, opts) {
+  const holder = (opts && opts.holder) || "unknown";
+  const lease = await acquireSweepLease(env, holder, Date.now());
+  if (lease.mode === "busy") {
+    return { ran: false, error: SWEEP_IN_PROGRESS, holder: lease.holder, started_at: lease.started_at, lease_expires_at: lease.expires_at, requested_by: holder,
+      note: "Another sweep holds the lease, so this one did not run and wrote nothing. Two sweeps at once would append history and open the NENRIN window from two stale copies. Wait for /sweep/last to move, then retry." };
+  }
+  if (lease.mode === "error") {
+    return { ran: false, error: SWEEP_LEASE_UNAVAILABLE, detail: lease.error, requested_by: holder,
+      note: "The sweep lease (Durable Object) could not be taken, so nothing was measured and nothing was written. This is a stop, not a measurement. Retry." };
+  }
+  try { return await runDailySweepUnleased(env, opts); }
+  finally { if (lease.mode === "acquired") await releaseSweepLease(env, lease.token); }
+}
+
+async function runDailySweepUnleased(env, opts) {
   const now = Date.now();
   const force = !!(opts && opts.force);
-  const list = await watchlist(env);
-  // 0.4.0. subrequest の予算。掃引の間だけ数える。
-  const budget = Number(env && env.SUBREQUEST_BUDGET) || SUBREQUEST_BUDGET_DEFAULT;
-  sweepBudget = { used: 0 };
-  try {
+  // 0.4.21. その UTC 日。既に測った行を外す判定と、日ごとの記録 sweep:day:<日> の鍵に使う。
+  const today = new Date(now).toISOString().slice(0, 10);
+  const trigger = (opts && opts.trigger) || "unknown";
+  const keyClass = (opts && opts.key_class) || "unknown";
+  const excused = [];
+  // 0.4.0. subrequest の予算。掃引の間だけ数える。0.4.21 から既定の数は sweepBudgetLimit の一か所。
+  const budget = sweepBudgetLimit(env);
+  // 0.4.22. 数と文脈はこの掃引の pc に持つ (module の値にしない)。cron の入口なら cron、POST /sweep なら http (0.4.21 までと同じ文)。
+  const pc = { via: trigger === "cron" ? "cron" : "http", budget: { used: 0 } };
+  const sweepFetch = (u, init) => countingFetch(u, init, pc);
 
+  // 0.4.23. 写しは Marketplace の一覧を登録簿に写してから (routeSync)、扉は写しの行を確かめてから (replicaImport)、登録簿を読む。
+  // どちらも lease の内側で、この掃引の fetch の数に入る。失敗しても掃引は止めず、結果を記録に残す。
+  let routeSync = null, replicaImport = null, replicaCovered = new Map();
+  if (routeSyncOn(env)) {
+    // 扉の役で HTTP から呼ばれた掃引 (POST /sweep) は一覧を読まない。HTTP で呼ばれたこの Worker から自ゾーン (marketplace.horizonshield.dev) へは
+    // 522 になる (上の測定経路の実測)。鍵を中継に渡さないため、中継も使わない。cron の 4 回が読む。
+    if (!pathsLimited(env) && pc.via === "http") routeSync = { ok: false, skipped: true, at: new Date(now).toISOString(), reason: "not read in a sweep started over HTTP (this worker cannot reach its own zone over HTTP); the cron runs read the list", note: "Nothing on the register was changed in this run." };
+    else {
+      try { routeSync = await syncMarketplaceRows(env, pc, new Date(now).toISOString()); }
+      catch (e) { routeSync = { ok: false, reason: "sync threw: " + String((e && e.message) || e).slice(0, 160) }; }
+    }
+  }
+  if (replicaOrigin(env) && env.HS_VERIFY_KV) {
+    // state が null (前の回が読めない、または例外) なら、扉は写しに任せる行を持たず、自分の行を今までどおり測る (二重に測る側に倒す)。
+    let imp = null;
+    try { imp = await importReplicaRows(env, pc, now); }
+    catch (e) { imp = { summary: { ok: false, reason: "import threw: " + String((e && e.message) || e).slice(0, 160) }, state: null }; }
+    replicaImport = imp.summary;
+    replicaCovered = replicaCoverage(imp.state, now);
+  }
+  // 2026-10-13 (#13). One register read for the whole sweep, null when it threw. It used to read as {}: outside rows
+  // dropped out silently and quarantined rows could be measured. On null nothing is measured and the record says why.
+  const sreg = await readRegistryChecked(env);
+  const registryReadFailed = sreg === null;
+  const list = await watchlist(env, sreg || {});
   // 0.3.0. 窓の座標をここで 1 回だけ組む。以後これを下へ通す。
   // 取れんかったら旧規則に落ちるが、落ちたことは掃引の記録に残す。
   let coord = null;
-  try { coord = await nenrin.coordinate(env.HS_VERIFY_KV, now, countingFetch); } catch (e) { coord = null; }
+  try { coord = await nenrin.coordinate(env.HS_VERIFY_KV, now, sweepFetch); } catch (e) { coord = null; }
   // 0.4.0. 次の窓(先。開く前に錨が要るのはこっち)と、まだ出しとらんなら今の窓の commitment を台帳に出す。
   // 失敗しても掃引は止めん、結果は記録に残す。窓ごとに 1 本なので、予算に乗るのは初回の掃引だけ。
   const commitments = [];
   if (coord) {
     for (const w of [coord.next_window, { window_id: coord.window_id, commitment: coord.commitment, salt_created_at: coord.salt_created_at }]) {
       if (!w || !w.window_id || !w.commitment) continue;
-      try { const r = await fileInstantCommitment(env, w.window_id, w, now, countingFetch); if (r) commitments.push(r); } catch (_e) {}
+      try { const r = await fileInstantCommitment(env, w.window_id, w, now, sweepFetch); if (r) commitments.push(r); } catch (_e) {}
     }
   }
   const cadenceNote = (coord && coord.derived)
@@ -4040,10 +5206,28 @@ async function runDailySweep(env, opts) {
   const due = [];
   const skipped = [];
   // 0.4.10 TSUGI. 運営者が隔離した行は測らん。順番に並べる前に外す (席を食わん)。止めた事実と、何を引いて止めたか (提案の hash) を残す。
-  const qreg = await readRegistry(env);
+  const qreg = sreg || {};
   for (const w of list) {
+    // Which rows are quarantined lives in the register, so without it no row can be measured safely.
+    if (registryReadFailed) { skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "the register could not be read (storage error), so whether this row is quarantined is unknown and nothing was measured in this run. Not a finding about the endpoint." }); continue; }
     const qrow = qreg[w.endpoint];
-    if (isQuarantined(qrow)) { skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "quarantined by the operator under TSUGI since " + qrow.quarantined.since + " citing proposal " + String(qrow.quarantined.proposal_sha256).slice(0, 16) + ": not measured and no verdict served while quarantined. A quarantine is a stop, not a finding." }); continue; }
+    // 0.4.23. 写しの側: Marketplace の一覧から外れた行は測らない (行は残る)。扉の側: 写しが測り、扉が記録を確かめた行は測らない。
+    if (qrow && qrow.marketplace_unlisted) {
+      skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "off the Microsoft Marketplace daily list since " + (qrow.marketplace_unlisted.at || "unknown") + ": not measured on this origin while it is off the list. The row and its history are kept; it is measured again if it returns to the list." });
+      if (force || (await isDueToday(w.endpoint, w.tier, now, coord))) excused.push({ endpoint: w.endpoint, tier: w.tier, reason_code: "marketplace_unlisted" });
+      continue;
+    }
+    if (replicaCovered.has(w.endpoint)) {
+      const rl = replicaCovered.get(w.endpoint);
+      skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "measured by the replica (" + rl.record_url + ", " + rl.at + "), whose record this gate fetched and recomputed; the gate does not measure the same endpoint a second time. If the replica stops answering or its record stops recomputing for " + (REPLICA_FRESH_MS / 3600000) + " hours, the gate measures this row again." });
+      if (force || (await isDueToday(w.endpoint, w.tier, now, coord))) excused.push({ endpoint: w.endpoint, tier: w.tier, reason_code: "measured_by_replica" });
+      continue;
+    }
+    if (isQuarantined(qrow)) {
+      skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "quarantined by the operator under TSUGI since " + qrow.quarantined.since + " citing proposal " + String(qrow.quarantined.proposal_sha256).slice(0, 16) + ": not measured and no verdict served while quarantined. A quarantine is a stop, not a finding." });
+      if (force || (await isDueToday(w.endpoint, w.tier, now, coord))) excused.push({ endpoint: w.endpoint, tier: w.tier, reason_code: "quarantined" });
+      continue;
+    }
     if (force || (await isDueToday(w.endpoint, w.tier, now, coord))) due.push(w);
     else skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: cadenceNote });
   }
@@ -4051,46 +5235,73 @@ async function runDailySweep(env, opts) {
   // MAX_PER_SWEEP=8 を毎日使い切り、外部の行は順番が来ても「over MAX_PER_SWEEP」で永久に落ちる形やった。
   // 0.3.0 で 9 → 8 に下げた日に、無料層の唯一の席が消えとった。測ったことが無い行が最初、次に古い順。
   // 同点は登録簿の並び順。溢れた分は必ず記録する。黙って切ると「全部測った」ように読める。
+  // 0.4.21. 層を先に見る: 有料 (毎日測る約束) → 自前 → 無料。層の中は一番長く測っていない物から。
+  // その UTC 日に既に測った行は外す (force を除く)。同じ相手を 1 日に 2 回叩かない。だから 4 回の cron は前の回の続きから測る。
+  // 履歴が読めなかった行は「いつ測ったか分からない」ので外さずに測る (測り損ねより 1 回多く測る方を選ぶ)。その事は記録に残す。
   const lastAt = new Map();
+  const historyUnreadable = [];
   for (const w of due) {
     let at = "";
     try {
       const h = await readHistory(env, w.endpoint);
+      if (h && h.read_failed) historyUnreadable.push(w.endpoint);
       const es = (h && Array.isArray(h.entries)) ? h.entries : [];
       at = es.length ? String(es[es.length - 1].at || "") : "";
-    } catch (_e) { at = ""; }
+    } catch (_e) { at = ""; historyUnreadable.push(w.endpoint); }
     lastAt.set(w.endpoint, at);
   }
-  due.sort((a, b) => {
+  const alreadyToday = [];
+  const todo = [];
+  for (const w of due) {
+    const at = lastAt.get(w.endpoint) || "";
+    if (!force && at.slice(0, 10) === today) {
+      alreadyToday.push({ endpoint: w.endpoint, tier: w.tier, at });
+      skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "already measured today (" + at + "): a row is measured at most once per UTC day, except by an operator's force sweep, so this run left it alone. Not a capacity skip." });
+      continue;
+    }
+    todo.push(w);
+  }
+  todo.sort((a, b) => {
+    const ra = SWEEP_TIER_RANK[a.tier] ?? 3, rb = SWEEP_TIER_RANK[b.tier] ?? 3;
+    if (ra !== rb) return ra - rb;
     const x = lastAt.get(a.endpoint) || "", y = lastAt.get(b.endpoint) || "";
     return x < y ? -1 : (x > y ? 1 : 0);
   });
-  for (const w of due.slice(MAX_PER_SWEEP)) {
-    skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "over MAX_PER_SWEEP for this run (order is least recently measured first; this endpoint was last measured " + (lastAt.get(w.endpoint) || "never") + ", so it goes first next time)" });
+  for (const w of todo.slice(MAX_PER_SWEEP)) {
+    skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "over MAX_PER_SWEEP (" + MAX_PER_SWEEP + ") for this run (order is paid, then self, then free, and least recently measured first within a tier; this endpoint was last measured " + (lastAt.get(w.endpoint) || "never") + ", so it goes first next time within its tier)" });
   }
-  const run = due.slice(0, MAX_PER_SWEEP);
+  const run = todo.slice(0, MAX_PER_SWEEP);
 
   const results = [];
   let notifiesSent = 0;
+  let wallStopped = false;
   for (const w of run) {
+    // 0.4.21. wall time の上限。Cron の wall time は 15 分。始めて SWEEP_WALL_BUDGET_MS を過ぎたら新しい行を始めず、次の回に回す。
+    const elapsed = Date.now() - now;
+    if (elapsed > SWEEP_WALL_BUDGET_MS) {
+      wallStopped = true;
+      skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "sweep wall time: " + Math.round(elapsed / 1000) + " s had passed before this row, over the " + Math.round(SWEEP_WALL_BUDGET_MS / 1000) + " s this gate allows one run (a Cron run may last 15 minutes). Not measured in this run; the next run of the day takes it" });
+      continue;
+    }
     // 0.4.0. 残りの予算が 1 行分を切ったら測らん。途中で切れた測定を履歴に載せるより、測らんかった事実を書く方が正しい。
-    const remaining = budget - sweepBudget.used;
+    const remaining = budget - pc.budget.used;
     if (remaining < SUBREQUEST_PER_ENDPOINT) {
-      skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "subrequest budget: " + sweepBudget.used + " of " + budget + " used before this row (the window's first sweep fetches the beacon from three sources and files the commitments; each measured row costs about " + SUBREQUEST_PER_ENDPOINT + "). An overrun aborts a measurement half way, so this row was not measured and goes first next time (order is least recently measured first)" });
+      skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "subrequest budget: " + pc.budget.used + " of " + budget + " used before this row (the window's first sweep fetches the beacon from three sources and files the commitments; each measured row costs about " + SUBREQUEST_PER_ENDPOINT + "). An overrun aborts a measurement half way, so this row was not measured and goes first next time (order is least recently measured first)" });
       continue;
     }
     try {
       // 0.2.4. 手書きの Set か、origin の well-known ファイル。申告は掃引では決して使わん。
-      const consent = await resolveConsent(w.endpoint);
+      const consent = await resolveConsent(w.endpoint, pc);
       // 0.3.1. 所有者が origin の well-known で listing: decline を出しとる行は測らん。断った事実だけ残す。
       if (consent.declined_listing) {
         skipped.push({ endpoint: w.endpoint, tier: w.tier, reason: "owner declined measurement: " + CONSENT_WELL_KNOWN_PATH + " on the origin sets listing to decline. The row stays on the register and says so; nothing was measured and no verdict exists." });
+        excused.push({ endpoint: w.endpoint, tier: w.tier, reason_code: "owner_declined" });
         await markDeclined(env, w.endpoint, true);
         continue;
       }
       await markDeclined(env, w.endpoint, false);
       await markDeclared(env, w.endpoint, consent.declared || null);
-      const record = await runCheck(w.endpoint, consent.consent, consent.basis, consent.source, consent, coord);
+      const record = await runCheck(w.endpoint, consent.consent, consent.basis, consent.source, consent, coord, pc);
       const r = await recordHistory(env, w.endpoint, record);
       const changed = !!(r && r.changed);
       const alertable = !!(r && r.alertable);
@@ -4130,10 +5341,10 @@ async function runDailySweep(env, opts) {
             surface_changed: (r && r.entry && r.entry.surface_change) || null,
             establishes: record.establishes || null,
             does_not_establish: record.does_not_establish || null,
-            history: "https://gate.horizonshield.dev/history?endpoint=" + encodeURIComponent(w.endpoint),
-            lookup: "https://gate.horizonshield.dev/register/lookup?endpoint=" + encodeURIComponent(w.endpoint),
+            history: gateOrigin() + "/history?endpoint=" + encodeURIComponent(w.endpoint),
+            lookup: gateOrigin() + "/register/lookup?endpoint=" + encodeURIComponent(w.endpoint),
             note: "Sent because " + CONSENT_WELL_KNOWN_PATH + " on your origin names this URL as notify (conduct-v1.1). Sent after every scheduled measurement, at most once per hour per endpoint, never from an on-demand /check. Remove the field to stop. The verdict is public either way."
-          }, now, countingFetch);
+          }, now, sweepFetch);
         }
       }
       results.push({ endpoint: w.endpoint, tier: w.tier, status: record.status, reachable: publicReachable(record.reachable), changed, surface_changed: (r.entry && r.entry.surface_change) || null, alert_suppressed: changed && !alertable, notified, notify_status: notifyStatus });
@@ -4166,15 +5377,47 @@ async function runDailySweep(env, opts) {
       window: "/nenrin/window"
     } : { derived: false, why: "coordinate() failed before the sweep; legacy schedule; see /nenrin/window" },
     // 0.4.0. この掃引が使った subrequest の数と予算。溢れた行は skipped に "subrequest budget" で載る。
-    subrequests: { used: sweepBudget.used, budget, per_endpoint_reserve: SUBREQUEST_PER_ENDPOINT, note: "Workers Free allows 50 fetches per invocation; an overrun throws mid-measurement. Rows the budget could not cover are in skipped with the reason and go first next time." },
+    subrequests: { used: pc.budget.used, budget, per_endpoint_reserve: SUBREQUEST_PER_ENDPOINT, note: "The budget is this gate's own cap on fetches in one run (the account is on Workers Paid, whose limit is 10,000 subrequests per invocation, KV calls included). An overrun would abort a measurement half way, so rows the budget could not cover are in skipped with the reason and go first next time." },
+    // 0.4.21. どの回の掃引か (cron か POST /sweep か、どの鍵か。鍵の値は書かない)、並べ方、1 回の上限。
+    trigger,
+    key_class: keyClass,
+    order: "paid, then self, then free; least recently measured first within a tier; rows already measured this UTC day are left alone unless forced",
+    limits: { max_per_sweep: MAX_PER_SWEEP, wall_budget_ms: SWEEP_WALL_BUDGET_MS, runs_per_day: SWEEP_RUNS_PER_DAY, crons: SWEEP_CRONS },
+    already_measured_today: alreadyToday.length,
+    ...(routeSync ? { route_sync: routeSync } : {}),
+    ...(replicaImport ? { replica_import: replicaImport } : {}),
+    wall_ms: Date.now() - now,
+    ...(wallStopped ? { stopped_by: "wall_time" } : {}),
+    ...(historyUnreadable.length ? { history_unreadable: historyUnreadable } : {}),
     results,
     skipped
   };
+  if (registryReadFailed) {
+    out.watched_total = null;
+    out.registry_read_failed = true;
+    out.registry_note = "The register could not be read (storage error). Nothing was measured in this run; skipped lists only the rows that do not come from the register (the gate's own list), because the register's rows could not be read. This is not an empty register.";
+  }
+  // 0.4.21. 日ごとの記録に、この回を 1 件足す。
+  const capacityCode = (r) => /^over MAX_PER_SWEEP/.test(r) ? "over_max" : (/^subrequest budget/.test(r) ? "subrequest_budget" : (/^sweep wall time/.test(r) ? "wall_time" : null));
+  const dayRun = {
+    at: out.at, finished_at: new Date().toISOString(), trigger, key_class: keyClass, force, ran: true,
+    registry_read_failed: registryReadFailed,
+    coordinate_derived: !!(coord && coord.derived === true),
+    due: due.map((w) => ({ endpoint: w.endpoint, tier: w.tier })),
+    measured: results.filter((r) => !r.error).map((r) => ({ endpoint: r.endpoint, tier: r.tier, status: r.status })),
+    errors: results.filter((r) => r.error).map((r) => ({ endpoint: r.endpoint, tier: r.tier, error: String(r.error).slice(0, 200) })),
+    already_measured_today: alreadyToday,
+    excused,
+    capacity_skipped: skipped.map((s) => ({ endpoint: s.endpoint, tier: s.tier, reason_code: capacityCode(String(s.reason || "")) })).filter((s) => s.reason_code),
+    history_unreadable: historyUnreadable,
+    subrequests: { used: pc.budget.used, budget },
+    wall_ms: out.wall_ms
+  };
+  out.day_record = await appendSweepDay(env, today, dayRun);
   if (env && env.HS_VERIFY_KV) {
     try { await env.HS_VERIFY_KV.put("sweep:last", JSON.stringify(out)); } catch (_e) {}
   }
   return out;
-  } finally { sweepBudget = null; }
 }
 
 // ---- MCP インターフェース ----
@@ -4213,6 +5456,7 @@ const GATE_CONDITIONS_SCHEMA = {
     record_bytes: outProp("object", "Where the exact bytes that record_sha256 hashes are served, and since when."),
     instant_coordinate: outProp("object", "How the time of a scheduled measurement and the measured tool are derived rather than chosen."),
     well_known_consent: outProp("object", "The consent file an origin can publish, its path and its fields."),
+    mcp_client: outProp("object", "How this gate calls an MCP endpoint (Accept, initialize params, versions, session, event stream limits) since 0.4.24, and the correction for 0.4.22 and earlier."),
     red_team: outProp("string", "The adversarial test suite this gate is run against, with its scores by version."),
     also_measured_no_verdict: outProp("object", "Measurements that are disclosed and never change a verdict."),
     tiers: outProp("object", "The status words a verdict can carry and what each one means."),
@@ -4245,6 +5489,7 @@ const GATE_CHECK_SCHEMA = {
     consent_lookup: outProp("object", "Present when no proven consent was found: the consent file that was read, the result, and how to consent."),
     consent_assertion_ignored: outProp("object", "Present when the request set allow_tool_call true without proven consent: the assertion was recorded and no tool was called."),
     probed_via: outProp("string", "The network path the probe took (relay or direct)."),
+    measured_from: outProp("object", "Where this measurement was taken, inside the hashed bytes: platform (cloudflare, azure, ...) and origin, the public origin that serves this record and its history. Absent on records before 0.4.23."),
     measurement_note: outProp("string", "Present only when the gate's own relay failed, so that nothing here is read as a statement about the target."),
     checks: outProp("object", "One entry per condition, each with whether it was measured, whether it passed, and the detail."),
     absence_vs_failure: outProp("object", "Condition 06, disclosed and never a verdict: whether the server's tools can tell a failed lookup from an empty one."),
@@ -4620,15 +5865,20 @@ async function verifyVerdict(record) {
 const LOOKUP_HISTORY_MAX_RETURN = 20;
 
 async function lookupServer(env, endpoint) {
-  const wl = await watchlist(env);
+  // 2026-10-13 (#13). A failed read of the register or the history throws ReadFailure instead of reading as
+  // "absent" or "not yet measured". Callers answer it as a failure (503, isError), never as on_register:false.
+  const reg = await readRegistryChecked(env);
+  if (reg === null) throw new ReadFailure("registry_read_failed", "The register");
+  const wl = await watchlist(env, reg, true);
+  if (wl === null) throw new ReadFailure("watchlist_read_failed", WATCHLIST_LEGACY_WHAT);
   const watched = wl.find((w) => w && w.endpoint === endpoint) || null;
-  const reg = await readRegistry(env);
   const regEntry = reg[endpoint] || null;
   const hist = await readHistory(env, endpoint);
+  if (hist && hist.read_failed) throw new ReadFailure("history_read_failed", "The history for this endpoint");
   const entries = (hist && Array.isArray(hist.entries)) ? hist.entries : [];
   const latest = entries.length ? entries[entries.length - 1] : null;
 
-  const historyUrl = "https://gate.horizonshield.dev/history?endpoint=" + encodeURIComponent(endpoint);
+  const historyUrl = gateOrigin() + "/history?endpoint=" + encodeURIComponent(endpoint);
 
   if (!watched && !regEntry && !entries.length) {
     return {
@@ -4687,7 +5937,7 @@ async function lookupServer(env, endpoint) {
 // これを false にすると「載っている大半が失敗」に見えてしまい中立が死ぬので、null にする。
 async function isVerified(env, endpoint) {
   const lu = await lookupServer(env, endpoint);
-  const history_url = "https://gate.horizonshield.dev/history?endpoint=" + encodeURIComponent(endpoint);
+  const history_url = gateOrigin() + "/history?endpoint=" + encodeURIComponent(endpoint);
   // 0.4.1. 再計算の先は hash 対象のバイトそのもの(record_url)。無い entry(0.4.1 より前)は履歴を指すが、
   // 履歴の entry は要約であって hash 対象やない。そのことを recompute_note に書く。
   const record_url = (lu.latest && typeof lu.latest.record_url === "string") ? lu.latest.record_url : null;
@@ -4822,7 +6072,8 @@ async function fetchLastRing(env, endpoint, nowMs, fetchImpl) {
 async function registerLookup(env, endpoint, nowMs, fetchImpl) {
   const now = nowMs || Date.now();
   const lu = await lookupServer(env, endpoint);
-  const reg = await readRegistry(env);
+  const reg = await readRegistryChecked(env);
+  if (reg === null) throw new ReadFailure("registry_read_failed", "The register");
   const row = reg[endpoint] || null;
   const latest = lu.on_register ? (lu.latest || null) : null;
   let status, meaning;
@@ -4852,7 +6103,7 @@ async function registerLookup(env, endpoint, nowMs, fetchImpl) {
   const ring = lu.on_register
     ? await fetchLastRing(env, endpoint, now, fetchImpl)
     : { present: false, slug: ringSlug(endpoint), tried: [], why: "no row on this register, so no ring can exist for it: rings are built from this register's archived /history. Nothing was fetched." };
-  const historyUrl = "https://gate.horizonshield.dev/history?endpoint=" + encodeURIComponent(endpoint);
+  const historyUrl = gateOrigin() + "/history?endpoint=" + encodeURIComponent(endpoint);
   return {
     endpoint,
     status,
@@ -4966,6 +6217,7 @@ async function handleMcp(body, env) {
       try {
         return { jsonrpc: "2.0", id, result: mcpOk(await lookupServer(env, endpoint)) };
       } catch (e) {
+        if (e && e.readFailure) return { jsonrpc: "2.0", id, result: mcpFail({ endpoint: endpoint, ...e.body }) };
         return { jsonrpc: "2.0", id, result: mcpFail({ error: "lookup_failed", message: String(e && e.message || e) }) };
       }
     }
@@ -4989,6 +6241,8 @@ async function handleMcp(body, env) {
       try {
         return { jsonrpc: "2.0", id, result: mcpOk(await isVerified(env, endpoint)) };
       } catch (e) {
+        // 2026-10-13 (#13). A read failure is neither verified:false nor absent; state stays unknown and says why.
+        if (e && e.readFailure) return { jsonrpc: "2.0", id, result: mcpFail({ endpoint: endpoint, state: null, verified: null, ...e.body }) };
         return { jsonrpc: "2.0", id, result: mcpFail({ error: "lookup_failed", message: String(e && e.message || e) }) };
       }
     }
@@ -5011,7 +6265,10 @@ function ownAgentCard(origin) {
     description:
       "Checks whether an MCP server exists, publishes an agent card, discloses who pays it, " +
       "and returns identical output for identical input. Free. Conformance and disclosure only; " +
-      "this gate does not verify that any price returned by a checked server is correct.",
+      "this gate does not verify that any price returned by a checked server is correct. " +
+      "Cloudflare in front of this gate refuses some default client signatures, such as Python urllib, " +
+      "with HTTP 403 and error code 1010 before the request reaches the gate: send an explicit User-Agent. " +
+      "A 403 with error code 1010 is not this gate's authentication answer.",
     // 0.3.3. 1.0 の supportedInterfaces と 0.3 の url/preferredTransport/protocolVersion を同居させる(公式 SDK 1.x は前者を読み、0.3 の SDK は後者を読む)。
     // url は A2A を喋る /a2a を指す。以前は origin を指しとって、A2A client が POST しても JSON-RPC は返っとらんかった(看板が嘘やった)。
     supportedInterfaces: [
@@ -5089,7 +6346,7 @@ function ownAgentCard(origin) {
       {
         id: "verify",
         name: "Verdict verification",
-        description: "Recompute the SHA-256 of a verdict this gate issued, so you do not have to trust the issuer. Available as the verify_verdict tool over MCP.",
+        description: "Recompute the SHA-256 of a verdict this gate issued, so you do not have to trust the issuer. Served by the verify_verdict tool over MCP at /mcp. The A2A interface (SendMessage at /a2a) does not route by skill and does not perform this one: a text part carrying an https URL gets the register reading, anything else gets a usage note. Call verify_verdict over MCP.",
         tags: ["verification", "tamper-evident", "recomputable"],
         examples: ["Verify this verdict hashes to its own record_sha256", "Recompute the digest of a verdict returned by check"],
         inputModes: ["application/json"],
@@ -5098,7 +6355,7 @@ function ownAgentCard(origin) {
       {
         id: "conditions",
         name: "Verification conditions",
-        description: "Return the exact conditions this gate measures (MCP reachability, agent card, compensation disclosure, deterministic output) and how each verdict is recomputed. The get_conditions tool over MCP and GET /spec serve the same methodology.",
+        description: "Return the exact conditions this gate measures (MCP reachability, agent card, compensation disclosure, deterministic output) and how each verdict is recomputed. Served by GET /spec and by the get_conditions tool over MCP at /mcp. The A2A interface (SendMessage at /a2a) does not route by skill and does not perform this one: without an https URL in the text it returns a usage note. Read GET /spec.",
         tags: ["methodology", "transparency", "spec"],
         examples: ["What does this gate actually check?", "How is a verdict recomputed independently?"],
         inputModes: ["text/plain"],
@@ -5107,7 +6364,7 @@ function ownAgentCard(origin) {
       {
         id: "is-verified",
         name: "Verification status",
-        description: "Report whether an endpoint's latest measurement passed all measured conditions. Returns true or null (state: verified, pending, held, watched, absent), never false. Available as the is_verified tool over MCP.",
+        description: "Report whether an endpoint's latest measurement passed all measured conditions. Returns true or null (state: verified, pending, held, watched, absent), never false. Served by GET /is-verified and the is_verified tool over MCP. Over A2A (SendMessage at /a2a), a text part carrying the endpoint URL returns the same reading.",
         tags: ["verification", "status", "honest-null"],
         examples: ["Is https://example.com/mcp currently verified?", "What is this endpoint's latest state on the register?"],
         inputModes: ["text/plain"],
@@ -5116,7 +6373,7 @@ function ownAgentCard(origin) {
       {
         id: "lookup",
         name: "Register lookup",
-        description: "Look up an endpoint's record on the public register: its latest verdict, state, and record SHA-256, with a recompute URL. Available as the lookup_server tool over MCP.",
+        description: "Look up an endpoint's record on the public register: its latest verdict, state, and record SHA-256, with a recompute URL. Served by the lookup_server tool over MCP at /mcp. Over A2A (SendMessage at /a2a) a text part carrying the endpoint URL returns only the register reading (state, record SHA-256 and recompute URL when measured, the same bytes as GET /is-verified), not the full record.",
         tags: ["register", "lookup", "recomputable"],
         examples: ["Look up the record for https://example.com/mcp", "Find the latest verdict hash for this endpoint"],
         inputModes: ["text/plain"],
@@ -5210,20 +6467,35 @@ export default {
   // 「測定が変われば緑ではなくなる」と公開した以上、測り直す者が要る。
   async scheduled(event, env, ctx) {
     GATE_ENV = env;
-    GATE_CONTEXT = "cron";
-    ctx.waitUntil(runDailySweep(env));
+    // 2026-10-13 (G4, G5). The lease is taken inside runDailySweep; when the operator's sweep holds it the cron skips
+    // (ran false, sweep_in_progress) and writes nothing. Logged so the skip is visible in the Worker logs.
+    // 0.4.21. cron は 4 回 (SWEEP_CRONS)。どの回も同じ掃引で、その日に既に測った行は外すので、前の回の続きから測る。
+    ctx.waitUntil(runDailySweep(env, { holder: "cron", trigger: "cron", key_class: "cron" }).then((r) => { if (r && r.ran === false) console.log("sweep skipped: " + JSON.stringify(r).slice(0, 300)); }).catch(() => {}));
     ctx.waitUntil(netFreeze(env, netDay(Date.now() - 86400000)).catch(() => {}));
   },
 
   async fetch(request, env, ctx) {
     GATE_ENV = env;
-    GATE_CONTEXT = "http";
     const url = new URL(request.url);
     const path = url.pathname;
 
     // CORS プリフライト。ブラウザからの POST /check は content-type で preflight が飛ぶ。
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    // 0.4.23. 写しは REPLICA_ROUTES の口だけを出す。他は 404 で、使用の数も数えない (何も読まず、何も書かない)。
+    if (pathsLimited(env)) {
+      const rt = replicaRoute(request.method, path);
+      if (!rt) {
+        return json({ error: "not_served_here", path: path, method: request.method,
+          note: "This origin runs the measuring part of the HORIZON SHIELD verification gate for a limited set of rows and serves only the routes listed in served. Every other route, including the full public register and on-demand checks, is at " + DEFAULT_PUBLIC_ORIGIN + ".",
+          served: REPLICA_ROUTES.map(replicaRouteLabel),
+          gate: DEFAULT_PUBLIC_ORIGIN }, 404);
+      }
+      if (rt.operator && !(env.SWEEP_TOKEN && await ctEqual(request.headers.get("x-sweep-token") || "", env.SWEEP_TOKEN))) {
+        return json({ error: "forbidden", note: "On this origin, adding or changing a row needs the operator key." }, 403);
+      }
     }
 
     // 2026-10-03. draft-schrock-ae-challenge-08 (Authorization Evidence Challenge) の口。/ae の下だけ。
@@ -5370,7 +6642,8 @@ export default {
 
       if (request.method === "GET") {
         if (seg) {
-          const one = await env.HS_VERIFY_KV.get("mould:" + seg, "json");
+          let one;
+          try { one = await env.HS_VERIFY_KV.get("mould:" + seg, "json"); } catch (_e) { return json({ ...MOULD_READ_FAILED, id: seg }, 503); }
           if (!one) {
             return json({
               error: "not_found",
@@ -5380,7 +6653,9 @@ export default {
           }
           return json(one, 200);
         }
-        const idx = (await env.HS_VERIFY_KV.get("mould:index", "json")) || [];
+        // 2026-10-13 (G2). Listed from the record keys, the old blob overlaid read only. A failed read is 503, not an empty ledger.
+        let idx;
+        try { idx = await mouldIndex(env); } catch (_e) { return json({ ...MOULD_USAGE, ...MOULD_READ_FAILED, count: null, records: null }, 503); }
         return json({ ...MOULD_USAGE, count: idx.length, records: idx }, 200);
       }
       if (request.method === "POST") {
@@ -5554,8 +6829,10 @@ export default {
       if (Array.isArray(body)) {
         return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "batch not supported" } }, 400);
       }
-      if (body && body.method === "tools/call" && body.params && body.params.name === "check_conformance") noteRequesterNetwork(env, ctx, request, "mcp");
-      if (body && body.method === "tools/call" && body.params) {
+      // 0.4.21. 自分の掃引が扉自身を測った呼び出し (印 x-hs-own-sweep が鍵で確かめられた物) は /usage に数えない。
+      const ownSweepCall = !!(body && body.method === "tools/call" && request.headers.get(OWN_SWEEP_HEADER) && await isOwnSweepRequest(request, env, Date.now()));
+      if (!ownSweepCall && body && body.method === "tools/call" && body.params && body.params.name === "check_conformance") noteRequesterNetwork(env, ctx, request, "mcp");
+      if (!ownSweepCall && body && body.method === "tools/call" && body.params) {
         const _tn = typeof body.params.name === "string" && MCP_TOOLS.some((t) => t.name === body.params.name) ? body.params.name : "unknown_tool";
         const _a = (body.params.arguments && typeof body.params.arguments === "object") ? body.params.arguments : {};
         const _u = [_a.endpoint, _a.url, _a.server_url, _a.server, _a.endpoint_url, _a.agent].find((x) => typeof x === "string" && x);
@@ -5615,7 +6892,9 @@ export default {
       const sha = path.slice("/record/".length).toLowerCase();
       if (!/^[0-9a-f]{64}$/.test(sha)) return json({ error: "bad_sha", usage: "/record/<64 hex record_sha256>", note: "The path is the SHA-256 of the body it serves." }, 400);
       if (!env || !env.HS_VERIFY_KV) return json({ error: "storage_unavailable", sha }, 503);
-      const bytes = await readRecordBytes(env, sha);
+      let bytes;
+      try { bytes = await readRecordBytes(env, sha); }
+      catch (e) { if (e && e.readFailure) return json({ ...e.body, sha }, 503); throw e; }
       if (bytes == null) {
         return json({
           error: "not_stored", sha,
@@ -5648,11 +6927,20 @@ export default {
       const ep = url.searchParams.get("endpoint");
       if (!ep) return json({ error: "endpoint_required", usage: "/history?endpoint=https://your-server/mcp" }, 400);
       const hist = await readHistory(env, ep);
+      if (hist && hist.read_failed) return json({ endpoint: ep, error: hist.error, read_failed: true, note: hist.note }, 503);
       if (hist && typeof hist === "object") hist.retention = { kept_max: HISTORY_MAX, note: "The gate keeps the most recent " + HISTORY_MAX + " records per endpoint and drops the oldest beyond that (30 until 2026-09-05). Entries are never edited, but they do leave this response. A monthly ring (nenrin-ring-v1) needs the full month, so export before it is gone." };
       return json(hist);
     }
-    if (path === "/changes") return json(await readChanges(env));
-    if (path === "/sweep/last") return json(await readSweepLast(env));
+    if (path === "/changes") { const ch = await readChanges(env); return json(ch, ch && ch.read_failed ? 503 : undefined); }
+    if (path === "/sweep/last") { const sl = await readSweepLast(env); return json(sl, sl && sl.read_failed ? 503 : undefined); }
+    if (path === "/sweep/day" && request.method === "GET") {
+      const dq = url.searchParams.get("day") || new Date().toISOString().slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dq) || isNaN(Date.parse(dq + "T00:00:00Z")) || new Date(dq + "T00:00:00Z").toISOString().slice(0, 10) !== dq) {
+        return json({ error: "day_must_be_YYYY-MM-DD", usage: "/sweep/day?day=2026-10-28 (a UTC day; omitted, today)" }, 400);
+      }
+      const sd = await readSweepDay(env, dq);
+      return json(sd.body, sd.status);
+    }
 
     // 0.3.5. 窓の公開面。commitment は作った瞬間から、salt は窓が閉じてから、固定した規則と beacon はいつでも。
     if (path === "/nenrin/window" || /^\/nenrin\/window\/w\d+$/.test(path)) {
@@ -5666,6 +6954,8 @@ export default {
         w.commitment_filed = await commitmentFiled(env, wid);
         return w;
       };
+      // 2026-10-13 (#13). A failed read of the window state or its filing record answers 503, not 404 or null.
+      try {
       if (m) {
         const one = await withFiled(m[1]);
         return one ? json(one) : json({ error: "not_found", window_id: m[1], note: "no salt was created for this window (before 0.3.0, or more than 120 days ago)" }, 404);
@@ -5687,6 +6977,7 @@ export default {
           history: "since 0.3.5 every /history entry carries coordinate_derivation (derived, window_id, salt_commitment, beacon, day_in_window, or the fallback and its reason)"
         }
       });
+      } catch (e) { return readFailureJson(e, m ? { window_id: m[1] } : {}); }
     }
 
     // 0.4.0 (2026-09-07). 繋ぐ前に 1 本で聞ける口。点数は無い。verified / pending / declined / unknown と、
@@ -5696,17 +6987,21 @@ export default {
       const ep = url.searchParams.get("endpoint") || "";
       if (!/^https:\/\/[^\s]+$/.test(ep)) return json({ error: "endpoint (https URL) required", example: "/register/lookup?endpoint=" + encodeURIComponent("https://mcp.horizonshield.dev/mcp") }, 400);
       try { return json(await registerLookup(env, ep), 200, { "Cache-Control": "public, max-age=86400" }); }
-      catch (e) { return json({ endpoint: ep, error: "lookup_failed", message: String((e && e.message) || e) }, 500); }
+      catch (e) {
+        if (e && e.readFailure) return json({ endpoint: ep, ...e.body }, 503);
+        return json({ endpoint: ep, error: "lookup_failed", message: String((e && e.message) || e) }, 500);
+      }
     }
 
     // 公開の登録簿。加盟者の行を、人間もエージェントも一覧で読める。
     if (path === "/register" && request.method === "GET") {
-      return json(await publicRegister(env));
+      try { return json(await publicRegister(env)); } catch (e) { return readFailureJson(e); }
     }
 
     // 通過した行だけ。0件なら0件と返す。空を隠すために基準を緩めることはしない。
     if (path === "/verified.json" && request.method === "GET") {
-      const reg = await publicRegister(env);
+      let reg;
+      try { reg = await publicRegister(env); } catch (e) { return readFailureJson(e); }
       const all = Array.isArray(reg.rows) ? reg.rows : [];
       const verified = all.filter((r) => r.latest && r.latest.status === CONFIG.tier_pass);
       return json({
@@ -5771,7 +7066,9 @@ export default {
         const ep = String(raw == null ? "" : raw).slice(0, 300).trim();
         if (!ep || seen.has(ep)) continue;
         seen.add(ep);
-        results.push(await lookupServer(env, ep));
+        // 2026-10-13 (#13). A read failure for one endpoint is reported as such, not as on_register:false.
+        try { results.push(await lookupServer(env, ep)); }
+        catch (e) { if (e && e.readFailure) results.push({ endpoint: ep, ...e.body }); else throw e; }
       }
       return json({
         note: "A read of the public register for the endpoints you named. It does NOT measure them: it returns the latest stored verdict, or that there is none. Absence is not a negative verdict, only the lack of a measurement here. Every result carries a record_sha256 you can recompute without trusting this gate.",
@@ -5789,12 +7086,17 @@ export default {
       if (!ep) return json({ error: "endpoint_required", usage: "/is-verified?endpoint=https://your-server/mcp", note: "Reads the register. verified is true only for a full pass, null otherwise (never false). It does not measure; a fresh reading is POST /check." }, 400);
       if (!env || !env.HS_VERIFY_KV) return json({ endpoint: ep, error: "storage_unavailable", note: "Register storage is not bound here, so the gate cannot say. This is NOT 'not verified'." }, 503);
       try { return json(await isVerified(env, ep)); }
-      catch (e) { return json({ endpoint: ep, error: "lookup_failed", message: String(e && e.message || e) }, 500); }
+      catch (e) {
+        if (e && e.readFailure) return json({ endpoint: ep, state: null, verified: null, ...e.body }, 503);
+        return json({ endpoint: ep, error: "lookup_failed", message: String(e && e.message || e) }, 500);
+      }
     }
 
     // 監視の登録。誰でも自分のエンドポイントを載せられる。判定は変わらない。
     if (path === "/watch" && request.method === "GET") {
-      const reg = await readRegistry(env);
+      // 2026-10-13 (#13). A failed read used to answer registered:false or count 0.
+      const reg = await readRegistryChecked(env);
+      if (reg === null) return json({ ...(url.searchParams.get("endpoint") ? { endpoint: url.searchParams.get("endpoint") } : {}), ...new ReadFailure("registry_read_failed", "The register").body }, 503);
       const ep = url.searchParams.get("endpoint");
       if (ep) {
         const r = reg[ep];
@@ -5802,7 +7104,9 @@ export default {
         return json({
           endpoint: ep, registered: true, tier: r.tier,
           cadence: r.tier === "paid" ? "daily" : "weekly",
-          notified: !!r.webhook, added_at: r.added_at || null
+          notified: !!r.webhook, added_at: r.added_at || null,
+          ...(r.source ? { source: r.source } : {}),
+          ...(r.marketplace_unlisted ? { marketplace_unlisted: r.marketplace_unlisted } : {})
         });
       }
       return json({
@@ -5826,10 +7130,14 @@ export default {
         return json({ error: "webhook_must_be_https" }, 400);
       }
       if (!env || !env.HS_VERIFY_KV) return json({ error: "storage_unavailable" }, 503);
-      const reg = await readRegistry(env);
-      const prev = reg[ep] || null;
-      if (!prev && Object.keys(reg).length >= REGISTRY_MAX) {
-        return json({ error: "registry_full", max: REGISTRY_MAX }, 429);
+      // 2026-10-13 (G1). Read and write this endpoint's row only; the whole register is read just to count a new row.
+      const got = await readRegistryRowForWrite(env, ep);
+      if (!got) return json(REGISTRY_READ_FAILED, 503);
+      const prev = got.row || null;
+      if (!prev) {
+        const reg = await readRegistryForWrite(env);
+        if (!reg) return json(REGISTRY_READ_FAILED, 503);
+        if (Object.keys(reg).length >= REGISTRY_MAX) return json({ error: "registry_full", max: REGISTRY_MAX }, 429);
       }
       const admin = !!(env.SWEEP_TOKEN && await ctEqual(request.headers.get("x-sweep-token") || "", env.SWEEP_TOKEN));
       const wk = await wellKnownConsent(ep);
@@ -5848,30 +7156,44 @@ export default {
         }
       }
       const tier = admin && body.tier === "paid" ? "paid" : ((prev && prev.tier === "paid") ? "paid" : "free");
+      // 0.4.21. 有料の行は毎日測る約束。毎日測れる数 (paidCapacity) を超える有料の行は受けない (409)。既に有料の行の更新は通す。
+      if (tier === "paid" && !(prev && prev.tier === "paid")) {
+        const fullReg = await readRegistryForWrite(env);
+        if (!fullReg) return json(REGISTRY_READ_FAILED, 503);
+        const wl = await watchlist(env, fullReg, true);
+        if (!wl) return json(REGISTRY_READ_FAILED, 503);
+        const others = wl.filter((w) => w.endpoint !== ep);
+        const paidRows = others.filter((w) => w.tier === "paid").length;
+        const cap = paidCapacity(env, others.filter((w) => w.tier === "self").length, others.filter((w) => w.tier === "free").length);
+        if (paidRows + 1 > cap.capacity) {
+          return json({ error: "paid_capacity_full", endpoint: ep, paid_rows: paidRows, ...cap,
+            note: "A paid row is measured every day. This gate can measure " + cap.capacity + " paid rows a day next to its own and the free rows, and " + paidRows + " are registered, so another paid row would not be measured daily. Nothing was written." }, 409);
+        }
+      }
       // 0.3.1. 誰が乗せたかを刻む。依頼者の申告は所有の証明にならんので、operator か anonymous の二値。
       // 乗せた時点の origin の well-known の状態も刻む(consent / decline / present / absent)。
       // 2026-09-04 に同意を断った翌日、その扉が匿名の依頼で列に入った。設計の芯(誰でも乗せられる)は残し、
       // 所有者には listing: decline という機械的な出口を与える。
       const ownerFile = wk.file_present === false ? "absent" : (wk.file_present === null ? "unread" : (wk.declined ? "decline" : (wk.consent ? "consent" : "present")));
-      reg[ep] = {
+      const nrow = {
         tier: tier,
         webhook: newHook,
         added_at: (prev && prev.added_at) || new Date().toISOString(),
         requested_by: (prev && prev.requested_by) || (admin ? "operator" : "anonymous"),
         owner_file_at_request: (prev && prev.owner_file_at_request) || ownerFile
       };
-      if (prev && prev.owner_declined_at) reg[ep].owner_declined_at = prev.owner_declined_at;
-      if (wk.declined) reg[ep].owner_declined_at = reg[ep].owner_declined_at || new Date().toISOString();
-      const ok = await writeRegistry(env, reg);
+      if (prev && prev.owner_declined_at) nrow.owner_declined_at = prev.owner_declined_at;
+      if (wk.declined) nrow.owner_declined_at = nrow.owner_declined_at || new Date().toISOString();
+      const ok = await writeRegistryRow(env, ep, nrow);
       return json({
         ok: ok,
         endpoint: ep,
         tier: tier,
         cadence: tier === "paid" ? "daily" : "weekly",
-        notified: !!reg[ep].webhook,
-        requested_by: reg[ep].requested_by,
-        owner_file_at_request: reg[ep].owner_file_at_request,
-        owner_declined: !!reg[ep].owner_declined_at,
+        notified: !!nrow.webhook,
+        requested_by: nrow.requested_by,
+        owner_file_at_request: nrow.owner_file_at_request,
+        owner_declined: !!nrow.owner_declined_at,
         history: "/history?endpoint=" + encodeURIComponent(ep),
         note: wk.declined
           ? "The owner of this origin declines measurement (" + CONSENT_WELL_KNOWN_PATH + " sets listing to decline). The row stays on the register and says declined; no verdict will be produced while the file says so."
@@ -5898,8 +7220,9 @@ export default {
       if (asha !== undefined && !(typeof asha === "string" && /^[0-9a-f]{64}$/.test(asha))) return json({ error: "bad_authorization_sha256" }, 400);
       if (typeof reason !== "string" || reason.trim().length < 8) return json({ error: "reason_required" }, 400);
       if (until !== undefined && !(typeof until === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(until))) return json({ error: "bad_until", note: "until is ISO-8601 UTC ending in Z, or absent" }, 400);
-      const reg = await readRegistry(env);
-      const row = reg[ep];
+      const got = await readRegistryRowForWrite(env, ep);   // 2026-10-13 (G1): this row only
+      if (!got) return json(REGISTRY_READ_FAILED, 503);
+      const row = got.row;
       if (!row) return json({ error: "not_on_register", note: "quarantine applies to rows on the register; an unknown endpoint has nothing to stop" }, 404);
       const at = new Date().toISOString();
       if (lift) {
@@ -5910,7 +7233,7 @@ export default {
         row.quarantined = { since: at, proposal_sha256: psha, ...(asha ? { authorization_sha256: asha } : {}), reason: reason.trim(), ...(until ? { until } : {}) };
         delete row.quarantine_lifted;
       }
-      const ok = await writeRegistry(env, reg);
+      const ok = await writeRegistryRow(env, ep, row);
       if (!ok) return json({ error: "registry_write_failed" }, 500);
       return json({ ok: true, endpoint: ep, quarantined: row.quarantined || null, quarantine_lifted: row.quarantine_lifted || null, at, gate_commit: gateCommit(),
         effect: lift ? "the row is measured again from the next sweep; the lift is recorded on the row" : "not measured and no verdict served while quarantined; lookup answers quarantined; the sweep records the skip",
@@ -5930,16 +7253,24 @@ export default {
       const reason = body && body.reason;
       if (typeof ep !== "string" || !ep) return json({ error: "endpoint_required" }, 400);
       if (typeof reason !== "string" || reason.trim().length < 8) return json({ error: "reason_required", note: "a removal without a stated reason is a silent edit; state it, it is published" }, 400);
-      const reg = await readRegistry(env);
-      const row = reg[ep];
+      const got = await readRegistryRowForWrite(env, ep);   // 2026-10-13 (G1): this row only
+      if (!got) return json(REGISTRY_READ_FAILED, 503);
+      // 2026-10-13 (G3). The stone is its own key (watch:removed:<sha256(endpoint)>); the old blob is not read or
+      // written here. Only this endpoint's earlier stone is read, so a failed read cannot lose any other stone; a
+      // failed read is still a stop, because the earlier stone would be overwritten unseen.
+      const prevStone = await readRemovedStoneForWrite(env, ep);
+      if (!prevStone) return json({ error: "removed_list_read_failed", note: "The public record of this endpoint's earlier removal could not be read, so nothing was removed. Try again." }, 503);
+      const row = got.row;
       if (!row) return json({ error: "not_a_removable_row", note: "either not on the register, or a self row fixed in the gate's source" }, 404);
-      delete reg[ep];
-      const ok = await writeRegistry(env, reg);
-      let removed = [];
-      try { removed = (await env.HS_VERIFY_KV.get(REMOVED_KEY, "json")) || []; } catch (_e) { removed = []; }
-      const stone = { endpoint: ep, removed_at: new Date().toISOString(), reason: reason.trim(), requested_by: row.requested_by || "unrecorded", added_at: row.added_at || null, owner_file_at_request: row.owner_file_at_request || null, history_kept: true };
-      removed.push(stone);
-      try { await env.HS_VERIFY_KV.put(REMOVED_KEY, JSON.stringify(removed)); } catch (_e) {}
+      // 2026-11-23. A stone is told apart from the earlier stones of its endpoint by endpoint and removed_at (stoneId). A
+      // second removal in the same millisecond as the previous one got the same removed_at, and the list dropped it as a
+      // duplicate (test 7 of mould_removed_perkey failed once on 2026-11-22). removed_at is now kept later than every
+      // earlier stone of the endpoint, by one millisecond when the clock has not moved.
+      const stone = { endpoint: ep, removed_at: laterThanEarlierStones(new Date(), prevStone.stone), reason: reason.trim(), requested_by: row.requested_by || "unrecorded", added_at: row.added_at || null, owner_file_at_request: row.owner_file_at_request || null, history_kept: true };
+      // The stone first: a row removed without its public stone would be the silent edit the reason requirement exists to prevent.
+      const stoneOk = await writeRemovedStone(env, stone, prevStone.stone);
+      if (!stoneOk) return json({ error: "removed_stone_write_failed", note: "The public removal record could not be written, so the row was not removed. Try again." }, 503);
+      const ok = await writeRegistryRow(env, ep, null);   // a per-key null hides the row, also when it lives in the old blob
       return json({ ok: ok, removed: stone, note: "The row is gone from the schedule. Its history stays readable at /history, and this removal is listed publicly under removed on /watchlist and /register." });
     }
 
@@ -5962,18 +7293,35 @@ export default {
       });
     }
     if (path === "/sweep" && request.method === "POST") {
-      if (!env || !env.SWEEP_TOKEN) {
+      // 0.4.21. 鍵は 2 本。SWEEP_TOKEN (運営の鍵、何でもできる) と SWEEP_ONLY_TOKEN (掃引を頼むだけの鍵)。
+      // SWEEP_ONLY_TOKEN が通るのはこの口だけで、force も付けられない (全行を測り直すのは運営の判断)。どちらの鍵で来たかを記録に書く (値は書かない)。
+      // 両方を毎回同じ手順で比べる (どちらが合ったかで時間が変わらないように。無い鍵は毎回作る乱数と比べる)。
+      const hasOp = !!(env && env.SWEEP_TOKEN), hasSweepOnly = !!(env && env.SWEEP_ONLY_TOKEN);
+      if (!hasOp && !hasSweepOnly) {
         return json({ error: "sweep_token_not_configured" }, 503);
       }
-      if (!(await ctEqual(request.headers.get("x-sweep-token") || "", env.SWEEP_TOKEN))) {
+      const given = request.headers.get("x-sweep-token") || "";
+      const isOp = await ctEqual(given, hasOp ? env.SWEEP_TOKEN : crypto.randomUUID());
+      const isSweepOnly = await ctEqual(given, hasSweepOnly ? env.SWEEP_ONLY_TOKEN : crypto.randomUUID());
+      if (!(hasOp && isOp) && !(hasSweepOnly && isSweepOnly)) {
         return json({ error: "forbidden" }, 403);
       }
+      const keyClass = (hasOp && isOp) ? "operator" : "sweep_only";
       let force = false;
       try { const b = await request.json(); force = !!(b && b.force); } catch (_e) {}
-      return json(await runDailySweep(env, { force: force }));
+      if (force && keyClass !== "operator") {
+        return json({ error: "force_needs_operator_key", note: "The sweep-only key can ask for the normal sweep (rows due today and not yet measured today). force re-measures every row and needs the operator key." }, 403);
+      }
+      // 2026-10-13 (G4, G5). busy is 409, a lease failure 503; both ran nothing and wrote nothing.
+      const sw = await runDailySweep(env, { force: force, holder: keyClass === "operator" ? "operator POST /sweep" : "sweep-only key POST /sweep", trigger: "post", key_class: keyClass });
+      if (sw && sw.ran === false && sw.error === SWEEP_IN_PROGRESS) return json(sw, 409);
+      if (sw && sw.ran === false && sw.error === SWEEP_LEASE_UNAVAILABLE) return json(sw, 503);
+      return json(sw);
     }
     if (path === "/watchlist") {
-      const wl = await watchlist(env);
+      let wl;
+      try { wl = await watchlistChecked(env); } catch (e) { return readFailureJson(e); }
+      const removedList = await readRemoved(env);
       return json({
         watched: wl.map((w) => ({
           endpoint: w.endpoint,
@@ -5983,7 +7331,8 @@ export default {
           requested_by: w.requested_by || "unrecorded (row added before 0.3.1)",
           owner_declined: !!w.owner_declined_at
         })),
-        removed: await readRemoved(env),
+        removed: removedList,
+        ...(removedList === null ? { removed_read_failed: true, removed_note: REMOVED_READ_FAILED_NOTE } : {}),
         cadence: "daily for self and paid, weekly for free",
         verdict_is_identical_for_every_tier: true,
         note: "These endpoints are re-measured on a schedule so a verdict on this site does not silently go stale. No tool on any watched server is ever called by the sweep.",
@@ -5994,7 +7343,8 @@ export default {
 
     if (path === "/badge/seal" && request.method === "GET") {
       const ep = url.searchParams.get("endpoint") || "";
-      const reg = await publicRegister(env);
+      let reg;
+      try { reg = await publicRegister(env); } catch (e) { return readFailureJson(e, { endpoint: ep }); }
       const row = (Array.isArray(reg.rows) ? reg.rows : []).find((r) => r.endpoint === ep);
       const lb = (row && row.operator_label) || {};
       const status = (row && row.latest && row.latest.status) ? String(row.latest.status) : "not listed";
@@ -6027,7 +7377,8 @@ export default {
       const ep = url.searchParams.get("endpoint") || "";
       let status = "not listed", color = "#9f9f9f";
       if (ep) {
-        const reg = await publicRegister(env);
+        let reg;
+        try { reg = await publicRegister(env); } catch (e) { return readFailureJson(e, { endpoint: ep }); }
         const row = (Array.isArray(reg.rows) ? reg.rows : []).find((r) => r.endpoint === ep);
         if (row && row.latest && row.latest.status) {
           status = String(row.latest.status);
@@ -6046,7 +7397,8 @@ export default {
     // 2026-09-07. The verification envelope as a paste-ready snippet for an operator's own site.
     if (path === "/embed" && request.method === "GET") {
       const ep = url.searchParams.get("endpoint") || "";
-      const reg = await publicRegister(env);
+      let reg;
+      try { reg = await publicRegister(env); } catch (e) { return readFailureJson(e, { endpoint: ep }); }
       const row = (Array.isArray(reg.rows) ? reg.rows : []).find((r) => r.endpoint === ep);
       if (!row) {
         return json({ error: "not on the register", endpoint: ep, note: "No envelope is minted for an endpoint nobody has measured. Ask for a measurement and this URL starts working.", register: "https://gate.horizonshield.dev/register" }, 404);
@@ -6068,7 +7420,8 @@ export default {
     if (path.startsWith("/e/") && request.method === "GET") {
       const rest = path.slice(3).replace(/\/+$/, "");
       const ep = "https://" + rest;
-      const reg = await publicRegister(env);
+      let reg;
+      try { reg = await publicRegister(env); } catch (e) { return readFailureJson(e, { endpoint: ep }); }
       const row = (Array.isArray(reg.rows) ? reg.rows : []).find((r) => r.endpoint === ep);
       if (!row) {
         return json({
@@ -6091,7 +7444,8 @@ export default {
     if (path === "/openapi.json") return json(openapiDoc(url.origin));
 
     if (path === "/sitemap.xml") {
-      const reg = await publicRegister(env);
+      let reg;
+      try { reg = await publicRegister(env); } catch (e) { return readFailureJson(e); }
       const rows = Array.isArray(reg.rows) ? reg.rows : [];
       return new Response(sitemapXml(url.origin, rows), {
         headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600", ...CORS_HEADERS }
@@ -6100,6 +7454,7 @@ export default {
 
     if (path === "/feed.xml") {
       const ch = await readChanges(env);
+      if (ch && ch.read_failed) return json(ch, 503);
       const list = Array.isArray(ch.changes) ? ch.changes : [];
       return new Response(atomFeed(url.origin, list), {
         headers: { "Content-Type": "application/atom+xml; charset=utf-8", "Cache-Control": "public, max-age=300", ...CORS_HEADERS }
@@ -6133,12 +7488,17 @@ export default {
       });
     }
 
-    if (path === "/health") return json({ ok: true, gate_version: CONFIG.version, gate_commit: gateCommit() });
+    // 2026-10-13 (concurrency audit G2, G3, G4, G5). The three markers let ops/prod_fix_check.sh see which fixes are live.
+    if (path === "/health") return json({ ok: true, gate_version: CONFIG.version, gate_commit: gateCommit(), measured_from: measuredFrom(), mould_index: "per-key-20261013", removed_stones: "per-key-20261013", sweep: "single-flight-20261013" });
     if (path === "/usage") return json(await usageReport(env, url.searchParams.get("days")));
     if (path === "/spec") { bumpUsage(env, ctx, "spec_hits", null); return json(spec()); }
     if (path === "/ext/conduct/v1" || path === "/ext/conduct/v1/") return await conductExtResponse(request, url.origin);
     if (path === "/ext/legal-entity/v1" || path === "/ext/legal-entity/v1/") return await legalEntityExtResponse(request);
     if (path === "/.well-known/agent-card.json") return json(withCardSignature(ownAgentCard(url.origin), url.origin));
+    if (path === "/.well-known/agent-card-signatures.json") {
+      const f = cardSignatureForms(url.origin);
+      return f ? json(f) : json({ error: "not_found", reason: "the card served on this origin carries no signatures" }, 404);
+    }
     if (path === "/.well-known/jwks.json") return json(jwksDocument());
     if (path === "/.well-known/key-history.json") return json(await keyHistoryDocument(env, CARD_SIGNATURE));
     if (path === "/.well-known/did.json") return json(didDocument(env));
@@ -6148,7 +7508,8 @@ export default {
     // to look. Same bytes as /register, plus the statement of what the rows are and are not,
     // shaped so that a crawler which reads nothing else still quotes it correctly.
     if (path === "/.well-known/mcp-register.json" && request.method === "GET") {
-      const reg = await publicRegister(env);
+      let reg;
+      try { reg = await publicRegister(env); } catch (e) { return readFailureJson(e); }
       return json({
         "@context": "https://schema.org",
         "@type": "Dataset",
@@ -6219,7 +7580,7 @@ export default {
       });
     }
 
-    return json({ error: "not_found", path, endpoints: ["/mcp", "/a2a", "/.well-known/agent-card.json", "/.well-known/jwks.json", "/.well-known/key-history.json", "/check", "/is-verified", "/record/<record_sha256>", "/register/lookup", "/spec", "/ext/conduct/v1", "/ext/legal-entity/v1", "/self", "/history", "/changes", "/watchlist", "/watch", "/sweep", "/sweep/last", "/nenrin/window", "/health"] }, 404);
+    return json({ error: "not_found", path, endpoints: ["/mcp", "/a2a", "/.well-known/agent-card.json", "/.well-known/agent-card-signatures.json", "/.well-known/jwks.json", "/.well-known/key-history.json", "/check", "/is-verified", "/record/<record_sha256>", "/register/lookup", "/spec", "/ext/conduct/v1", "/ext/legal-entity/v1", "/self", "/history", "/changes", "/watchlist", "/watch", "/sweep", "/sweep/last", "/sweep/day", "/nenrin/window", "/health"] }, 404);
   }
 };
 
@@ -6227,4 +7588,5 @@ export default {
 // 0.4.1 test hooks (no behaviour). Tests recompute the served bytes and compare to the path.
 export const _numberSafety = { scanNumbers, numberSafety, IJSON_MAX_SAFE };
 export const _surface = { surfaceHashes, surfaceChange, SURFACE_EXTRAS_COVERS };
+export const _sweepStage2 = { SWEEP_CRONS, SWEEP_RUNS_PER_DAY, MAX_PER_SWEEP, SUBREQUEST_BUDGET_DEFAULT, SUBREQUEST_PER_ENDPOINT, SUBREQUEST_WINDOW_OVERHEAD, SWEEP_WALL_BUDGET_MS, PAID_SPARE_RUNS, FREE_DAY_PEAK_FACTOR, OWN_SWEEP_HEADER, paidCapacity, sweepSeatsPerRun, ownSweepMark, isOwnSweepRequest, summarizeSweepDay, SWEEP_DAY_PREFIX };
 export const _recordBytes = { canonicalOf, storeRecordBytes, readRecordBytes, recordBytesUrl, RECORD_KEY_PREFIX, RECORD_BYTES_SINCE };

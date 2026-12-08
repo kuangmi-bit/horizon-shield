@@ -16,6 +16,8 @@ const FIX_LIVE = { schema: "yakumo-contractors/v1", source: "hs-hearing KV (live
 ] };
 const FIX_STATIC = { schema: "yakumo-contractors/v1", contractors: [ FIX_LIVE.contractors[1] ] };
 
+const FIX_PLACES = { schema: "yakumo-store-places/v1", stores: { "No.002": { name: "テスト住器株式会社", address: "〒254-0073 神奈川県平塚市テスト1-1", telephone: "0463-00-0000", website: "https://example.jp/", map: "https://maps.google.com/?cid=1", construction_license: "神奈川県知事許可 第000000号", verification_record: { url: "https://x/verification-record.json", sha256: "ab" } }, "No.001": { name: "テスト塗装株式会社", telephone: "0561-00-0000" } } };
+let placesMode = "ok";
 let liveMode = "ok"; // ok | fail
 let staticMode = "ok";
 globalThis.fetch = async (url) => {
@@ -24,6 +26,10 @@ globalThis.fetch = async (url) => {
   if (u.includes("hearing.horizonshield.dev/contractors.json")) {
     if (liveMode === "fail") throw new Error("live down");
     return new Response(JSON.stringify(FIX_LIVE), { headers: { "content-type": "application/json" } });
+  }
+  if (u.includes("/data/yakumo-store-places.json")) {
+    if (placesMode === "fail") throw new Error("places down");
+    return new Response(JSON.stringify(FIX_PLACES), { headers: { "content-type": "application/json" } });
   }
   if (u.includes("/data/yakumo-contractors.json")) {
     if (staticMode === "fail") return new Response("nope", { status: 503 });
@@ -141,10 +147,12 @@ const DASH = new RegExp("[" + String.fromCharCode(0x2012, 0x2013, 0x2014, 0x2015
   const pref = await call("find_verified_contractor", { area: "神奈川県" });
   chk("神奈川県で平塚の店は当たらん(名簿に県名が無い、正直に 0)", pref.verified_count === 0);
 
-  liveMode = "fail";
+  // 2026-10-09: mcp.js は名簿を isolate の中で 60 秒覚える。取得経路を一つずつ試すので、場面ごとに忘れさせる。
+  const forget = () => { if (globalThis.__HS_MEMO__) globalThis.__HS_MEMO__.clear(); };
+  forget(); liveMode = "fail";
   const f = await call("find_verified_contractor", { area: "平塚" });
   chk("live が落ちたら静的に落ちる(source が static)", /static/.test(f.source) && f.verified_count === 1, JSON.stringify(f).slice(0, 200));
-  staticMode = "fail";
+  forget(); staticMode = "fail";
   const g = await call("find_verified_contractor", { area: "平塚" });
   chk("両方落ちたら isError(0 件とは言わん)", g._isError === true && g.count === undefined, JSON.stringify(g).slice(0, 200));
   liveMode = "ok"; staticMode = "ok";
@@ -154,10 +162,12 @@ const DASH = new RegExp("[" + String.fromCharCode(0x2012, 0x2013, 0x2014, 0x2015
   const origFetch = globalThis.fetch;
   globalThis.fetch = async (url) => { if (String(url && url.url ? url.url : url).includes("hearing.horizonshield.dev")) publicCalls++; return origFetch(url); };
   const svcOk = { HEARING_SVC: { fetch: async (req) => new Response(JSON.stringify(FIX_LIVE), { headers: { "content-type": "application/json" } }) } };
+  forget();
   const sv = await call("find_verified_contractor", { area: "平塚" }, svcOk);
   chk("HEARING_SVC 有り: source に service binding、verified 1", /service binding/.test(sv.source) && sv.verified_count === 1, sv.source);
   chk("  公開 fetch は呼ばれてへん", publicCalls === 0, publicCalls);
   const svcBroken = { HEARING_SVC: { fetch: async () => { throw new Error("binding down"); } } };
+  forget();
   const sb = await call("find_verified_contractor", { area: "平塚" }, svcBroken);
   chk("HEARING_SVC が壊れとる: 公開 fetch(live)に落ちる", /live KV\)$/.test(sb.source) && sb.verified_count === 1, sb.source);
   chk("  公開 fetch が 1 回呼ばれた", publicCalls === 1, publicCalls);
@@ -173,6 +183,45 @@ const DASH = new RegExp("[" + String.fromCharCode(0x2012, 0x2013, 0x2014, 0x2015
   chk("instructions に find_verified_contractor", r.instructions.includes("find_verified_contractor"));
   chk("instructions に region の案内", /Pass region/.test(r.instructions) && /region\(都道府県か市名\)/.test(r.instructions));
   chk("instructions にダッシュ無し", !DASH.test(r.instructions));
+}
+
+// ---- 5. 2026-11-06 検証日: 名簿に verified_at が無ければ audit_evidence.recorded_at を使う ----
+{
+  const c2 = FIX_LIVE.contractors[1];
+  const saved = c2.verified_at;
+  delete c2.verified_at;
+  c2.audit_evidence = { estimates: 5, works: ["内窓9箇所"], recorded_at: "2026-08-22T14:50:35.430Z" };
+  if (globalThis.__HS_MEMO__) globalThis.__HS_MEMO__.clear();
+  const r = await call("find_verified_contractor", { area: "平塚市" });
+  const s2 = (r.stores || []).find(x => x.member_no === "No.002");
+  chk("verified_at が無い名簿でも検証日が出る(recorded_at)", s2 && s2.verified_at === "2026-08-22T14:50:35.430Z", JSON.stringify(s2));
+  delete c2.audit_evidence;
+  if (globalThis.__HS_MEMO__) globalThis.__HS_MEMO__.clear();
+  const r2 = await call("find_verified_contractor", { area: "平塚市" });
+  const s3 = (r2.stores || []).find(x => x.member_no === "No.002");
+  chk("どちらも無ければ null のまま(作らない)", s3 && s3.verified_at === null, JSON.stringify(s3));
+  c2.verified_at = saved;
+  if (globalThis.__HS_MEMO__) globalThis.__HS_MEMO__.clear();
+  const r3 = await call("find_verified_contractor", { area: "愛知県" });
+  const p1 = (r3.pending_stores || []).concat(r3.stores || []).find(x => x.member_no === "No.001");
+  chk("pending の店に検証日は付かない", !p1 || p1.verified_at == null, JSON.stringify(p1));
+}
+
+// ---- 6. 2026-11-06 連絡先: 検証済みの店だけに、公開ファイルの所在地・電話・公式サイト・地図・許可・検証記録が付く ----
+{
+  if (globalThis.__HS_MEMO__) globalThis.__HS_MEMO__.clear();
+  const r = await call("find_verified_contractor", { area: "平塚市" });
+  const s2 = (r.stores || []).find(x => x.member_no === "No.002");
+  chk("連絡先: 検証済みの店に所在地・電話・公式サイト・地図", s2 && s2.contact && s2.contact.telephone === "0463-00-0000" && s2.contact.website === "https://example.jp/" && s2.contact.map, JSON.stringify(s2));
+  chk("連絡先: 許可と検証記録も付く", s2 && s2.construction_license && s2.verification_record && s2.verification_record.sha256 === "ab", JSON.stringify(s2));
+  const r2 = await call("find_verified_contractor", { area: "愛知県" });
+  const p1 = (r2.pending_stores || []).find(x => x.member_no === "No.001");
+  chk("連絡先: 検証の済んでいない店には付けない", !p1 || !p1.contact, JSON.stringify(p1));
+  placesMode = "fail"; if (globalThis.__HS_MEMO__) globalThis.__HS_MEMO__.clear();
+  const r3 = await call("find_verified_contractor", { area: "平塚市" });
+  const s3 = (r3.stores || []).find(x => x.member_no === "No.002");
+  chk("連絡先: 公開ファイルが読めなければ付けない(答えは返る)", s3 && !s3.contact && r3.verified_count === 1, JSON.stringify(s3));
+  placesMode = "ok";
 }
 
 console.log(fail ? ("FAIL " + fail) : "ALL PASS");

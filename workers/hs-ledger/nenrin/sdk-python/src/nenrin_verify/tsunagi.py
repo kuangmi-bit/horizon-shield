@@ -40,6 +40,11 @@ CORPORA = {
     "nenrin-trace-intake-v0": "trace-intake-v0",
     "nenrin-trace-bind-v0": "trace-bind-v0",
     "nenrin-trace-span-v0": "trace-span-v0",
+    "nenrin-interop-v0.2-action-presence": "interop-v0.2/action-presence",
+    "nenrin-interop-v0.3-survivors": "interop-v0.3/survivors",
+    "nenrin-interop-v0.3-own-proto": "interop-v0.3/own-proto",
+    "nenrin-conformance-v0-pinned": "conformance-v0/pinned",
+    "nenrin-interop-v0.4-second-kill": "interop-v0.4/second-kill",
 }
 
 
@@ -166,7 +171,13 @@ def _print(name, res):
         print("NG   %s  not in the corpus" % k)
     if res.get("problem"):
         print("problem: " + res["problem"])
-    print("%s: %d/%d verdict signatures reproduced (refereed by nenrin-tsunagi)" % (name, res["reproduced"], res["of"]))
+        # 2026-10-17 (#48): when the command failed, show the end of its stderr; it usually names the cause.
+        if res.get("stderr_tail"):
+            print("stderr (last 300 chars):\n" + res["stderr_tail"])
+    # 2026-10-18 (aeoess/agent-governance-vocabulary#177): the count alone read as a pass when the command exited non zero;
+    # the last line, the one agents read, now says so.
+    tail = "" if res.get("exit", 0) == 0 else "; not a pass: the command exited %s" % res["exit"]
+    print("%s: %d/%d verdict signatures reproduced (refereed by nenrin-tsunagi)%s" % (name, res["reproduced"], res["of"], tail))
 
 
 def main(argv=None):

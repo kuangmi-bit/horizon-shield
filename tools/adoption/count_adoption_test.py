@@ -15,7 +15,9 @@ BATCH1 = {"schema": "nenrin-witness-batch-v1", "records": [
     {"sha": "c2", "signed": False, "witness_name": "HORIZON SHIELD self-witness (github runner)"}]}
 BATCH2 = {"schema": "nenrin-witness-batch-v1", "records": [
     {"sha": "d", "signed": True, "signed_domain": "PIPAVLO82.github.io"},
-    {"sha": "e", "signed": True, "signed_domain": "api.babyblueviper.com"}]}
+    {"sha": "e", "signed": True, "signed_domain": "api.babyblueviper.com"},
+    {"sha": "f", "signed": True, "signed_domain": "raw.githubusercontent.com"},
+    {"sha": "g", "signed": True, "signed_domain": "github.com/Alice"}]}
 ENTRIES = {1: {"record_canonical": "# a plain text claim"}, 2: {"record_canonical": json.dumps(BATCH1)},
            3: {"record_canonical": json.dumps(BATCH2)}}
 
@@ -54,7 +56,8 @@ def main():
 
     our = ["horizonshield.dev", "the-horizons-innovation.com", "ogasurfproject-jpg"]
     w = C.ledger_witnesses(our, ["horizon shield", "toshikatsu oga"])
-    check("outside signed domains, ours left out, case folded", sorted(w["signed_domains"]), ["api.babyblueviper.com", "pipavlo82.github.io"])
+    check("outside signed domains, ours left out, case folded, GitHub owner counted", sorted(w["signed_domains"]), ["api.babyblueviper.com", "github.com/alice", "pipavlo82.github.io"])
+    check("a shared host is never an identity: refused and listed", w["refused_shared_host"], [{"entry": 3, "signed_domain": "raw.githubusercontent.com"}])
     check("a domain that filed twice is one witness", w["signed_domains"]["api.babyblueviper.com"], [2, 3])
     check("unsigned names listed, not counted, our own names left out", list(w["unsigned_names"]), ["someone-unsigned"])
     check("an entry that cannot be read is reported, not skipped silently", w["unreadable_entries"], [4])
@@ -64,6 +67,12 @@ def main():
     c = C.contracts(our)
     check("committed contracts both sides signed have an outside party", c["with_an_outside_party"] >= 1, True)
     check("no contract without us is invented", c["with_no_party_from_us"], 0)
+    check("test vectors and copied inputs under settle-core-v0 are not read as contracts",
+          [x["file"] for x in c["items"] if "/settle-core-v0/" in x["file"]], [])
+    check("the skipped test material is reported, not hidden", c["repo_test_material_skipped"]["json_files"] > 0, True)
+    check("a reserved test name is never a party",
+          [C.reserved_name(x) for x in ["principal.synthetic.invalid", "a.example", "example.com", "x.example.org", "agent-passport.org", "examplecorp.com", "localhost"]],
+          [True, True, True, True, False, False, True])
     # a contract two outside parties keep in their own repository, listed in the registry by URL
     try:
         import base64, tempfile
@@ -134,7 +143,25 @@ def main():
     finally:
         C.get = real_get
     check("the snapshot counts the registry rows, authors by id not by spelling", (imp["count"], imp["distinct_authors"], imp["links_answering"], imp["by_subject"]), (3, 2, 3, {"s1": 3}))
-    check("a row keeps who, subject, evidence and date", sorted(imp["items"][0]), ["date", "evidence", "link_ok", "link_status", "subject", "who"])
+    check("a row keeps who, subject, evidence and date, and gets a kind", sorted(imp["items"][0]), ["date", "evidence", "kind", "link_ok", "link_status", "subject", "who"])
+    C.get = lambda url, accept="", timeout=20: (200, b"")
+    try:
+        imp2 = C.implementations({"implementations": [
+            {"who": "A", "author": "a", "subject": "s1", "what": "own code", "evidence": "https://example.com/1", "date": "2026-10-02"},
+            {"who": "P", "author": "p", "kind": "reproduction", "subject": "s1", "what": "reran ours", "evidence": "https://example.com/2", "date": "2026-10-03"},
+            {"who": "O", "author": "o", "kind": "integration", "subject": "s2", "what": "our vectors in their tests", "evidence": "https://example.com/3", "date": "2026-10-04"}]})
+        try:
+            C.implementations({"implementations": [{"who": "X", "kind": "adoption", "subject": "s", "what": "", "evidence": "https://example.com/4", "date": "2026-10-05"}]})
+            unknown_refused = False
+        except ValueError:
+            unknown_refused = True
+    finally:
+        C.get = real_get
+    check("only implementation rows feed the implementation count and its authors", (imp2["count"], imp2["distinct_authors"], imp2["by_subject"]), (1, 1, {"s1": 1}))
+    check("reproductions and integrations are reported apart", imp2["other_kinds"], {"reproduction": {"count": 1, "distinct_authors": 1}, "integration": {"count": 1, "distinct_authors": 1}})
+    check("an unknown kind is refused, not counted", unknown_refused, True)
+    d2 = json.loads(json.dumps(d)); d2["metrics"]["independent_implementations"].update({"other_kinds": imp2["other_kinds"]})
+    check("the README block prints the other kinds on their own line", "reproduction 1 row by 1 author, integration 1 row by 1 author" in C.readme_block(d2), True)
     check("the free-text 'what' of a registry row is not copied into the snapshot", "CASE-001" in json.dumps(imp), False)
     print("\n%s" % ("all passed" if not bad else "%d failed" % bad))
     sys.exit(1 if bad else 0)

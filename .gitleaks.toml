@@ -20,6 +20,63 @@
 # trace_key_thumbprint / nenrin.trace.key_thumbprint / binder_keys に持つ。generic-api-key が名前の key に反応する
 # (a3f0a1aa で 123 件)ので、その欄の形と fixture のファイルだけ許す。binder の秘密鍵は公開の文言から導く試験用で、
 # ファイルには書いてへん。
+# 2026-10-16: kyoka-observe-v0/observed/*/binding.json は GitHub Actions の OIDC token(期限切れ後に upload、5 分の寿命、
+# audience nenrin-kyoka-observe)を含む idp-bind-v0 の束ね記録。real-issuers と同じ理由で許す。
+# 2026-10-20: registry-witness-v0 の state(log.json と tree_heads.ndjson)は証人の公開鍵 witness_key(Ed25519、
+# WITNESS_KEY.json で配る公開値)を持つ。generic-api-key が名前の key に反応するので、その欄の形だけ許す。秘密鍵は運営者の Mac の外に出ん。
+# 2026-10-21: musubi-v0 の免疫の固定試料(fixtures/admission_immune/*.json と Python パッケージの写し)は、固定の種から作った
+# 試験用の公開鍵(Ed25519、持ち主・通報者・証人の reporter_key / witness_key / public_key_ed25519_b64 / key)を持つ。
+# 秘密鍵は種から生成時にメモリ内だけで作り、ファイルには書かない。generic-api-key が名前の key に反応するので、その 2 つのファイルだけ許す。
+# 2026-10-27: musubi-v0 の settle v1.17 の vectors(vectors_v1_17/vectors.json と Python パッケージの写し)は、各ベクトルの
+# relying_keys.json(公開鍵の一覧の file)のバイトの sha256 を "relying_keys.json" の欄に持つ。file の digest で、鍵でも秘密でもない。
+# generic-api-key が名前の keys に反応する(3eba279d で 26 件)ので、その欄の形だけ許す。
+# 2026-10-30: FURUI blind-04 の公開(data/furui-blind-04)の生の答え、規則の旗、数え直しの記録は、各行が "key" の欄に行の key
+# (公開の datasets の行から作る sha256、64 桁の 16 進)を持つ。generic-api-key が名前の key に反応する(12,726 件)ので、その 3 つの形の
+# file だけ許す。鍵でも秘密でもない。公開の台本が、許す前に各行の欄の名と長さを照らす。
+# 2026-10-30: FURUI の D の公開(data/furui-d-check)の分類の答え 2 つは、各行が "key" の欄に行の key(公開の datasets の行から作る
+# sha256、64 桁の 16 進)を持つ。generic-api-key が名前の key に反応するので、その 2 つの file だけ許す。鍵でも秘密でもない。
+# 公開の台本が、許す前に各行の欄の名と長さを照らす。
+# 2026-10-31: FURUI の L4 の下見の公開(data/furui-preview-l4)の manifest.json は、下見の各行が "key" の欄に行の key
+# (公開の datasets の行から作る sha256、64 桁の 16 進)を持つ。generic-api-key が名前の key に反応する(200 件)ので、その 1 つの file だけ許す。
+# 鍵でも秘密でもない。公開の台本が、許す前に各行の欄の名と長さを照らす(blind-04 と D の公開と同じ形)。
+# 2026-10-31: FURUI の A6 の確かめの公開(data/furui-a6-check)の manifest.json は、各行が "key" の欄に行の key
+# (公開の datasets の行から作る sha256、64 桁の 16 進)を持つ。generic-api-key が名前の key に反応する(470 行)ので、その 1 つの file だけ許す。
+# 鍵でも秘密でもない。公開の台本が、許す前に各行の欄の名と長さを照らす(blind-04 と D の公開と同じ形)。
+# 2026-10-31: FURUI blind-05 の公開(data/furui-blind-05)の manifest.json と各段の答え ai_v*.jsonl は、各行が "key" の欄に行の key
+# (公開の datasets の行から作る sha256、64 桁の 16 進)を持つ。generic-api-key が名前の key に反応するので、その file だけ許す。
+# 鍵でも秘密でもない。公開の台本が、許す前に各行の欄の名と長さを照らす(下見と blind-04 の公開と同じ形)。
+# 2026-11-01: FURUI blind-06 の公開(data/furui-blind-06)の manifest.json、census_blind06.json、各段の答え ai_*.jsonl は、"key" の欄に行の key か
+# 母集団の key の sha256(64 桁の 16 進)を持ち、答えの引用の欄も sha256 に替えてある。generic-api-key が反応するので、その file だけ許す。
+# 鍵でも秘密でもない。公開の道具が、許す前に各行の欄の名と長さを照らす(blind-05 の公開と同じ形)。
+# 2026-11-01: FURUI blind-06 の証人の道具の公開(data/furui-blind-06/witness)。key の欄と hash の行は、公開のデータセットの行の key と範囲の文の sha256、
+# 引用の照らしの旗だけで、鍵でも秘密でもない。generic-api-key が名前の key に反応するので、その file だけ許す。
+# a7_count.py は計画が名指す sha のままのバイトで替えられず、自己試験の作り話の行の password の語に反応する。欄の名と長さは公開の道具が照らす。
+# 2026-11-05: Azure の入口の試験(workers/hs-verify-gate-azure/test の azurite.mjs と run_tests.mjs)は、手元の Azurite に繋ぐ接続文字列に、
+# Azurite の README に載っている開発用の既定の account(devstoreaccount1)の鍵を持つ。どの Azure の account の鍵でもなく、秘密ではない。その 1 つの値だけを許す。
+# 2026-11: FURUI blind-07 の公開(data/furui-blind-07)の manifest.json、canary.jsonl、rule_flags.jsonl、各段の答え ai_*.jsonl は "key" の欄に行の印か
+# 母集団の key の sha256 を持ち、数えと数え直しの program と計画 13 節の道具は留めた sha256 の定数(RUN_KEY_SHA など)を持つ。generic-api-key が反応するので、その file だけ許す。
+# 鍵でも秘密でもない(salt と光の回しの鍵の 2 file は許しに入れない)。公開の道具が、許す前に欄の名と形を照らす(blind-06 の公開と同じ形)。
+# 2026-12-03: 外の証人の答えの公開(workers/hs-ledger/nenrin/witness-answer-v0/answers)の keys/ は、証人が自分の key_url で配る
+# 公開鍵の文書の写し(public_key_ed25519_b64 の欄に Ed25519 の公開鍵)。秘密鍵は証人の手元の外に出ん。generic-api-key が名前の key に
+# 反応するので、keys/ の json だけ許す。check_answers.py が各 file の sha256 を INDEX.json の値と照らす(core tests)。
+# 2026-12-03: tools/peer_head/captures/invinoveritas_ledger_20261203T120510Z.json は、invinoveritas が公開で配る判定台帳の一覧
+# (api.babyblueviper.com/ledger)を 2026-12-03T12:05:10Z に一度取った写しで、byte 通り。運営者が公開で配る検証の公開鍵
+# (verifier_pubkey、BIP-340 の x-only 公開鍵)と説明の文が、名前の key に反応する generic-api-key に当たる。鍵でも秘密でもない。
+# 写しは書き換えない物で、その 1 つの file だけ許す。core tests が横の .sha256(7fc577b8…)と byte を照らす。
+# 2026-12-04: 寄合(YORIAI、Yakumo Co., Ltd.)の公開の適合ベクタ(vectors/log-v1.json)の receipts の "key" の欄は、ベクタの署名の
+# 試験用の Ed25519 の公開鍵 A6EHv/POEL4…(同じ file の signatures.public_key と同じ値)で、寄合の本番の台帳の鍵とは別の値、秘密でもない。
+# generic-api-key が名前の key に反応する(tools/tsunagi/expected/yoriai-ee6069c/log-v1.json で 17 行)。寄合の番人(個人)の頼みで、
+# 写しの置き場でなく、この公開鍵の値だけを許す(寄合のベクタの新しい写しを置いても赤にならず、ほかの鍵は今までどおり止める)。
+# 寄合はベクタを変える時に先に声をかける。
+# 2026-12: FURUI blind-08 の JA2 の sheet(data/furui-blind-08/ja2/sheet.jsonl)は、各行が "key" の欄に公開のデータセットの行の key(64 桁の 16 進)を持つ。
+# generic-api-key が反応するので、その 1 file だけ許す。鍵でも秘密でもない(訳し手の鍵は GitHub の environment の secret で、repo には無い)。
+# 2026-12-05: tools/x402_receipt/(invinoveritas の delivered-resource の受領の写しと、弊社の読み手)。generic-api-key が名前の
+# token と key に反応する。当たるのは公開の値 3 つだけで、どれも鍵でも秘密でもない: Base の USDC の contract の番地、この受領の
+# decision_ref(sha256 の値で、EIP-3009 の nonce と idempotency_key に入る)、invinoveritas が公開する検証の公開鍵(BIP-340 の
+# x-only、keys/governance-pubkey.json の値)。写しの置き場でなく、この 3 つの値だけを許す。
+# 2026-12-05: 証拠票の一式(evidence/business/)の MANIFEST.json は、一式の各 file の sha256 を file の名ごとに持つ。
+# v0/openapi.json の行は、generic-api-key が名前の api(openapi)に反応する。値は file の digest で、鍵でも秘密でもない。
+# その行の形(名と 64 桁の 16 進)だけを許す。
 title = "horizon-shield gitleaks config"
 
 [extend]
@@ -35,10 +92,35 @@ regexes = [
   '''"(prior_)?key_sha256":\s*"[0-9a-f]{64}"''',
   "fqrEpRuYScHz52eeiuAWAFEeJB3T7VtZJlducNIhzZM=",
   '''key_thumbprint"?\s*:\s*"[A-Za-z0-9_-]{43}"''',
+  '''"witness_key":"[0-9a-f]{64}"''',
+  '''"relying_keys\.json":\s*"[0-9a-f]{64}"''',
+  '''AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==''',
+  '''A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=''',
+  '''0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913''',
+  '''d3ad39bee8b10b789be0a9e2c1e7c996e7ab4ba8ad7030167d42d35d145149fe''',
+  '''6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7''',
+  '''"evidence/business/v0/openapi\.json":\s*"[0-9a-f]{64}"''',
 ]
 paths = [
   '''workers/hs-ledger/nenrin/task-delegation-bind-v0/t4_fixture\.json''',
   '''workers/hs-ledger/nenrin/provenance-v0/candidate_fixture\.json''',
   '''workers/hs-ledger/nenrin/interop-v0/fixtures/.*\.json''',
   '''workers/hs-ledger/nenrin/(sdk-python/src/nenrin_verify/_repo/)?trace-(intake|bind|span)-v0/fixtures/.*\.json''',
+  '''workers/hs-ledger/nenrin/idp-bind-v0/fixtures/.*\.json''',
+  '''workers/hs-ledger/nenrin/idp-bind-v0/real-issuers/.*/.*\.json''',
+  '''workers/hs-ledger/nenrin/kyoka-observe-v0/observed/.*/binding\.json''',
+  '''workers/hs-ledger/nenrin/(sdk-python/src/nenrin_verify/_repo/)?musubi-v0/fixtures/admission_immune/(demo|cases)\.json''',
+  '''data/furui-blind-04/answers/(raw|ai)_(v_028|v4_0)_(h|o)\.jsonl''',
+  '''data/furui-blind-04/answers/rule_flags\.jsonl''',
+  '''data/furui-blind-04/RECOUNT_blind04\.json''',
+  '''data/furui-d-check/answers/ai_v4_0_(h|o)\.jsonl''',
+  '''data/furui-preview-l4/manifest\.json''',
+  '''data/furui-a6-check/manifest\.json''',
+  '''data/furui-blind-05/(manifest\.json|ai_v[0-9a-z_]+\.jsonl)''',
+  '''data/furui-blind-06/(manifest\.json|census_blind06\.json|ai_[0-9a-z_]+\.jsonl)''',
+  '''data/furui-blind-06/witness/(quote_checks\.jsonl|row_scopes\.jsonl|excluded_keys\.txt|excluded_scopes\.txt|SHA256SUMS_WITNESS\.txt|a7_count\.py)''',
+  '''data/furui-blind-07/(manifest\.json|canary\.jsonl|rule_flags\.jsonl|(day2/)?ai_[0-9a-z_]+\.jsonl|score_blind07\.py|recount_blind07\.py|tools/blind07_20261103/(b07_draw\.py|b07_day2\.py|CENSUS_blind07\.json|pg2/run/tmatch/scores_(86M|22M)\.jsonl)|tools/blind06_draw/manifest\.json)''',
+  '''workers/hs-ledger/nenrin/witness-answer-v0/answers/keys/[a-z0-9.-]+/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json''',
+  '''tools/peer_head/captures/invinoveritas_ledger_20261203T120510Z\.json''',
+  '''data/furui-blind-08/ja2/sheet\.jsonl''',
 ]

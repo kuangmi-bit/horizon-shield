@@ -24,16 +24,24 @@
   "preview_urls": false,
   "main": "src/worker.js",
   "compatibility_date": "2026-05-18",
+  // 2026-11-07: the refund sandbox door (nenrin/refund-door-v0) runs the pinned APS SDK, which uses node:crypto.
+  "compatibility_flags": ["nodejs_compat"],
   "account_id": "c15ff64aba400e541853dec1fbe5e76a",
   "workers_dev": true,
   "kv_namespaces": [
-    { "binding": "LEDGER", "id": "37f6ebec621e42e9b9d6362ef6114e78" }
+    { "binding": "LEDGER", "id": "37f6ebec621e42e9b9d6362ef6114e78" },
+    // 2026-12-03 (resume_intake_kv_v1): the agreement intake's own KV (worker hs-agreement-intake, its binding AGR).
+    // GET /resume only reads from it: the bytes and the meta of the intake rows in its window, in bulk, answered by the
+    // same rule as the intake's GET /contract/{sha} and GET /agreement/{sha}. Nothing here writes to it.
+    { "binding": "INTAKE_KV", "id": "9ab7a7f1fba842d2a70c82efbe91713e" }
   ],
   "services": [
     // 第二の掟：同一アカウントの workers.dev を fetch すると自分に戻ってくる。
     // 過去にこれで FALSE DRIFT を出した。だから公開URLではなくバインディングで呼ぶ。
     { "binding": "PDF_GEN", "service": "hs-pdf-gen" },
-    { "binding": "GATE", "service": "hs-verify-gate" }
+    { "binding": "GATE", "service": "hs-verify-gate" },
+    // 2026-11-03: the Résumé reads the agreement intake's record bytes by sha (MUSUBI contracts in agreements[])
+    { "binding": "AGREEMENT_INTAKE", "service": "hs-agreement-intake" }
   ],
   // ★2026-07-26 追加：看板の実測。
   //   dataset はこの deploy で自動的に作られる。事前に作る操作は要らない。
@@ -65,16 +73,23 @@
   //   08-18 に入った 2 件が 09-05 まで pending やった。「daily batches」と公言して cron が無かった。
   //   00:30 UTC = 09:30 JST。プールが空なら何もせん。
   "triggers": { "crons": ["30 0 * * *"] },
+  // ★2026-10-11 追加: 相手(invinoveritas)の日次 slot log を写す処理を、本番だけで動かす旗。
+  //   slot_log_copy.mjs は env.SLOT_LOG_COPY === "on" のときだけ相手に取りに行く。
+  //   試験の env にはこの旗が無いので、ネットに出られる機械で試験しても何も取りに行かない。
+  //   ここから消すと、本番の写しが黙って止まる(/evidence/slot-log/refresh は 503 copy_off を返す)。
+  "vars": { "SLOT_LOG_COPY": "on" },
   // 2026-09-16 追加: 合意 intake の重複排除 DO。強整合が要る(boundary 2.3)。
   // hs-hearing の DispatchGateDO / hs-gateway の TicketLedgerDO と同じ new_sqlite_classes。
   // クラスは src/worker.js で re-export 済み。
   "durable_objects": {
     "bindings": [
-      { "name": "AGREEMENT_DEDUPE_DO", "class_name": "AgreementDedupeDO" }
+      { "name": "AGREEMENT_DEDUPE_DO", "class_name": "AgreementDedupeDO" },
+      { "name": "REFUND_DOOR_DO", "class_name": "RefundDoorDO" }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["AgreementDedupeDO"] }
+    { "tag": "v1", "new_sqlite_classes": ["AgreementDedupeDO"] },
+    { "tag": "v2", "new_sqlite_classes": ["RefundDoorDO"] }
   ]
   // PENDING_STALE_HOURS は任意。未設定なら STALE_HOURS_DEFAULT=6 が効く。
   // ダッシュボードで設定していた場合、vars を宣言しない deploy で消える点に注意
