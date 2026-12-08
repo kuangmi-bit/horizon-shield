@@ -2,46 +2,34 @@
   "anchors": {
     "asked": {
       "earlier_answers": "189 heights that both explorers answered for an earlier drill",
-      "heights_asked": 0,
+      "heights_asked": 4,
       "heights_reused": 189,
-      "requests": 0,
+      "requests": 16,
       "retry_after_max_s": 0,
       "retry_waits_s": 0.0,
       "second_pass_heights": 0,
-      "seconds": 0.0,
+      "seconds": 6.4,
       "time_budget_s": 900,
       "time_budget_spent": false
     },
-    "confirmed": 460,
+    "confirmed": 471,
     "explorers": [
       "blockstream.info",
       "mempool.space"
     ],
-    "failed": [
-      {
-        "n": 469,
-        "why": "ots_missing"
-      }
-    ],
+    "failed": [],
     "first_block": 959118,
-    "last_block": 979159,
+    "last_block": 979286,
     "not_yet_kept": [],
     "pending": [
-      461,
-      462,
-      463,
-      464,
-      465,
-      466,
-      467,
-      468
+      472
     ],
     "unconfirmed": []
   },
   "chain": {
     "broken_at": null,
-    "head": "4c30f8a4fcb6d3e53e886f12f878479684a8cc52617039125ca120f1fd01e1d1",
-    "rebuilt_through": 469,
+    "head": "ae407227f10a64dccf5dc2f7a22fbefb0a50321e5aa79c4d16f22dd86d1d032e",
+    "rebuilt_through": 472,
     "stamped_heads": [
       {
         "carried_by": 58,
@@ -698,7 +686,7 @@
   },
   "digests": {
     "failed": [],
-    "ok": 469
+    "ok": 472
   },
   "does_not_establish": [
     "that any claim in the ledger is true",
@@ -706,8 +694,8 @@
     "that two explorers agreeing is Bitcoin consensus; check headers against your own node for that",
     "anything about entries whose proofs are still pending; they are listed, not counted"
   ],
-  "drill_at": "2026-12-08T22:48:32Z",
-  "entries": 469,
+  "drill_at": "2026-12-08T22:59:42Z",
+  "entries": 472,
   "establishes": [
     "these ledger bytes were rebuilt from the named custodian without connecting to any operator host",
     "every digest, the jidec-chain-v1 head, the stamped heads and the Bitcoin anchors were recomputed from the copy and two public explorers"
@@ -717,19 +705,19 @@
     "reachable": false,
     "why": "sinkholed:0.0.0.0"
   },
-  "outcome": "findings",
+  "outcome": "rebuilt",
   "range": [
     1,
-    469
+    472
   ],
-  "report_sha256": "548dd5dba6eb3a8e193d6f3e6c4eb714e55ebef4d517fc639ef013bf17a50138",
+  "report_sha256": "65e27e7a31c54263c768b5f9a48fc6230dbe854464d0f2b10363567165b68d85",
   "schema": "nenrin-survive-drill-v0",
   "source": {
-    "archive_sha256": "be1fe48de5b8371c3bef001925fe349cfa32191c959973f4eee7555207600792",
+    "archive_sha256": "1ce74fb1c675e890882ddf3179de0e1a5a965404adac5c679f4262a0216fe219",
     "custodian": "github",
     "note": "the operator can delete this account; this source proves the copy's form, not its survival",
     "operator_controlled": true,
-    "url": "https://codeload.github.com/ogasurfproject-jpg/horizon-shield/tar.gz/refs/heads/main"
+    "url": "https://codeload.github.com/kuangmi-bit/horizon-shield/tar.gz/refs/heads/main"
   },
   "version": "0.2.1"
 }
