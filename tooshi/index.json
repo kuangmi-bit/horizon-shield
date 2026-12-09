@@ -15,10 +15,10 @@
     "red_zero_streak": 0
    },
    "path": "days/2026-12-09.json",
-   "result_sha256": "d338f19fa6649aa9dcad477e6474ccb5440ce1e793cd262547d7f32b1f8909c5",
-   "run_url": "https://github.com/kuangmi-bit/horizon-shield/actions/runs/48366132195",
-   "runs": 1,
-   "trigger": "schedule",
+   "result_sha256": "b545ae9d3f24eb2644db978243cb2a91148b6470125ffbea713c471004cda70a",
+   "run_url": "https://github.com/kuangmi-bit/horizon-shield/actions/runs/48372826665",
+   "runs": 2,
+   "trigger": "second",
    "verdict": "red"
   },
   {
