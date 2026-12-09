@@ -2,46 +2,49 @@
   "anchors": {
     "asked": {
       "earlier_answers": "none yet",
-      "heights_asked": 189,
+      "heights_asked": 177,
       "heights_reused": 0,
-      "requests": 756,
+      "requests": 708,
       "retry_after_max_s": 0,
       "retry_waits_s": 0.0,
       "second_pass_heights": 0,
-      "seconds": 291.2,
+      "seconds": 339.1,
       "time_budget_s": 900,
       "time_budget_spent": false
     },
-    "confirmed": 460,
+    "confirmed": 444,
     "explorers": [
       "blockstream.info",
       "mempool.space"
     ],
-    "failed": [
-      {
-        "n": 469,
-        "why": "ots_missing"
-      }
-    ],
+    "failed": [],
     "first_block": 959118,
-    "last_block": 979159,
+    "last_block": 979109,
     "not_yet_kept": [],
     "pending": [
-      461,
-      462,
-      463,
-      464,
-      465,
-      466,
-      467,
-      468
+      166,
+      167,
+      206,
+      291,
+      292,
+      293,
+      308,
+      361,
+      399,
+      425,
+      426,
+      427,
+      428,
+      437,
+      453,
+      460
     ],
     "unconfirmed": []
   },
   "chain": {
     "broken_at": null,
-    "head": "4c30f8a4fcb6d3e53e886f12f878479684a8cc52617039125ca120f1fd01e1d1",
-    "rebuilt_through": 469,
+    "head": "f788273a7793e54e4145096bf74f42e8c38c0a44a80c28d62a27451099d9ffc4",
+    "rebuilt_through": 460,
     "stamped_heads": [
       {
         "carried_by": 58,
@@ -682,43 +685,33 @@
         "carried_by": 457,
         "head_n": 456,
         "result": "match"
-      },
-      {
-        "carried_by": 461,
-        "head_n": 460,
-        "result": "match"
-      },
-      {
-        "carried_by": 464,
-        "head_n": 463,
-        "result": "match"
       }
     ],
-    "stamped_heads_matched": 130
+    "stamped_heads_matched": 128
   },
   "copy": {
-    "directory": "swh:1:dir:87e54af644bb5cbe165a3405a0a75a1b452d9288",
+    "directory": "swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec",
     "is_todays_visit": false,
     "kind": "cooked_ahead",
-    "precooked_at": "2026-12-08T22:49:08Z",
-    "revision": "395d55874595b80cf08710cf8271b8f5f4a0f3ba",
-    "revision_age_hours": 1.0,
-    "revision_date": "2026-12-09T06:56:41+09:00",
-    "visit_date": "2026-12-08T22:41:45.781000+00:00"
+    "precooked_at": "2026-12-08T23:00:32Z",
+    "revision": "192a9a6d9a08c264ba49dcd242b3b811cbe175e5",
+    "revision_age_hours": 34.5,
+    "revision_date": "2026-12-08T06:16:26+00:00",
+    "visit_date": "2026-12-08T06:16:31.457000+00:00"
   },
   "digests": {
     "failed": [],
-    "ok": 469
+    "ok": 460
   },
   "does_not_establish": [
     "that any claim in the ledger is true",
     "that the copy is complete past its highest entry; the newest entries may not have reached the custodian yet",
     "that two explorers agreeing is Bitcoin consensus; check headers against your own node for that",
     "anything about entries whose proofs are still pending; they are listed, not counted",
-    "that the copy is today's: it is the copy asked for at 2026-12-08T22:49:08Z, of the revision committed at 2026-12-09T06:56:41+09:00 (1.0 hours before the drill); entries added after that are not in it"
+    "that the copy is today's: it is the copy asked for at 2026-12-08T23:00:32Z, of the revision committed at 2026-12-08T06:16:26+00:00 (34.5 hours before the drill); entries added after that are not in it"
   ],
-  "drill_at": "2026-12-08T22:54:43Z",
-  "entries": 469,
+  "drill_at": "2026-12-09T16:45:23Z",
+  "entries": 460,
   "establishes": [
     "these ledger bytes were rebuilt from the named custodian without connecting to any operator host",
     "every digest, the jidec-chain-v1 head, the stamped heads and the Bitcoin anchors were recomputed from the copy and two public explorers"
@@ -728,68 +721,68 @@
     "reachable": false,
     "why": "sinkholed:0.0.0.0"
   },
-  "outcome": "findings",
+  "outcome": "rebuilt",
   "range": [
     1,
-    469
+    460
   ],
-  "report_sha256": "c5c3f17e491b40ecfd83b2a90ff8aa961995dbe3720bfa29637bb605dfaab114",
+  "report_sha256": "53c709c77cffea68a1a36755e396c99af6d864c5737a3f85068757a2733fc1c7",
   "schema": "nenrin-survive-drill-v0",
   "source": {
-    "archive_sha256": "f69ae98738faecae1134a25ce2ced1010070ff87f746a46960f882337547b177",
+    "archive_sha256": "227f815b34acc08d96dfa75206255922adc46d8025b1d47299ed833746242997",
     "cooked_ahead": {
-      "candidates": 3,
-      "requested_at": "2026-12-08T22:49:08Z",
+      "candidates": 4,
+      "requested_at": "2026-12-08T23:00:32Z",
       "used": true
     },
     "copy": {
-      "directory": "swh:1:dir:87e54af644bb5cbe165a3405a0a75a1b452d9288",
+      "directory": "swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec",
       "is_todays_visit": false,
       "kind": "cooked_ahead",
-      "precooked_at": "2026-12-08T22:49:08Z",
-      "revision": "395d55874595b80cf08710cf8271b8f5f4a0f3ba",
-      "revision_age_hours": 1.0,
-      "revision_date": "2026-12-09T06:56:41+09:00",
-      "visit_date": "2026-12-08T22:41:45.781000+00:00"
+      "precooked_at": "2026-12-08T23:00:32Z",
+      "revision": "192a9a6d9a08c264ba49dcd242b3b811cbe175e5",
+      "revision_age_hours": 34.5,
+      "revision_date": "2026-12-08T06:16:26+00:00",
+      "visit_date": "2026-12-08T06:16:31.457000+00:00"
     },
     "custodian": "software-heritage",
-    "directory": "swh:1:dir:87e54af644bb5cbe165a3405a0a75a1b452d9288",
+    "directory": "swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec",
     "operator_controlled": false,
-    "revision": "395d55874595b80cf08710cf8271b8f5f4a0f3ba",
-    "snapshot": "11ae2601288a913ee4b25eeb7a15b902ab9c84f5",
+    "revision": "192a9a6d9a08c264ba49dcd242b3b811cbe175e5",
+    "snapshot": "f30b1361889d46af55530c373c313b62604aacbb",
     "todays_visit": {
-      "directory": "swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec",
-      "revision": "192a9a6d9a08c264ba49dcd242b3b811cbe175e5",
-      "revision_date": "2026-12-08T06:16:26+00:00",
-      "snapshot": "f30b1361889d46af55530c373c313b62604aacbb",
-      "visit_date": "2026-12-08T06:16:31.457000+00:00"
+      "directory": "swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1",
+      "revision": "5d80c0761601c7a4564251055202d7aaeda27d8b",
+      "revision_date": "2026-12-09T16:44:52+00:00",
+      "snapshot": "50a8830aa65e448bfcbe8cebfab188bb1f78a375",
+      "visit_date": "2026-12-09T16:44:57.412000+00:00"
     },
     "vault": {
       "ahead_get": [
         {
-          "at": "2026-12-08T22:54:47Z",
-          "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:87e54af644bb5cbe165a3405a0a75a1b452d9288/raw/\",\"progress_message\":null,\"id\":422811127,\"status\":\"done\",\"swhid\":\"swh:1:dir:87e54af644bb5cbe165a3405a0a75a1b452d9288\"}",
-          "body_sha256": "04fba72889bb30a42daf01926a301e0e31f4c1287f8aa05e36e12286973ef70f",
+          "at": "2026-12-09T16:45:26Z",
+          "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec/raw/\",\"progress_message\":null,\"id\":422812405,\"status\":\"done\",\"swhid\":\"swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec\"}",
+          "body_sha256": "1f97d6b3782ad7ab2b2c75887f44dccc92d5c0e5f403a3f526b5b37983dcaebc",
           "http_status": 200,
           "method": "GET",
           "status": "done",
-          "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:87e54af644bb5cbe165a3405a0a75a1b452d9288/",
-          "vault_id": 422811127
+          "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec/",
+          "vault_id": 422812405
         }
       ],
-      "directory": "swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec",
+      "directory": "swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1",
       "post": {
-        "at": "2026-12-08T22:54:47Z",
-        "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec/raw/\",\"progress_message\":null,\"id\":422812405,\"status\":\"new\",\"swhid\":\"swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec\"}",
-        "body_sha256": "ccd5ebfa16f7da64268d065b6566c4fc6804947fcf7c08adb13e9efd5d4159bf",
+        "at": "2026-12-09T16:45:26Z",
+        "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1/raw/\",\"progress_message\":null,\"id\":422816024,\"status\":\"new\",\"swhid\":\"swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1\"}",
+        "body_sha256": "67051d0ceda691f9ebf1090b328e879b7b7350d3b2208e00e7531ce0e2aa7237",
         "http_status": 200,
         "method": "POST",
         "status": "new",
-        "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec/",
-        "vault_id": 422812405
+        "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1/",
+        "vault_id": 422816024
       }
     },
-    "visit_date": "2026-12-08T22:41:45.781000+00:00"
+    "visit_date": "2026-12-08T06:16:31.457000+00:00"
   },
   "version": "0.2.1"
 }

@@ -1,16 +1,35 @@
 {
   "answer": {
-    "at": "2026-12-08T23:00:32Z",
-    "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec/raw/\",\"progress_message\":\"Processing...\",\"id\":422812405,\"status\":\"pending\",\"swhid\":\"swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec\"}",
-    "body_sha256": "8d91bb12908cb7b9acfe52ad07a8377ed0dcbe4fe1b38fccc1c7d477e29fa791",
+    "at": "2026-12-09T16:52:25Z",
+    "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1/raw/\",\"progress_message\":null,\"id\":422816024,\"status\":\"done\",\"swhid\":\"swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1\"}",
+    "body_sha256": "fd832f7fbc59561bf73992d0325b8ff055edd863d44f522a4ad734a46f3fca1a",
     "http_status": 200,
     "method": "POST",
-    "status": "pending",
-    "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec/",
-    "vault_id": 422812405
+    "status": "done",
+    "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1/",
+    "vault_id": 422816024
   },
-  "directory": "swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec",
+  "directory": "swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1",
   "recent": [
+    {
+      "answer": {
+        "at": "2026-12-09T16:52:25Z",
+        "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1/raw/\",\"progress_message\":null,\"id\":422816024,\"status\":\"done\",\"swhid\":\"swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1\"}",
+        "body_sha256": "fd832f7fbc59561bf73992d0325b8ff055edd863d44f522a4ad734a46f3fca1a",
+        "http_status": 200,
+        "method": "POST",
+        "status": "done",
+        "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1/",
+        "vault_id": 422816024
+      },
+      "directory": "swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1",
+      "requested_at": "2026-12-09T16:52:25Z",
+      "revision": "5d80c0761601c7a4564251055202d7aaeda27d8b",
+      "revision_date": "2026-12-09T16:44:52+00:00",
+      "snapshot": "50a8830aa65e448bfcbe8cebfab188bb1f78a375",
+      "status_at_request": "done",
+      "visit_date": "2026-12-09T16:44:57.412000+00:00"
+    },
     {
       "answer": {
         "at": "2026-12-08T23:00:32Z",
@@ -88,11 +107,11 @@
       "visit_date": "2026-12-04T08:39:17.491000+00:00"
     }
   ],
-  "requested_at": "2026-12-08T23:00:32Z",
-  "revision": "192a9a6d9a08c264ba49dcd242b3b811cbe175e5",
-  "revision_date": "2026-12-08T06:16:26+00:00",
+  "requested_at": "2026-12-09T16:52:25Z",
+  "revision": "5d80c0761601c7a4564251055202d7aaeda27d8b",
+  "revision_date": "2026-12-09T16:44:52+00:00",
   "schema": "nenrin-survive-precook-v0",
-  "snapshot": "f30b1361889d46af55530c373c313b62604aacbb",
-  "status_at_request": "pending",
-  "visit_date": "2026-12-08T06:16:31.457000+00:00"
+  "snapshot": "50a8830aa65e448bfcbe8cebfab188bb1f78a375",
+  "status_at_request": "done",
+  "visit_date": "2026-12-09T16:44:57.412000+00:00"
 }
