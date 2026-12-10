@@ -174,3 +174,11 @@ e79c84825e7ae53139352fe436670f14b6180549:tools/publish_guard_test.py:private-key
 # AuthorizationUsed(address,bytes32) の topic(その文字列の Keccak-256、64 桁の 16 進、誰でも計算できる定数)を、名前に AUTH を
 # 含む変数と == で比べた行を generic-api-key が鍵と読んだ。鍵でも秘密でもない。次の commit で、名前の付かない組で比べる形に直した。
 224160866ae9ce84fc490c956b1627f50047db82:tools/x402_check_payment/reader.py:generic-api-key:192
+# 2026-12-10: the endpoint crawler writes every registry URL it finds verbatim, so two
+# third-party share links carrying ?token= were republished in a per-day data file
+# (survey0_v4_endpoints_active_2026-12-08.txt, lines 44261-44262). Not our credential;
+# neither the file nor the tokens are in the current tree — this is the history hit.
+# Accepted rather than rewritten because it is a fork's history, and the source fix
+# (redact query parameters before writing) belongs in the crawler upstream.
+4c7b69c740f24c8dcdd2d7da32df261f313902d9:verify-directory/survey/data/survey0_v4_endpoints_active_2026-12-08.txt:generic-api-key:44261
+4c7b69c740f24c8dcdd2d7da32df261f313902d9:verify-directory/survey/data/survey0_v4_endpoints_active_2026-12-08.txt:generic-api-key:44262
