@@ -9,6 +9,18 @@ def t(name, ok):
     global fail
     print(("ok   " if ok else "NG   ") + name); fail += (not ok)
 
+# 2026-12-09: a setup's reason kept fetch_at's line on stderr and lost dotnet build's error on stdout
+_tl = rb.tails("fetch_at: https://x.invalid/r.git at abc in r\n", "error NU1301: Unable to load the service index\n")
+t("a failure's tail keeps stderr then stdout when the code wrote both, each as plain text",
+  _tl == "stderr: fetch_at: https:??x.invalid/r.git at abc in r ; stdout: error NU1301: Unable to load the service index"
+  and rb.plain(_tl, 1000) == _tl)
+t("a failure's tail is the one stream written when the other is empty, and nothing when neither is",
+  rb.tails("", "only out\n") == "only out" and rb.tails("only err", None) == "only err" and rb.tails(None, "") == ""
+  and rb.tails("  \n", "x") == "x")
+_tl = rb.tails("e" * 1000, "o" * 1000)
+t("a failure's tail keeps the end of each stream within the cap, half for each",
+  _tl == "stderr: %s ; stdout: %s" % ("e" * 150, "o" * 150) and len(rb.tails("e" * 1000, "", 200)) == 200)
+
 r = rb.parse("count_line", 0, "interop-v0: 5/5 verdict signatures reproduced\n", 5)
 t("count line: 5/5 and exit 0 is a pass", r["passed"] and r["reproduced"] == 5)
 r = rb.parse("count_line", 1, "interop-v0: 4/5 verdict signatures reproduced\n", 5)
@@ -369,12 +381,404 @@ t("every tasuki-refereed run names a pinned corpus and counts all of its cases",
 t("the tasuki rows are this project's two (Python and JavaScript), each saying it is not independent",
   sorted(i["id"] for i in tsk_impls) == ["hs-tasuki-js", "hs-tasuki-python"] and all(i["ours"] for i in tsk_impls)
   and all("not independent" in i["note"] or "not an independent" in i["note"] for i in tsk_impls))
-t("no pair counts the two tasuki rows as two people agreeing",
-  not any({p.get("a"), p.get("b")} & {"hs-tasuki-js", "hs-tasuki-python"} for p in spec.get("pairs", [])))
+t("no pair counts the two tasuki rows as two people agreeing",   # the pairs of implementations.json, not the differential test's spec
+  not any({p.get("a"), p.get("b")} & {"hs-tasuki-js", "hs-tasuki-python"}
+          for p in json.load(open(os.path.join(rb.HERE, "implementations.json"), encoding="utf-8"))["pairs"]))
 t("integrity: the tasuki vectors, TASUKI.md and tasuki.mjs are guarded like the corpora",
   os.path.join(rb.NENRIN, "tasuki-v0", "vectors", "tasuki-walk-v1.json") in rb.snapshot()
   and os.path.join(rb.NENRIN, "tasuki-v0", "tasuki.mjs") in rb.snapshot())
 t("the tasuki walk's referee is one the board scores itself", "batch_tasuki_referee" in rb.BOARD_SCORED)
+trc_impls = [i for i in impls if any(r["parse"] == "batch_trace_referee" for r in i["runs"])]
+trc_runs = [r for i in trc_impls for r in i["runs"] if r["parse"] == "batch_trace_referee"]
+t("every TRACE-anchor-refereed run names a pinned corpus and counts all of its cases",
+  trc_runs and all(r["corpus"] in rb.TRACE.CORPORA and r["total"] == len(rb.TRACE.load(r["corpus"])[0]) for r in trc_runs))
+_trc_pairs = [{p.get("a"), p.get("b")} for p in json.load(open(os.path.join(rb.HERE, "implementations.json"), encoding="utf-8"))["pairs"]
+              if p.get("corpus") == "trace-anchor-inclusion-v1" and p.get("scored_by") == "board"]
+t("the TRACE rows are TRACE's own check, the TRACE registry's verifier and this project's four readers, each saying what "
+  "it was written from; on the anchor vectors the board scores a pair of each of TRACE's two with this project's reader, "
+  "and none between TRACE's two",
+  sorted(i["id"] for i in trc_impls) == ["agentrust-trace-tests", "agentrust-trace-verify", "hs-trace-anchor-reader",
+                                         "hs-trace-checkpoint-reader", "hs-trace-policy-reader", "hs-trace-signature-reader"]
+  and [i["ours"] for i in sorted(trc_impls, key=lambda i: i["id"])] == [False, False, True, True, True, True]
+  and all("written_from" in i for i in trc_impls if i["ours"])
+  and sorted(map(sorted, _trc_pairs)) == [["agentrust-trace-tests", "hs-trace-anchor-reader"],
+                                          ["agentrust-trace-verify", "hs-trace-anchor-reader"]])
+t("TRACE's check runs through the board's adapter in the checkout, and this project's reader from the board's adapters, "
+  "neither with a setup step",
+  all("setup" not in r for r in trc_runs)
+  and {i["id"]: i["runs"][0]["cmd"] for i in trc_impls} == {
+      "agentrust-trace-tests": ["python3", "-I", "-B", "@board/adapters/trace_tests_anchor_batch.py", "@impl", "@in", "@out"],
+      "agentrust-trace-verify": ["python3", "-I", "-B", "@board/adapters/trace_verify_cli_batch.py", "@impl", "@in", "@out"],
+      "hs-trace-anchor-reader": ["python3", "-I", "-B", "hs_trace_anchor_batch.py", "@in", "@out"],
+      "hs-trace-checkpoint-reader": ["python3", "-I", "-B", "hs_trace_checkpoint_batch.py", "@in", "@out"],
+      "hs-trace-policy-reader": ["python3", "-I", "-B", "hs_trace_policy_batch.py", "@in", "@out"],
+      "hs-trace-signature-reader": ["python3", "-I", "-B", "hs_trace_signature_batch.py", "@in", "@out"]})
+t("integrity: TRACE's vectors and this project's reader are guarded like the corpora",
+  os.path.join(rb.HERE, "expected", "trace-anchor-inclusion-v1", "12-wrong-root.json") in rb.snapshot()
+  and os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_anchor.py") in rb.snapshot())
+t("TRACE's anchor referee is one the board scores itself", "batch_trace_referee" in rb.BOARD_SCORED)
+tcases, tbatch = rb.TRACE.load("trace-anchor-inclusion-v1")
+code, result, secs, tail = rb.run_batch(tbatch, ["python3", "-I", "-B", "hs_trace_anchor_batch.py", "@in", "@out"],
+                                        os.path.join(rb.HERE, "adapters"), {}, None, {})
+r = rb.TRACE.score("trace-anchor-inclusion-v1", tcases, result, 27)
+t("TRACE anchor: this project's reader, run through its adapter as the board runs it, reproduces 27/27",
+  code == 0 and r["reproduced"] == 27)
+with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-tests' shape, which answers from this project's reader
+    mdir = os.path.join(stand, "conformance", "src", "trace_tests", "modules")
+    os.makedirs(mdir)
+    open(os.path.join(stand, "conformance", "src", "trace_tests", "__init__.py"), "w").close()
+    open(os.path.join(mdir, "__init__.py"), "w").close()
+    with open(os.path.join(mdir, "tr_anc.py"), "w") as f:
+        f.write("import importlib.util, types\n"
+                "s = importlib.util.spec_from_file_location('r', %r)\n" % os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_anchor.py")
+                + "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
+                "def check(claim, receipt=None, entry=None):\n"
+                "    st = m.tr_anc_002(claim, receipt, entry)[0]\n"
+                "    return [types.SimpleNamespace(code='TR-ANC-001', status=types.SimpleNamespace(value='pass')),\n"
+                "            types.SimpleNamespace(code='TR-ANC-002', status=types.SimpleNamespace(value=st))]\n")
+    code, result, secs, tail = rb.run_batch(tbatch, ["python3", "-I", "-B", "@board/adapters/trace_tests_anchor_batch.py", "@impl",
+                                                     "@in", "@out"], stand, {}, stand, {})
+    r = rb.TRACE.score("trace-anchor-inclusion-v1", tcases, result, 27)
+    t("TRACE anchor: the adapter for TRACE's check reads the TR-ANC-002 finding of tr_anc.check, on a stand-in with its shape",
+      code == 0 and r["reproduced"] == 27)
+    os.remove(os.path.join(mdir, "tr_anc.py"))
+    code, result, secs, tail = rb.run_batch(tbatch, ["python3", "-I", "-B", "@board/adapters/trace_tests_anchor_batch.py", "@impl",
+                                                     "@in", "@out"], stand, {}, stand, {})
+    t("TRACE anchor: a checkout whose check does not load answers an error for every vector, not a pass",
+      code == 0 and isinstance(result, dict) and len(result) == 27 and all("error" in v for v in result.values())
+      and rb.TRACE.score("trace-anchor-inclusion-v1", tcases, result, 27)["reproduced"] == 0)
+with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-verify's command line, deciding with this project's reader
+    pkg = os.path.join(stand, "src", "trace_verify")
+    os.makedirs(pkg)
+    open(os.path.join(pkg, "__init__.py"), "w").close()
+    with open(os.path.join(pkg, "__main__.py"), "w") as f:
+        f.write("import argparse, importlib.util, json, sys\n"
+                "s = importlib.util.spec_from_file_location('r', %r)\n" % os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_anchor.py")
+                + "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
+                "a = argparse.ArgumentParser(); [a.add_argument(x) for x in ('--claim', '--proof', '--entry')]\n"
+                "a.add_argument('--no-verify-signature', action='store_true'); a.add_argument('--json', action='store_true')\n"
+                "o = a.parse_args()\n"
+                "c, p, e = (json.load(open(x)) for x in (o.claim, o.proof, o.entry))\n"
+                "if e is None: sys.exit(2)\n"
+                "sys.exit(0 if m.tr_anc_002(c, p, e)[0] == 'pass' else 1)\n")
+    code, result, secs, tail = rb.run_batch(tbatch, ["python3", "-I", "-B", "@board/adapters/trace_verify_cli_batch.py", "@impl",
+                                                     "@in", "@out"], stand, {}, stand, {})
+    r = rb.TRACE.score("trace-anchor-inclusion-v1", tcases, result, 27)
+    t("TRACE anchor: the adapter for trace-verify reads its exit code (0 pass, 1 and 2 fail), on a stand-in with its command line",
+      code == 0 and r["reproduced"] == 27)
+    with open(os.path.join(pkg, "__main__.py"), "w") as f:
+        f.write("import sys\nsys.exit(3)\n")
+    code, result, secs, tail = rb.run_batch(tbatch, ["python3", "-I", "-B", "@board/adapters/trace_verify_cli_batch.py", "@impl",
+                                                     "@in", "@out"], stand, {}, stand, {})
+    t("TRACE anchor: an exit code trace-verify does not document is an error for that vector, not a fail",
+      code == 0 and isinstance(result, dict) and all("error" in v and "exit 3" in v["error"] for v in result.values()))
+REG = "trace-registry-verifier-v1"
+reg_runs = {i["id"]: [r for r in i["runs"] if r["corpus"].startswith(REG + "/")] for i in trc_impls}
+reg_pairs = [p for p in json.load(open(os.path.join(rb.HERE, "implementations.json"), encoding="utf-8"))["pairs"]
+             if p.get("corpus", "").startswith(REG + "/")]
+t("the TRACE registry's corpus: the registry's own adapter runs on all five groups through the board's adapter in the "
+  "checkout, with no setup step; this project's anchor reader runs on batch_inclusion, its signature reader on "
+  "producer_signature, its checkpoint reader on the other three, and TRACE's own check on none",
+  sorted(r["corpus"] for r in reg_runs["agentrust-trace-verify"]) == sorted(REG + "/" + op for op in rb.TRACE.OPERATIONS)
+  and all(r["cwd"] == "@impl" and "setup" not in r and r["total"] == rb.TRACE.OPERATIONS[r["corpus"][len(REG) + 1:]]
+          and r["cmd"] == ["python3", "-I", "-B", "@board/adapters/trace_registry_adapter_batch.py", "@impl", "@in", "@out"]
+          for r in reg_runs["agentrust-trace-verify"])
+  and [(r["corpus"], r["cmd"]) for r in reg_runs["hs-trace-anchor-reader"]]
+  == [(REG + "/batch_inclusion", ["python3", "-I", "-B", "hs_trace_anchor_batch.py", "@in", "@out"])]
+  and [(r["corpus"], r["cmd"], r["cwd"]) for r in reg_runs["hs-trace-signature-reader"]]
+  == [(REG + "/producer_signature", ["python3", "-I", "-B", "hs_trace_signature_batch.py", "@in", "@out"], "@board/adapters")]
+  and [(r["corpus"], r["cmd"], r["cwd"], r["total"]) for r in reg_runs["hs-trace-checkpoint-reader"]]
+  == [(REG + "/" + op, ["python3", "-I", "-B", "hs_trace_checkpoint_batch.py", "@in", "@out"], "@board/adapters",
+       rb.TRACE.OPERATIONS[op]) for op in ("mmr_inclusion", "mmr_consistency", "checkpoint_signature")]
+  and reg_runs["agentrust-trace-tests"] == [])
+t("the TRACE registry's corpus: the board scores a pair on each of the five groups, the registry's adapter with this "
+  "project's anchor reader on batch_inclusion, with its signature reader on producer_signature and with its checkpoint "
+  "reader on the other three, the operations each reads",
+  [(p["corpus"], p["a"], p["b"], p["scored_by"]) for p in reg_pairs]
+  == [(REG + "/batch_inclusion", "agentrust-trace-verify", "hs-trace-anchor-reader", "board"),
+      (REG + "/producer_signature", "agentrust-trace-verify", "hs-trace-signature-reader", "board"),
+      (REG + "/mmr_inclusion", "agentrust-trace-verify", "hs-trace-checkpoint-reader", "board"),
+      (REG + "/mmr_consistency", "agentrust-trace-verify", "hs-trace-checkpoint-reader", "board"),
+      (REG + "/checkpoint_signature", "agentrust-trace-verify", "hs-trace-checkpoint-reader", "board")])
+t("integrity: the registry's corpus is guarded like the corpora",
+  os.path.join(rb.HERE, "expected", REG, "verifier-v1.json") in rb.snapshot())
+rcases, rbatch = rb.TRACE.load(REG + "/batch_inclusion")
+code, result, secs, tail = rb.run_batch(rbatch, ["python3", "-I", "-B", "hs_trace_anchor_batch.py", "@in", "@out"],
+                                        os.path.join(rb.HERE, "adapters"), {}, None, {})
+r = rb.TRACE.score(REG + "/batch_inclusion", rcases, result, 16)
+t("TRACE registry: this project's reader, run through its adapter as the board runs it, reproduces 16/16 on batch_inclusion",
+  code == 0 and r["reproduced"] == 16 and all(type(v["value"]) is bool for v in result.values()))
+mcases, mbatch = rb.TRACE.load(REG + "/mmr_inclusion")
+code, result, secs, tail = rb.run_batch(mbatch, ["python3", "-I", "-B", "hs_trace_anchor_batch.py", "@in", "@out"],
+                                        os.path.join(rb.HERE, "adapters"), {}, None, {})
+t("TRACE registry: on an operation it does not read, this project's reader answers an error for each case, not a refusal",
+  code == 0 and isinstance(result, dict) and sorted(result) == sorted(mcases)
+  and all("error" in v and "does not read" in v["error"] for v in result.values()))
+scases, sbatch = rb.TRACE.load(REG + "/producer_signature")
+code, result, secs, tail = rb.run_batch(sbatch, ["python3", "-I", "-B", "hs_trace_signature_batch.py", "@in", "@out"],
+                                        os.path.join(rb.HERE, "adapters"), {}, None, {})
+r = rb.TRACE.score(REG + "/producer_signature", scases, result, 4)
+t("TRACE registry: this project's signature reader, run through its adapter as the board runs it, reproduces 4/4 on "
+  "producer_signature", code == 0 and r["reproduced"] == 4 and all(type(v["value"]) is bool for v in result.values()))
+code, result, secs, tail = rb.run_batch(rbatch, ["python3", "-I", "-B", "hs_trace_signature_batch.py", "@in", "@out"],
+                                        os.path.join(rb.HERE, "adapters"), {}, None, {})
+t("TRACE registry: on batch_inclusion, which it does not read, the signature reader answers an error for each case",
+  code == 0 and isinstance(result, dict) and sorted(result) == sorted(rcases)
+  and all("error" in v and "does not read" in v["error"] for v in result.values()))
+t("integrity: this project's signature reader is guarded like the corpora",
+  os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_signature.py") in rb.snapshot())
+for op, n in (("mmr_inclusion", 3), ("mmr_consistency", 2), ("checkpoint_signature", 3)):
+    kcases, kbatch = rb.TRACE.load(REG + "/" + op)
+    code, result, secs, tail = rb.run_batch(kbatch, ["python3", "-I", "-B", "hs_trace_checkpoint_batch.py", "@in", "@out"],
+                                            os.path.join(rb.HERE, "adapters"), {}, None, {})
+    r = rb.TRACE.score(REG + "/" + op, kcases, result, n)
+    t("TRACE registry: this project's checkpoint reader, run through its adapter as the board runs it, reproduces %d/%d on %s"
+      % (n, n, op), code == 0 and r["reproduced"] == n and all(type(v["value"]) is bool for v in result.values()))
+code, result, secs, tail = rb.run_batch(rbatch, ["python3", "-I", "-B", "hs_trace_checkpoint_batch.py", "@in", "@out"],
+                                        os.path.join(rb.HERE, "adapters"), {}, None, {})
+t("TRACE registry: on batch_inclusion, which it does not read, the checkpoint reader answers an error for each case",
+  code == 0 and isinstance(result, dict) and sorted(result) == sorted(rcases)
+  and all("error" in v and "does not read" in v["error"] for v in result.values()))
+t("integrity: this project's checkpoint reader is guarded like the corpora",
+  os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_checkpoint.py") in rb.snapshot())
+with tempfile.TemporaryDirectory() as stand:   # a stand-in in the registry adapter's place, speaking its protocol
+    os.makedirs(os.path.join(stand, "tools"))
+    pinned = os.path.join(rb.HERE, "expected", REG, "verifier-v1.json")
+
+    def stand_in(body):
+        with open(os.path.join(stand, "tools", "conformance_adapter.py"), "w") as f:
+            f.write("import json, os, sys\nr = json.load(sys.stdin)\n" + body)
+
+    def run_reg(op):
+        cs, b = rb.TRACE.load(REG + "/" + op)
+        c, res, _s, _t = rb.run_batch(b, ["python3", "-I", "-B", "@board/adapters/trace_registry_adapter_batch.py", "@impl",
+                                          "@in", "@out"], stand, {}, stand, {})
+        return c, res, cs
+
+    # answers from the board's own copy of the corpus: the plumbing alone, the request read exactly as the runner sends it
+    stand_in("assert list(r) == ['id', 'operation', 'input'] and os.path.samefile(os.getcwd(), %r)\n" % stand
+             + "w = {c['id']: c['expected'] for c in json.load(open(%r))['cases']}\n" % pinned
+             + "print(json.dumps({'id': r['id'], 'accepted': w[r['id']]}))\n")
+    ok = True
+    for op in rb.TRACE.OPERATIONS:
+        c, res, cs = run_reg(op)
+        ok = ok and c == 0 and rb.TRACE.score(REG + "/" + op, cs, res, len(cs))["reproduced"] == len(cs)
+    t("TRACE registry: the adapter runs the checkout's tools/conformance_adapter.py from its root, hands it id, operation and "
+      "input on standard input and reads its Boolean, on a stand-in in its place, on all five groups", ok)
+    bad = True
+    for body in ("print(json.dumps({'id': r['id'], 'accepted': 1}))\n",
+                 "print(json.dumps({'id': r['id'] + 'x', 'accepted': True}))\n",
+                 "print(json.dumps({'id': r['id'], 'accepted': True, 'note': 1}))\n",
+                 "print('{\"id\": %s, \"accepted\": true, \"accepted\": true}' % json.dumps(r['id']))\n",
+                 "print(json.dumps({'id': r['id'], 'accepted': True}))\nprint(json.dumps({'id': r['id'], 'accepted': True}))\n",
+                 "print(json.dumps({'id': r['id'], 'accepted': False}))\nsys.exit(1)\n"):
+        stand_in(body)
+        c, res, cs = run_reg("batch_inclusion")
+        bad = bad and c == 0 and isinstance(res, dict) and sorted(res) == sorted(cs) and all("error" in v for v in res.values())
+    t("TRACE registry: a reply the registry's runner would not take (1 for true, another id, another member, a member "
+      "twice, a second reply) and a non-zero exit are each an error, never a refusal", bad)
+CAN = "trace-canonicalization-v1"
+can_runs = {i["id"]: [r for r in i["runs"] if r["corpus"] == CAN] for i in trc_impls}
+can_pairs = [p for p in json.load(open(os.path.join(rb.HERE, "implementations.json"), encoding="utf-8"))["pairs"]
+             if p.get("corpus") == CAN]
+t("TRACE's canonicalization vectors: TRACE's own TR-SIG check and the registry's signature check run through the board's "
+  "adapters in their checkouts, this project's signature reader from the board's adapters, all 4 counted, no setup step; "
+  "the anchor and checkpoint readers do not run on them",
+  [(r["cmd"], r["cwd"], r["total"]) for r in can_runs["agentrust-trace-tests"]]
+  == [(["python3", "-I", "-B", "@board/adapters/trace_tests_sig_batch.py", "@impl", "@in", "@out"], "@impl", 4)]
+  and [(r["cmd"], r["cwd"], r["total"]) for r in can_runs["agentrust-trace-verify"]]
+  == [(["python3", "-I", "-B", "@board/adapters/trace_verify_record_batch.py", "@impl", "@in", "@out"], "@impl", 4)]
+  and [(r["cmd"], r["cwd"], r["total"]) for r in can_runs["hs-trace-signature-reader"]]
+  == [(["python3", "-I", "-B", "hs_trace_signature_batch.py", "@in", "@out"], "@board/adapters", 4)]
+  and can_runs["hs-trace-anchor-reader"] == [] and can_runs["hs-trace-checkpoint-reader"] == []
+  and all("setup" not in r for rs in can_runs.values() for r in rs))
+t("on the canonicalization vectors the board scores one pair, TRACE's own check with this project's signature reader",
+  [(p["a"], p["b"], p["scored_by"]) for p in can_pairs] == [("agentrust-trace-tests", "hs-trace-signature-reader", "board")])
+t("integrity: the canonicalization vectors are guarded like the corpora",
+  os.path.join(rb.HERE, "expected", CAN, "03-utf16-key-order.json") in rb.snapshot())
+ncases, nbatch = rb.TRACE.load(CAN)
+code, result, secs, tail = rb.run_batch(nbatch, ["python3", "-I", "-B", "hs_trace_signature_batch.py", "@in", "@out"],
+                                        os.path.join(rb.HERE, "adapters"), {}, None, {})
+r = rb.TRACE.score(CAN, ncases, result, 4)
+t("TRACE canonicalization: this project's signature reader, run through its adapter as the board runs it, reproduces 4/4",
+  code == 0 and r["reproduced"] == 4 and all(v.get("value") == "pass" for v in result.values()))
+_bad = json.loads(json.dumps(nbatch))
+for _v in _bad["vectors"]:
+    _v["record"]["data_class"] += "x"
+code, result, secs, tail = rb.run_batch(_bad, ["python3", "-I", "-B", "hs_trace_signature_batch.py", "@in", "@out"],
+                                        os.path.join(rb.HERE, "adapters"), {}, None, {})
+t("TRACE canonicalization: the same reader answers fail for every record changed by one character, so 0/4",
+  code == 0 and all(v.get("value") == "fail" for v in result.values()) and rb.TRACE.score(CAN, ncases, result, 4)["reproduced"] == 0)
+_reader = os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_signature.py")
+with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-tests' shape, deciding with this project's reader
+    src = os.path.join(stand, "conformance", "src", "trace_tests")
+    os.makedirs(os.path.join(src, "modules"))
+    open(os.path.join(src, "__init__.py"), "w").close()
+    open(os.path.join(src, "modules", "__init__.py"), "w").close()
+    with open(os.path.join(src, "loader.py"), "w") as f:
+        f.write("def extract_trace(record, fmt):\n    assert fmt == 'trace'\n    return record\n")
+    with open(os.path.join(src, "modules", "tr_sig.py"), "w") as f:
+        f.write("import importlib.util, types\n"
+                "s = importlib.util.spec_from_file_location('r', %r)\n" % _reader
+                + "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
+                "def check(trace, record, fmt, level=0):\n"
+                "    assert trace is record and fmt == 'trace' and level == 0\n"
+                "    st = 'pass' if m.record_signature(record)[0] else 'fail'\n"
+                "    return [types.SimpleNamespace(code='TR-SIG-004', status=types.SimpleNamespace(value='pass')),\n"
+                "            types.SimpleNamespace(code='TR-SIG-005', status=types.SimpleNamespace(value=st))]\n")
+    code, result, secs, tail = rb.run_batch(nbatch, ["python3", "-I", "-B", "@board/adapters/trace_tests_sig_batch.py", "@impl",
+                                                     "@in", "@out"], stand, {}, stand, {})
+    t("TRACE canonicalization: the adapter for TRACE's check gives each record to tr_sig.check as TRACE's runner does and "
+      "reads its TR-SIG-005 finding, on a stand-in with its shape",
+      code == 0 and rb.TRACE.score(CAN, ncases, result, 4)["reproduced"] == 4)
+    with open(os.path.join(src, "modules", "tr_sig.py"), "w") as f:
+        f.write("import types\ndef check(trace, record, fmt, level=0):\n"
+                "    return [types.SimpleNamespace(code='TR-SIG-004', status=types.SimpleNamespace(value='pass'))]\n")
+    code, result, secs, tail = rb.run_batch(nbatch, ["python3", "-I", "-B", "@board/adapters/trace_tests_sig_batch.py", "@impl",
+                                                     "@in", "@out"], stand, {}, stand, {})
+    t("TRACE canonicalization: a check that gives no TR-SIG-005 finding is an error for each vector, not a pass",
+      code == 0 and all(v.get("error") == "no TR-SIG-005 finding" for v in result.values()))
+    os.remove(os.path.join(src, "modules", "tr_sig.py"))
+    code, result, secs, tail = rb.run_batch(nbatch, ["python3", "-I", "-B", "@board/adapters/trace_tests_sig_batch.py", "@impl",
+                                                     "@in", "@out"], stand, {}, stand, {})
+    t("TRACE canonicalization: a checkout whose check does not load answers an error for every vector",
+      code == 0 and len(result) == 4 and all("did not load" in v.get("error", "") for v in result.values()))
+with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-verify's verify_claim_signature, from this project's reader
+    pkg = os.path.join(stand, "src", "trace_verify")
+    os.makedirs(pkg)
+    open(os.path.join(pkg, "__init__.py"), "w").close()
+
+    def stand_sig(body):
+        with open(os.path.join(pkg, "_signature.py"), "w") as f:
+            f.write("import importlib.util\n"
+                    "s = importlib.util.spec_from_file_location('r', %r)\n" % _reader
+                    + "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n" + body)
+    stand_sig("def verify_claim_signature(claim, public_key_jwk):\n"
+              "    assert public_key_jwk is claim['cnf']['jwk']\n"
+              "    return m.record_signature(claim)[0]\n")
+    code, result, secs, tail = rb.run_batch(nbatch, ["python3", "-I", "-B", "@board/adapters/trace_verify_record_batch.py",
+                                                     "@impl", "@in", "@out"], stand, {}, stand, {})
+    t("TRACE canonicalization: the adapter for trace-verify calls verify_claim_signature(record, record's cnf.jwk), True "
+      "pass and False fail, on a stand-in with its name", code == 0 and rb.TRACE.score(CAN, ncases, result, 4)["reproduced"] == 4)
+    stand_sig("def verify_claim_signature(claim, public_key_jwk):\n    raise ValueError('malformed')\n")
+    code, result, secs, tail = rb.run_batch(nbatch, ["python3", "-I", "-B", "@board/adapters/trace_verify_record_batch.py",
+                                                     "@impl", "@in", "@out"], stand, {}, stand, {})
+    t("TRACE canonicalization: a ValueError from trace-verify is an error for that vector, not a fail",
+      code == 0 and all("ValueError: malformed" in v.get("error", "") for v in result.values()))
+    stand_sig("def verify_claim_signature(claim, public_key_jwk):\n    return 1\n")
+    code, result, secs, tail = rb.run_batch(nbatch, ["python3", "-I", "-B", "@board/adapters/trace_verify_record_batch.py",
+                                                     "@impl", "@in", "@out"], stand, {}, stand, {})
+    t("TRACE canonicalization: an answer from trace-verify that is not True is a fail, never a pass",
+      code == 0 and all(v.get("value") == "fail" for v in result.values()))
+import base64
+POLC = "trace-policy-resolution-v1"
+pol_runs = {i["id"]: [r for r in i["runs"] if r["corpus"] == POLC] for i in trc_impls}
+pol_pairs = [p for p in json.load(open(os.path.join(rb.HERE, "implementations.json"), encoding="utf-8"))["pairs"]
+             if p.get("corpus") == POLC]
+t("TRACE's policy-resolution vectors: TRACE's own TR-POL-003 check runs through the board's adapter in its checkout and this "
+  "project's policy reader from the board's adapters, all 13 counted, no setup step; no other TRACE row runs on them",
+  [(r["cmd"], r["cwd"], r["total"]) for r in pol_runs["agentrust-trace-tests"]]
+  == [(["python3", "-I", "-B", "@board/adapters/trace_tests_policy_batch.py", "@impl", "@in", "@out"], "@impl", 13)]
+  and [(r["cmd"], r["cwd"], r["total"]) for r in pol_runs["hs-trace-policy-reader"]]
+  == [(["python3", "-I", "-B", "hs_trace_policy_batch.py", "@in", "@out"], "@board/adapters", 13)]
+  and all(pol_runs[i] == [] for i in pol_runs if i not in ("agentrust-trace-tests", "hs-trace-policy-reader"))
+  and all("setup" not in r for rs in pol_runs.values() for r in rs))
+t("on the policy-resolution vectors the board scores one pair, TRACE's own check with this project's policy reader",
+  [(p["a"], p["b"], p["scored_by"]) for p in pol_pairs] == [("agentrust-trace-tests", "hs-trace-policy-reader", "board")])
+t("integrity: the policy-resolution vectors, their bundles and this project's policy reader are guarded like the corpora",
+  os.path.join(rb.HERE, "expected", POLC, "policies", "policy-bundle-base.json") in rb.snapshot()
+  and os.path.join(rb.HERE, "expected", POLC, "resolutions.json") in rb.snapshot()
+  and os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_policy.py") in rb.snapshot())
+pcases, pbatch = rb.TRACE.load(POLC)
+code, result, secs, tail = rb.run_batch(pbatch, ["python3", "-I", "-B", "hs_trace_policy_batch.py", "@in", "@out"],
+                                        os.path.join(rb.HERE, "adapters"), {}, None, {})
+r = rb.TRACE.score(POLC, pcases, result, 13)
+t("TRACE policy resolution: this project's reader, run through its adapter as the board runs it, reproduces 13/13",
+  code == 0 and r["reproduced"] == 13)
+_pb = json.loads(json.dumps(pbatch))
+_pb["policy_dir"]["policies/policy-bundle-base.json"] = base64.b64encode(b"{}").decode()
+code, result, secs, tail = rb.run_batch(_pb, ["python3", "-I", "-B", "hs_trace_policy_batch.py", "@in", "@out"],
+                                        os.path.join(rb.HERE, "adapters"), {}, None, {})
+t("TRACE policy resolution: with the base bundle's bytes changed, the vectors that resolve it are no longer pass",
+  code == 0 and result.get("resolved-and-matches", {}).get("value") == "fail"
+  and result.get("resolved-and-matches-sha384", {}).get("value") == "fail"
+  and rb.TRACE.score(POLC, pcases, result, 13)["reproduced"] < 13)
+with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-tests' shape, deciding with this project's reader
+    src = os.path.join(stand, "conformance", "src", "trace_tests")
+    os.makedirs(os.path.join(src, "modules"))
+    open(os.path.join(src, "__init__.py"), "w").close()
+    open(os.path.join(src, "modules", "__init__.py"), "w").close()
+    with open(os.path.join(src, "loader.py"), "w") as f:
+        f.write("def extract_trace(record, fmt):\n    assert fmt == 'trace'\n    return record\n")
+    _pr = os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_policy.py")
+    with open(os.path.join(src, "modules", "tr_pol.py"), "w") as f:
+        f.write("import importlib.util, types\n"
+                "s = importlib.util.spec_from_file_location('r', %r)\n" % _pr
+                + "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
+                "def check(trace, *, policy_resolver=None, expected_policy_hash=None):\n"
+                "    def res(u):\n"
+                "        try:\n"
+                "            return policy_resolver(u)\n"
+                "        except Exception as e:\n"
+                "            raise m.Unresolvable(str(e))\n"
+                "    st = m.tr_pol_003(trace, res if policy_resolver else None, expected_policy_hash)[0]\n"
+                "    return [types.SimpleNamespace(code='TR-POL-001', status=types.SimpleNamespace(value='pass')),\n"
+                "            types.SimpleNamespace(code='TR-POL-003', status=types.SimpleNamespace(value=st))]\n")
+    code, result, secs, tail = rb.run_batch(pbatch, ["python3", "-I", "-B", "@board/adapters/trace_tests_policy_batch.py", "@impl",
+                                                     "@in", "@out"], stand, {}, stand, {})
+    t("TRACE policy resolution: the adapter for TRACE's check resolves through the manifest and the bytes on disk, hands the "
+      "expected policy hash, and reads the TR-POL-003 finding, on a stand-in with its shape",
+      code == 0 and rb.TRACE.score(POLC, pcases, result, 13)["reproduced"] == 13)
+    with open(os.path.join(src, "modules", "tr_pol.py"), "w") as f:
+        f.write("import types\ndef check(trace, *, policy_resolver=None, expected_policy_hash=None):\n"
+                "    return [types.SimpleNamespace(code='TR-POL-001', status=types.SimpleNamespace(value='pass'))]\n")
+    code, result, secs, tail = rb.run_batch(pbatch, ["python3", "-I", "-B", "@board/adapters/trace_tests_policy_batch.py", "@impl",
+                                                     "@in", "@out"], stand, {}, stand, {})
+    t("TRACE policy resolution: a check that gives no TR-POL-003 finding is an error for each vector, not a pass",
+      code == 0 and len(result) == 13 and all(v.get("error") == "no TR-POL-003 finding" for v in result.values()))
+    os.remove(os.path.join(src, "modules", "tr_pol.py"))
+    code, result, secs, tail = rb.run_batch(pbatch, ["python3", "-I", "-B", "@board/adapters/trace_tests_policy_batch.py", "@impl",
+                                                     "@in", "@out"], stand, {}, stand, {})
+    t("TRACE policy resolution: a checkout whose check does not load answers an error for every vector",
+      code == 0 and len(result) == 13 and all("did not load" in v.get("error", "") for v in result.values()))
+NCLLC = "nenrin-cll-proofs-v1"
+ncll_runs = {i["id"]: [r for r in i["runs"] if r["corpus"].startswith(NCLLC + "/")] for i in trc_impls}
+ncll_pairs = [p for p in json.load(open(os.path.join(rb.HERE, "implementations.json"), encoding="utf-8"))["pairs"]
+              if p.get("corpus", "").startswith(NCLLC + "/")]
+t("the NENRIN ledger's real MMR proofs: the TRACE registry's own adapter and this project's checkpoint reader run on both "
+  "groups (14 inclusion, 12 consistency), no other TRACE row, no setup step",
+  sorted((r["corpus"], r["total"]) for r in ncll_runs["agentrust-trace-verify"]) == [(NCLLC + "/mmr_consistency", 12), (NCLLC + "/mmr_inclusion", 14)]
+  and all(r["cmd"] == ["python3", "-I", "-B", "@board/adapters/trace_registry_adapter_batch.py", "@impl", "@in", "@out"] for r in ncll_runs["agentrust-trace-verify"])
+  and sorted((r["corpus"], r["total"]) for r in ncll_runs["hs-trace-checkpoint-reader"]) == [(NCLLC + "/mmr_consistency", 12), (NCLLC + "/mmr_inclusion", 14)]
+  and all(r["cmd"] == ["python3", "-I", "-B", "hs_trace_checkpoint_batch.py", "@in", "@out"] and r["cwd"] == "@board/adapters" for r in ncll_runs["hs-trace-checkpoint-reader"])
+  and all(ncll_runs[i] == [] for i in ncll_runs if i not in ("agentrust-trace-verify", "hs-trace-checkpoint-reader"))
+  and all("setup" not in r for rs in ncll_runs.values() for r in rs))
+t("the board scores the registry's adapter with this project's checkpoint reader on each of the two groups",
+  sorted((p["corpus"], p["a"], p["b"], p["scored_by"]) for p in ncll_pairs)
+  == [(NCLLC + "/mmr_consistency", "agentrust-trace-verify", "hs-trace-checkpoint-reader", "board"),
+      (NCLLC + "/mmr_inclusion", "agentrust-trace-verify", "hs-trace-checkpoint-reader", "board")])
+t("integrity: the NENRIN proofs are guarded like the corpora",
+  os.path.join(rb.HERE, "expected", NCLLC, "cases.json") in rb.snapshot())
+for _op, _n in (("mmr_inclusion", 14), ("mmr_consistency", 12)):
+    ncases, nbatch_ = rb.TRACE.load(NCLLC + "/" + _op)
+    code, result, secs, tail = rb.run_batch(nbatch_, ["python3", "-I", "-B", "hs_trace_checkpoint_batch.py", "@in", "@out"],
+                                            os.path.join(rb.HERE, "adapters"), {}, None, {})
+    t("NENRIN proofs: this project's checkpoint reader, run through its adapter as the board runs it, reproduces %d/%d on %s"
+      % (_n, _n, _op), code == 0 and rb.TRACE.score(NCLLC + "/" + _op, ncases, result, _n)["reproduced"] == _n)
+with tempfile.TemporaryDirectory() as stand:   # the registry adapter's protocol, on a stand-in answering from the pinned cases
+    os.makedirs(os.path.join(stand, "tools"))
+    pinned = os.path.join(rb.HERE, "expected", NCLLC, "cases.json")
+    with open(os.path.join(stand, "tools", "conformance_adapter.py"), "w") as f:
+        f.write("import json, sys\nr = json.load(sys.stdin)\nassert list(r) == ['id', 'operation', 'input']\n"
+                "w = {c['id']: c['expected'] for c in json.load(open(%r))['cases']}\n" % pinned
+                + "print(json.dumps({'id': r['id'], 'accepted': w[r['id']]}))\n")
+    ok = True
+    for _op in ("mmr_inclusion", "mmr_consistency"):
+        cs, bt = rb.TRACE.load(NCLLC + "/" + _op)
+        c, res, _s, _t = rb.run_batch(bt, ["python3", "-I", "-B", "@board/adapters/trace_registry_adapter_batch.py", "@impl", "@in", "@out"],
+                                      stand, {}, stand, {})
+        ok = ok and c == 0 and rb.TRACE.score(NCLLC + "/" + _op, cs, res, len(cs))["reproduced"] == len(cs)
+    t("NENRIN proofs: the registry adapter's protocol (id, operation and input in, one Boolean out) carries both groups, on a stand-in", ok)
 v4_impls = [i for i in impls if any(r["parse"] == "batch_v4lab_referee" for r in i["runs"])]
 v4_runs = [r for i in v4_impls for r in i["runs"] if r["parse"] == "batch_v4lab_referee"]
 t("every V4-lab-refereed run names a pinned corpus and counts all of its cases",
@@ -540,6 +944,7 @@ t("integrity: workers/a2a-task-evidence/canon-v0 (the module this project's row 
 import copy, types
 S0, S3, S4 = "a2a-card-sign-v01/s0-control", "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)", "a2a-card-sign-v01/s4-dual-name"
 S3N = "a2a-card-sign-v01/s3-unknown-fields"   # the same group under a name that holds no reading (2026-12-07, the official SDKs)
+S3I = "a2a-card-sign-v01/s3-unknown-isolated"   # four cards by kuangmi-bit, one undefined field each (2026-12-09, #202)
 c0, k0 = rb.load_a2a_card_corpus(S0)
 c3, k3 = rb.load_a2a_card_corpus(S3)
 t("a2a card: the s3 group's name without a reading is the same directory and the same pin",
@@ -635,11 +1040,13 @@ r = rb.score_a2a_card(c0, k0, bad, R0, None, 5)
 t("a2a card: an error is kept and is not a refusal", r["reproduced"] == 4 and r["per_vector"]["S0-REJECT-005"]["problem"].startswith("error: verify"))
 a2a_runs = [(i, r) for i in impls for r in i["runs"] if r["parse"] == "a2a_card_readings"]
 t("a2a card: the runs the board scores itself are the four official SDKs that verify signatures on s0, three of them on s3"
-  " (JS stays on s0), and Probity on s3 and s4",
+  " and s3-unknown-isolated (JS stays on s0), and Probity on s3 and s4",
   sorted((i["id"], r["corpus"]) for i, r in a2a_runs) == sorted([("a2aproject-a2a-python", S0), ("a2aproject-a2a-dotnet", S0),
                                                                   ("a2aproject-a2a-js", S0), ("a2aproject-a2a-go", S0),
                                                                   ("a2aproject-a2a-python", S3N), ("a2aproject-a2a-dotnet", S3N),
                                                                   ("a2aproject-a2a-go", S3N),
+                                                                  ("a2aproject-a2a-python", S3I), ("a2aproject-a2a-dotnet", S3I),
+                                                                  ("a2aproject-a2a-go", S3I),
                                                                   ("probity-a2a-card-readers", S3), ("probity-a2a-card-readers", S4)]))
 _G = "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/"
 _js = [r for i in impls if i["id"] == "a2aproject-a2a-js" for r in i["runs"]]
@@ -650,14 +1057,19 @@ t("a2a card: the JS SDK is built in its own checkout and its verifier runs throu
   and "['npm', 'ci', '--no-audit', '--no-fund'], ['npm', 'run', 'build']" in _js[0]["setup"][4])
 _go0 = [r for r in _go if r["corpus"] == S0]
 _go3 = [r for r in _go if r["corpus"] == S3N]
+_go3i = [r for r in _go if r["corpus"] == S3I]
 t("a2a card: the Go SDK's verifier is built from the board's adapter inside the SDK's own module and runs on this repository's copy of s0",
-  len(_go) == 2 and len(_go0) == 1 and _go0[0]["parse"] == "a2a_card_readings" and _go0[0]["readings"] == ["*"] and _go0[0]["total"] == 5
+  len(_go) == 3 and len(_go0) == 1 and _go0[0]["parse"] == "a2a_card_readings" and _go0[0]["readings"] == ["*"] and _go0[0]["total"] == 5
   and _go0[0]["cmd"] == ["@impl/.tsunagi/a2a_go_card", _G + "s0-control", _G + "testkey_jwks.json"]
   and _go0[0]["setup"][-1] == "@board/adapters/a2a_go_card/main.go" and "'go', 'build'" in _go0[0]["setup"][4])
 t("a2a card: the same Go build runs on s3 as served, so a field AgentCard does not define stays in what is checked: unknown-retain",
   len(_go3) == 1 and _go3[0]["parse"] == "a2a_card_readings" and _go3[0]["readings"] == ["unknown-retain"] and _go3[0]["total"] == 13
   and _go3[0]["cmd"] == ["@impl/.tsunagi/a2a_go_card", _G + "s3-unknown-fields", _G + "testkey_jwks.json"]
   and _go3[0]["setup"] == _go0[0]["setup"])
+t("a2a card: the same Go call on s3-unknown-isolated, under the same reading (unknown-retain), 4 cases",
+  len(_go3i) == 1 and _go3i[0]["readings"] == ["unknown-retain"] and _go3i[0]["total"] == 4
+  and _go3i[0]["cmd"] == ["@impl/.tsunagi/a2a_go_card", _G + "s3-unknown-isolated", _G + "testkey_jwks.json"]
+  and _go3i[0]["setup"] == _go0[0]["setup"])
 _gosrc = open(os.path.join(rb.HERE, "adapters", "a2a_go_card", "main.go"), encoding="utf-8").read()
 t("a2a go adapter: Verify once per signature on the bytes as served, the test key set only, no network, errors kept apart from verdicts",
   "verifier.Verify(context.Background(), v.ServedCard, &card.Signatures[i])" in _gosrc and "a2acrypto.KeyResolverFunc" in _gosrc
@@ -666,11 +1078,16 @@ _dn = [i for i in impls if i["id"] == "a2aproject-a2a-dotnet"]
 _dn_runs = {(r["parse"], r["corpus"]): r for r in (_dn[0]["runs"] if _dn else [])}
 _dn_board, _dn_own = _dn_runs.get(("a2a_card_readings", S0), {}), _dn_runs.get(("dotnet_test", S0), {})
 _dn_s3 = _dn_runs.get(("a2a_card_readings", S3N), {})
+_dn_s3i = _dn_runs.get(("a2a_card_readings", S3I), {})
 t("a2a card: the .NET rows are the SDK's own tests and the board's adapter on s0, and the same adapter on s3 as served: unknown-retain",
-  sorted(_dn_runs) == sorted([("dotnet_test", S0), ("a2a_card_readings", S0), ("a2a_card_readings", S3N)])
+  sorted(_dn_runs) == sorted([("dotnet_test", S0), ("a2a_card_readings", S0), ("a2a_card_readings", S3N), ("a2a_card_readings", S3I)])
   and _dn_s3.get("setup") == _dn_board.get("setup") and _dn_s3.get("cmd", [])[:2] == _dn_board.get("cmd", [])[:2]
   and _dn_s3.get("cmd", [])[2:] == [_G + "s3-unknown-fields", _G + "testkey_jwks.json"]
   and _dn_s3.get("readings") == ["unknown-retain"] and _dn_s3.get("total") == 13)
+t("a2a card: the same .NET call on s3-unknown-isolated, under the same reading (unknown-retain), 4 cases",
+  _dn_s3i.get("setup") == _dn_board.get("setup") and _dn_s3i.get("cmd", [])[:2] == _dn_board.get("cmd", [])[:2]
+  and _dn_s3i.get("cmd", [])[2:] == [_G + "s3-unknown-isolated", _G + "testkey_jwks.json"]
+  and _dn_s3i.get("readings") == ["unknown-retain"] and _dn_s3i.get("total") == 4)
 t("a2a card: the .NET SDK's own interop tests run beside the board's run, filtered to them, on one framework, 11 of 11",
   _dn_own.get("corpus") == S0 and _dn_own.get("total") == 11 and "--filter" in _dn_own.get("cmd", [])
   and _dn_own["cmd"][_dn_own["cmd"].index("-f") + 1] == "net10.0" and "--no-build" in _dn_own["cmd"]
@@ -704,11 +1121,13 @@ t("a2a card: every such run names a pinned group, counts all of its cases, and d
 _py = {r["corpus"]: r for i, r in a2a_runs if i["id"] == "a2aproject-a2a-python"}
 t("a2a card: the Python SDK runs through the board's adapter in its own environment, on this repository's copy of s0, and on s3"
   " read the way its client reads a card it has fetched: unknown-exclude",
-  sorted(_py) == sorted([S0, S3N])
+  sorted(_py) == sorted([S0, S3N, S3I])
   and all(r["cmd"][:6] == ["uv", "run", "-q", "python", "-I", "@board/adapters/a2a_sdk_card.py"] for r in _py.values())
   and _py[S0]["cmd"][6:] == [_G + "s0-control", _G + "testkey_jwks.json"] and _py[S0]["readings"] == ["*"]
   and _py[S3N]["cmd"][6:] == [_G + "s3-unknown-fields", _G + "testkey_jwks.json", "resolver"]
-  and _py[S3N]["readings"] == ["unknown-exclude"] and _py[S3N]["total"] == 13 and _py[S3N]["setup"] == _py[S0]["setup"])
+  and _py[S3N]["readings"] == ["unknown-exclude"] and _py[S3N]["total"] == 13 and _py[S3N]["setup"] == _py[S0]["setup"]
+  and _py[S3I]["cmd"][6:] == [_G + "s3-unknown-isolated", _G + "testkey_jwks.json", "resolver"]
+  and _py[S3I]["readings"] == ["unknown-exclude"] and _py[S3I]["total"] == 4 and _py[S3I]["setup"] == _py[S0]["setup"])
 t("a2a card: Probity's runs name the frozen copy the board checks byte for byte",
   all(r.get("upstream", "").startswith(r["cwd"] + "/") for i, r in a2a_runs if i["id"] == "probity-a2a-card-readers"))
 t("a2a card: the referee is one the board scores itself", "a2a_card_readings" in rb.BOARD_SCORED)
@@ -855,6 +1274,8 @@ import json, random, time
 import plan_board as pb
 t("fit: the budget leaves room in the score job's six outputs (with board_sha256 and the file's last line)",
   rb.BOARD_PACKED_BUDGET + 2000 <= 6 * pb.PART_CHARS)
+t("fit: the six outputs and the score job's other outputs stay inside GitHub's 1 MB of outputs per job, counted in UTF-16",
+  2 * (6 * pb.PART_CHARS + 1000) <= 1000000)
 cjk = random.Random(811).choices([chr(c) for c in range(0x4E00, 0x9FA5)], k=90000)
 wide = rb.tidy({"runs": [{"implementation": "x", "ours": False, "per_vector": {"c1": {"ok": True, "result": "".join(cjk)[:1999], "want": "w"},
                                                                          **{"k%d" % i: {"result": "".join(cjk[i * 1900:(i + 1) * 1900])} for i in range(1, 47)}}}],
@@ -910,6 +1331,51 @@ got = rb._replay_clone({"id": "far", "repo": "https://github.com/a/b", "pin": "b
 t("replay: past the scoring job's fetch budget a row that needs its files is not run, with the reason, and nothing is fetched",
   got is None and "used its 30 minutes" in (info.get("clone_error") or "") and "far" in rb.REPLAY_REASON)
 rb.TAPES, rb.REPLAY_DEADLINE, rb.HEADS = saved
+
+# 2026-12-09: #196 changed the a2a-card-sign-v01 s3 group, and none of these offline checks ran on it, because
+# tsunagi-preview started only on tools/tsunagi. Every corpus the board guards must start them.
+import fnmatch, re
+_wf = open(os.path.join(rb.ROOT, ".github", "workflows", "tsunagi-preview.yml"), encoding="utf-8").read()
+_paths = re.findall(r'^\s+- "([^"]+)"', _wf.split("\npermissions:")[0], re.M)
+_missing = [os.path.relpath(g, rb.ROOT).replace(os.sep, "/") for g in rb.GUARDED
+            if not any(fnmatch.fnmatch(os.path.relpath(g, rb.ROOT).replace(os.sep, "/") + "/x", p) for p in _paths)]
+t("preview: a pull request that changes any corpus the board guards runs these checks (paths cover GUARDED: %s)" % (_missing or "all"),
+  len(rb.GUARDED) > 0 and not _missing)
+
+# 2026-12-09: in a run the board scored, a case answered with exactly the value it wanted is written as {"ok": true}.
+import copy
+_d = "sha256:" + hashlib.sha256(b"x").hexdigest()
+_cb = {"runs": [
+    {"implementation": "board-row", "ours": True, "scored_by": "board", "per_vector": {
+        "same": {"ok": True, "reason": None, "result": _d, "want": _d},
+        "miss": {"ok": False, "reason": None, "result": "sha256:" + "cd" * 32, "want": _d},
+        "form": {"ok": True, "result": "abc", "want": "one of the forms the case names"},
+        "none": {"ok": True, "result": None, "want": None},
+        "note": "not an entry"}},
+    {"implementation": "outside-row", "ours": False, "scored_by": "board", "per_vector": {"same": {"ok": True, "result": 3, "want": 3}}},
+    {"implementation": "self-scored", "ours": False, "scored_by": "implementation", "per_vector": {"same": {"ok": True, "result": 3, "want": 3}}},
+    {"implementation": "cut", "ours": False, "scored_by": "board", "per_vector": {"...": "the answers were cut"}},
+    {"implementation": "no-pv", "ours": False, "scored_by": "board"}]}
+_ca = rb.compact(copy.deepcopy(_cb))
+_pv = _ca["runs"][0]["per_vector"]
+t("compact: a case answered with exactly the value it wanted keeps ok and its other fields, without result and want",
+  _pv["same"] == {"ok": True, "reason": None} and _ca["runs"][1]["per_vector"]["same"] == {"ok": True})
+t("compact: a case that did not reproduce keeps its answer and the wanted value", _pv["miss"] == _cb["runs"][0]["per_vector"]["miss"])
+t("compact: an ok case whose want names a set of answers, or whose answer is null, keeps both",
+  _pv["form"] == _cb["runs"][0]["per_vector"]["form"] and _pv["none"] == _cb["runs"][0]["per_vector"]["none"])
+t("compact: a run the implementation scored itself, a cut run, a run with no answers and values that are not cases stay as they were",
+  _ca["runs"][2:] == _cb["runs"][2:] and _pv["note"] == "not an entry")
+t("compact: counts and verdicts stay, and running it twice changes nothing more",
+  json.dumps(rb.compact(copy.deepcopy(_ca)), sort_keys=True) == json.dumps(_ca, sort_keys=True)
+  and all(_ca["runs"][0]["per_vector"][k]["ok"] == _cb["runs"][0]["per_vector"][k]["ok"] for k in ("same", "miss", "form", "none")))
+_big = {"runs": [{"implementation": "digests", "ours": True, "scored_by": "board", "per_vector": {
+    "v%d" % i: {"ok": True, "reason": None, "result": "sha256:" + hashlib.sha256(b"%d" % i).hexdigest(),
+                "want": "sha256:" + hashlib.sha256(b"%d" % i).hexdigest()} for i in range(400)}}],
+    "pairs": [], "implementations": {}}
+t("compact: a run of 400 reproduced digests packs to under a fifth", rb.packed_len(rb.compact(copy.deepcopy(_big))) * 5 < rb.packed_len(_big))
+_src = open(os.path.join(rb.HERE, "run_board.py"), encoding="utf-8").read()
+t("compact: the board is compacted after its pairs are made (pairs read the full answers)",
+  "fit(clean(tidy(compact(board))))" in _src and _src.index('"pairs": pairs') < _src.index("fit(clean(tidy(compact(board))))"))
 
 print("")
 if fail:

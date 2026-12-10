@@ -87,15 +87,6 @@
       "note": "This file has no description in tools/survey/build_dataset_index.py. It is listed anyway. A dataset index that quietly omits files is not an index."
     },
     {
-      "file": "survey0_v4_2026-12-08.json",
-      "url": "https://shield.the-horizons-innovation.com/verify-directory/survey/data/survey0_v4_2026-12-08.json",
-      "bytes": 3019,
-      "sha256": "7397cb2615f9b33dd92aa0c274217c8ef44f99e219e84d1961eaeebb1a854d48",
-      "what": null,
-      "role": "undescribed",
-      "note": "This file has no description in tools/survey/build_dataset_index.py. It is listed anyway. A dataset index that quietly omits files is not an index."
-    },
-    {
       "file": "survey0_v4_endpoints_active_2026-08-19.txt",
       "url": "https://shield.the-horizons-innovation.com/verify-directory/survey/data/survey0_v4_endpoints_active_2026-08-19.txt",
       "bytes": 464573,
@@ -142,15 +133,6 @@
       "note": "This file has no description in tools/survey/build_dataset_index.py. It is listed anyway. A dataset index that quietly omits files is not an index."
     },
     {
-      "file": "survey0_v4_endpoints_active_2026-12-08.txt",
-      "url": "https://shield.the-horizons-innovation.com/verify-directory/survey/data/survey0_v4_endpoints_active_2026-12-08.txt",
-      "bytes": 2406764,
-      "sha256": "1f378ccfcffc055c918fdc9132560ac7bcd5921b5e383318547df26c4e748c90",
-      "what": null,
-      "role": "undescribed",
-      "note": "This file has no description in tools/survey/build_dataset_index.py. It is listed anyway. A dataset index that quietly omits files is not an index."
-    },
-    {
       "file": "survey0_v4_progress_2026-09-01.jsonl",
       "url": "https://shield.the-horizons-innovation.com/verify-directory/survey/data/survey0_v4_progress_2026-09-01.jsonl",
       "bytes": 16594,
@@ -186,16 +168,6 @@
       "bytes": 51371,
       "sha256": "fac0dca1046865005de086c36fa2696e8c12d11ad98dbe470ffcb683fcbbe488",
       "lines": 797,
-      "what": null,
-      "role": "undescribed",
-      "note": "This file has no description in tools/survey/build_dataset_index.py. It is listed anyway. A dataset index that quietly omits files is not an index."
-    },
-    {
-      "file": "survey0_v4_progress_2026-12-08.jsonl",
-      "url": "https://shield.the-horizons-innovation.com/verify-directory/survey/data/survey0_v4_progress_2026-12-08.jsonl",
-      "bytes": 55791,
-      "sha256": "224beee764e570f72536ed7c49c4277ec3f69c6e10448939db84685c132f21ad",
-      "lines": 865,
       "what": null,
       "role": "undescribed",
       "note": "This file has no description in tools/survey/build_dataset_index.py. It is listed anyway. A dataset index that quietly omits files is not an index."

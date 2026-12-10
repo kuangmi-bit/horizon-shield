@@ -22,8 +22,11 @@ of the AER-1 conformance runners (zambodotdev/aer-1, conformance.py and conforma
 
 YORIAI's vectors (parse "batch_yoriai_referee"): yoriai-measure-v2, yoriai-log-v1 and yoriai-witness-v1, from YORIAI's own
 vector files pinned in expected/yoriai-ee6069c/, and yoriai-log-v1-0.16.2 and yoriai-select-v1, from those of its tag v0.16.2
-pinned in expected/yoriai-299e481/, yoriai-convert-v1, from that of its tag v0.16.3 pinned in expected/yoriai-e032452/, and
-yoriai-convert-v1-0.16.4, from that of its tag v0.16.4 pinned in expected/yoriai-c06aafa/.
+pinned in expected/yoriai-299e481/, yoriai-convert-v1, from that of its tag v0.16.3 pinned in expected/yoriai-e032452/,
+yoriai-convert-v1-0.16.4, from that of its tag v0.16.4 pinned in expected/yoriai-c06aafa/, the five of its tag v0.16.5
+(yoriai-measure-v2-0.16.5, yoriai-log-v1-0.16.5, yoriai-witness-v1-0.16.5, yoriai-select-v1-0.16.5, yoriai-convert-v1-0.16.5)
+pinned in expected/yoriai-4009985/, and yoriai-log-v1-0.16.6 and yoriai-witness-v1-0.16.6, from those of its tag v0.16.6 pinned
+in expected/yoriai-2c5aeba/ with its attestors file and the root certificate of the enclave that file lists.
 The board writes what YORIAI's checks hand an implementation (@in), the
 implementation writes the value it computed for each vector (@out), and the board compares every value with the pinned one
 (yoriai_corpus.py). Vectors are named as YORIAI's checks name a failure.
@@ -47,6 +50,26 @@ link (workers/hs-ledger/nenrin/tasuki-v0/TASUKI.md), as closed worlds of answers
 copies changed one way each. The board writes each case's world and instant (@in), the implementation writes verdict, exit,
 causes and [link, state, follows] per link (@out), and the board compares them with the vectors, whose sha256 is pinned in
 expected/ (tasuki_corpus.py). Both rows are this project's; the vectors are its own walk's.
+
+TRACE's anchor inclusion vectors (parse "batch_trace_referee"): trace-anchor-inclusion-v1, the 27 numbered vectors of TRACE's
+conformance suite (agentrust-io/trace-spec, conformance/tests/vectors/anchor-inclusion at e349f18f, Apache-2.0), copied into
+expected/ and each pinned by its sha256. The board writes each vector's claim and receipt with the registry entry TRACE's own
+test builds from the receipt (@in), the implementation writes the TR-ANC-002 status it gives (@out), and the board compares
+it with the status TRACE's vector expects (trace_corpus.py). The TRACE registry's portable verifier corpus, under the same
+parse: trace-registry-verifier-v1/<operation>, the 28 cases of conformance/verifier-v1.json (agentrust-io/trace-registry at
+7eab4ee4), copied into expected/ and pinned by its sha256, one group per operation. The board writes each case's id,
+operation and input (@in), the implementation writes true (accepted) or false (refused) for each (@out), and the board
+compares it with the registry's expectation.
+TRACE's canonicalization vectors, under the same parse: trace-canonicalization-v1, the 4 vectors of TRACE's conformance
+suite (conformance/tests/vectors/canonicalization at e349f18f), copied into expected/ and each pinned by its sha256. The
+board writes each signed record (@in), the implementation writes the status it gives the record's embedded signature
+(@out), and the board compares it with the TR-SIG status TRACE's vector expects. TRACE's policy-resolution vectors, under the
+same parse: trace-policy-resolution-v1, the 13 vectors of conformance/tests/vectors/policy-resolution at e349f18f with
+their 4 policy bundles and manifest, copied into expected/ and each file pinned by its sha256. The board writes each record
+and the verifier's expected policy hash, with the bundles and the manifest once (@in), the implementation writes the
+TR-POL-003 status it gives (pass, fail, skip or unverified) (@out), and the board compares it with TRACE's. Real MMR proofs
+over this project's NENRIN ledger, under the same parse and in the TRACE registry corpus's shapes:
+nenrin-cll-proofs-v1/<operation>, 26 cases made by tools/nenrin_cll/board_cases.py, pinned by their sha256.
 
 The ERC-8404 V4 lab (parse "batch_v4lab_referee"): erc8404-v4-lab-v0, the lab's own 109 controls and the report bytes,
 result bytes and stage trace its matrix expects for each, copied from the zip the lab's author publishes (pinned by its
@@ -117,6 +140,7 @@ GUARDED = [os.path.join(NENRIN, d) for d in ("interop-v0", "interop-v0.1", "inte
                                              "vate-s3-v0", "tasuki-v0")] + [HERE, os.path.join(ROOT, "tools", "erc8404"),
                                                                os.path.join(ROOT, "tools", "x402_receipt"),
                                                                os.path.join(ROOT, "tools", "x402_check_payment"),
+                                                               os.path.join(ROOT, "tools", "trace_anchor"),
                                                                os.path.join(ROOT, "workers", "a2a-card-sign", "interop-matrix", "vectors"),
                                                                os.path.join(ROOT, "workers", "a2a-task-evidence", "canon-v0")]
 
@@ -376,6 +400,10 @@ A2A_CARD_CORPORA = {
     "a2a-card-sign-v01/s3-unknown-fields":
         ("s3-unknown-fields", "638cc27537cc514f58600d3377e2f7d2afdb18ea23af4b2f888decb6e0dc53b6"),
     "a2a-card-sign-v01/s4-dual-name": ("s4-dual-name", "3ad5cb96ec4f3e51cf9a6d3566fb7ae1bcf00b41b6def11ea86620e0fccc9dc2"),
+    # Four cards on the axis of s3, each pair differing in one undefined leaf (by kuangmi-bit, from A2A#2122; #202). A
+    # group of its own, so s3-unknown-fields keeps the 13 cards results elsewhere were scored against.
+    "a2a-card-sign-v01/s3-unknown-isolated":
+        ("s3-unknown-isolated", "c103c5d1dbcf9496e55382fb7d144fa1f0f6f853f5f844e1bc1d754bb5bc056f"),
 }
 
 
@@ -613,8 +641,19 @@ def _tasuki():
     return mod
 
 
+def _trace():
+    """trace_corpus.py beside this file: TRACE's anchor inclusion vectors and the TRACE registry's portable verifier corpus,
+    pinned here and refereed by the board (parse "batch_trace_referee"). Loaded by path like the referee, before any outside
+    code runs."""
+    spec = importlib.util.spec_from_file_location("tsunagi_trace_corpus", os.path.join(HERE, "trace_corpus.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 PAYMENT = _payment()
 TASUKI = _tasuki()
+TRACE = _trace()
 
 
 def _v4lab():
@@ -665,6 +704,17 @@ def plain_head(text, cap=600):
     """plain(), keeping the first cap characters (a problem's start says what it is)."""
     s = plain(str(text)[:cap * 2], cap * 2 + 8)
     return s[:cap]
+
+
+def tails(err, out, cap=300):
+    """The end of what outside code printed, each stream through plain(): stderr then stdout when it wrote both, else the
+    one it wrote. Keeping stdout only when stderr was empty lost the cause whenever a tool wrote a progress line to
+    stderr and its error to stdout (2026-12-09: in tsunagi-conformance-outside the .NET SDK's setup failed, and its
+    reason kept fetch_at's line on stderr, not dotnet build's error on stdout)."""
+    e, o = plain(err or "", cap), plain(out or "", cap)
+    if e and o:
+        return "stderr: %s ; stdout: %s" % (plain(err, cap // 2), plain(out, cap - cap // 2))
+    return e or o
 
 
 def bounded(v, depth=0):
@@ -777,14 +827,16 @@ def tidy(board):
     return board
 
 
-# The nightly score job hands board.json to the keep job as its own job outputs, six parts of 100,000 characters of the
+# The nightly score job hands board.json to the keep job as its own job outputs, six parts of 80,000 characters of the
 # file's bytes gzip'd and base64'd (plan_board.py --pack board_json ... --parts 6), because code an implementation runs
 # may be able to delete artifacts of the run, never change a job output. So what outside rows wrote must never push the
 # board past that: fit() cuts the largest answers an outside row wrote (per_vector, findings), largest first, to a note
 # saying so, until the board packed that way is at most BOARD_PACKED_BUDGET characters. It runs after every count and
 # pair is made, so it changes no result, only how much of an outside row's answers the board keeps. Rows of this
 # project are never cut; an honest board that outgrows the budget by itself travels as the artifact, as before.
-BOARD_PACKED_BUDGET = 540000
+# GitHub allows a job at most 1 MB of outputs, its size approximated in UTF-16 (two bytes for each base64 character), so
+# the six parts hold at most 480,000 characters, and the budget leaves 2,000 of them for the job's other outputs.
+BOARD_PACKED_BUDGET = 478000
 
 
 def board_bytes(board):
@@ -878,6 +930,24 @@ def step_ok(key, val):
     if kind in ("batch", "diff"):
         return len(val) == 4 and code_ok(val[0]) and (val[1] is None or _text(val[1])) and _num(val[2], 0, 86400) and _text(val[3])
     return False
+
+
+def compact(board):
+    """In a run the board scored, a case answered with exactly the value it wanted is written as {"ok": true} (with any
+    other field it had, such as "reason"), without "result" and "want": the value is the corpus's own, pinned in this
+    repository, so writing it twice for every passing case added only bytes (2026-12-09: YORIAI's rows of digests were
+    most of the board, which travels in job outputs GitHub caps at 1 MB). A case answered otherwise keeps both, and so
+    does an ok case whose "want" names a set of answers rather than one value. Pairs are made before this, from the
+    full answers, and a run an implementation scored itself is left as it reported."""
+    for r in board.get("runs") or []:
+        pv = r.get("per_vector")
+        if r.get("scored_by") != "board" or not isinstance(pv, dict):
+            continue
+        for e in pv.values():
+            if (isinstance(e, dict) and e.get("ok") is True and "result" in e and "want" in e
+                    and e["result"] is not None and e["result"] == e["want"]):
+                del e["result"], e["want"]
+    return board
 
 
 def clean(obj):
@@ -1051,7 +1121,7 @@ def fetch_commit(repo, dest, commit, timeout=600):
             return False, "the fetch ran out of the %d seconds it had" % timeout
         code, out, err, _ = sh(argv, env=env, timeout=round(left, 1))
         if code != 0:
-            return False, plain(err or out, 200)
+            return False, tails(err, out, 200)
     if head(dest) != commit:
         return False, "the fetched commit is not %s" % commit
     return True, ""
@@ -1190,7 +1260,7 @@ def run_batch_raw(cases_batch, cmd, cwd, env, impl_dir, vectors):
         argv = [expand(x, impl_dir, HERE, vectors, io) for x in cmd]
         code, out, err, secs = sh(argv, cwd=cwd, env=env)
         data = _file_b64(io["@out"])
-    return [code, data, secs, plain(err or out)]
+    return [code, data, secs, tails(err, out)]
 
 
 def run_batch(cases_batch, cmd, cwd, env, impl_dir, vectors, iid=None, key=None):
@@ -1285,6 +1355,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
     receipt = {n: RECEIPT.load(n) for n in RECEIPT.CORPORA}
     payment = {n: PAYMENT.load(n) for n in PAYMENT.CORPORA}
     tasuki = {n: TASUKI.load(n) for n in TASUKI.CORPORA}
+    trace = {n: TRACE.load(n) for n in TRACE.CORPORA}
     v4lab = {n: V4LAB.load(n) for n in V4LAB.CORPORA}
     # only the groups a row here uses: a run for one row in someone else's CI (ci_run.py, the reusable conformance
     # workflow) checks out the board without workers/a2a-card-sign
@@ -1345,7 +1416,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                     code, out, err, secs = outside(impl["id"], skey,
                                                    lambda: sh([expand(x, impl_dir, HERE, vectors) for x in run["setup"]], cwd=cwd, env=env))
                     if code != 0:
-                        row.update({"status": "not_run", "reason": "setup failed (exit %d): %s" % (code, plain(err or out))})
+                        row.update({"status": "not_run", "reason": "setup failed (exit %d): %s" % (code, tails(err, out))})
                         tampered = after_outside(impl["id"], skey, snap)
                         if tampered:
                             row.update({"tampered_with": tampered[:20],
@@ -1365,7 +1436,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                     row.update({"status": "ran", "exit": code, "seconds": secs, "readings": run["readings"],
                                 "stdout_sha256": hashlib.sha256(out.encode()).hexdigest(), **res})
                     if report is None or code != 0:
-                        row["stderr_tail"] = plain(err or out)
+                        row["stderr_tail"] = tails(err, out)
                     tampered = after_outside(impl["id"], step, snap)
                     if tampered:
                         row.update({"passed": False, "tampered_with": tampered[:20],
@@ -1394,7 +1465,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                     res = score_crosswalk(E, report, run.get("mode", "rerun"), records_dir, run["total"], ours)
                     row.update({"status": "ran", "exit": code, "seconds": secs, **res})
                     if report is None or code != 0:
-                        row["stderr_tail"] = plain(err or out)
+                        row["stderr_tail"] = tails(err, out)
                     tampered = after_outside(impl["id"], step, snap)
                     if tampered:
                         row.update({"passed": False, "tampered_with": tampered[:20],
@@ -1402,7 +1473,8 @@ def run_board(spec, ext_dir, local=None, providers=None):
                     rows.append(row)
                     continue
                 if run["parse"] in ("batch_referee", "batch_approval_referee", "batch_canonical_referee", "batch_yoriai_referee",
-                                    "batch_receipt_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_tasuki_referee"):
+                                    "batch_receipt_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_tasuki_referee",
+                                    "batch_trace_referee"):
                     if run["parse"] == "batch_referee":
                         cases, _ = corpora[run["corpus"]]
                         step = "batch|%d|%s" % (ri, run["corpus"])
@@ -1425,6 +1497,9 @@ def run_board(spec, ext_dir, local=None, providers=None):
                         elif run["parse"] == "batch_tasuki_referee":
                             cases, batch = tasuki[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: TASUKI.score(name, c, r, t)  # noqa: E731
+                        elif run["parse"] == "batch_trace_referee":
+                            cases, batch = trace[run["corpus"]]
+                            score = lambda c, r, t, name=run["corpus"]: TRACE.score(name, c, r, t)  # noqa: E731
                         elif run["parse"] == "batch_v4lab_referee":
                             cases, batch = v4lab[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: V4LAB.score(name, c, r, t)  # noqa: E731
@@ -1540,7 +1615,7 @@ def differential(spec, heads, dirs, vectors, snap=None):
             try:
                 batch = json.load(open(gen, encoding="utf-8"))
             except (OSError, ValueError):
-                return {"status": "not_run", "reason": "the generator failed (exit %d): %s" % (code, plain(err or out))}
+                return {"status": "not_run", "reason": "the generator failed (exit %d): %s" % (code, tails(err, out))}
     if not isinstance(batch, list) or not all(isinstance(c, dict) and isinstance(c.get("name"), str) for c in batch):
         return {"status": "not_run", "reason": "the fresh bundles are not a list of named cases"}
     results, skipped = {}, {}
@@ -1588,7 +1663,8 @@ def differential(spec, heads, dirs, vectors, snap=None):
 
 
 BOARD_SCORED = ("batch_referee", "batch_approval_referee", "crosswalk_findings", "batch_canonical_referee", "batch_yoriai_referee",
-                "batch_receipt_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_tasuki_referee", "a2a_card_readings")
+                "batch_receipt_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_tasuki_referee", "batch_trace_referee",
+                "a2a_card_readings")
 
 
 def cell_key(r):
@@ -1850,7 +1926,7 @@ def main():
                          "not_run": sum(1 for r in rows if r.get("status") != "ran")}}
     if ledger is not None:
         board["ledger_vlc"] = ledger
-    board = fit(clean(tidy(board)))
+    board = fit(clean(tidy(compact(board))))
     board["board_sha256"] = hashlib.sha256(canonical({k: v for k, v in board.items() if k != "board_sha256"}).encode()).hexdigest()
     os.makedirs(a.out, exist_ok=True)
     hist = update_history(prev, board)

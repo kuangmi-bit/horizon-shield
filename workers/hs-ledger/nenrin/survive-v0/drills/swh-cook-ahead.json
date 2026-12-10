@@ -1,72 +1,34 @@
 {
   "answer": {
-    "at": "2026-12-09T16:52:25Z",
-    "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1/raw/\",\"progress_message\":null,\"id\":422816024,\"status\":\"done\",\"swhid\":\"swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1\"}",
-    "body_sha256": "fd832f7fbc59561bf73992d0325b8ff055edd863d44f522a4ad734a46f3fca1a",
+    "at": "2026-12-09T03:28:56Z",
+    "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:73cdf6f1b19c52710a3c424c3ed6be16a05b0383/raw/\",\"progress_message\":\"Processing...\",\"id\":422813275,\"status\":\"pending\",\"swhid\":\"swh:1:dir:73cdf6f1b19c52710a3c424c3ed6be16a05b0383\"}",
+    "body_sha256": "75eb4268d7b05fa28e87461cd3c5c3dfc7ef67523a21f51cbb98c012debd012c",
     "http_status": 200,
     "method": "POST",
-    "status": "done",
-    "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1/",
-    "vault_id": 422816024
+    "status": "pending",
+    "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:73cdf6f1b19c52710a3c424c3ed6be16a05b0383/",
+    "vault_id": 422813275
   },
-  "directory": "swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1",
+  "directory": "swh:1:dir:73cdf6f1b19c52710a3c424c3ed6be16a05b0383",
   "recent": [
     {
       "answer": {
-        "at": "2026-12-09T16:52:25Z",
-        "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1/raw/\",\"progress_message\":null,\"id\":422816024,\"status\":\"done\",\"swhid\":\"swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1\"}",
-        "body_sha256": "fd832f7fbc59561bf73992d0325b8ff055edd863d44f522a4ad734a46f3fca1a",
-        "http_status": 200,
-        "method": "POST",
-        "status": "done",
-        "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1/",
-        "vault_id": 422816024
-      },
-      "directory": "swh:1:dir:df12e8b7342e38bdab209b3991e5aa131bdf74e1",
-      "requested_at": "2026-12-09T16:52:25Z",
-      "revision": "5d80c0761601c7a4564251055202d7aaeda27d8b",
-      "revision_date": "2026-12-09T16:44:52+00:00",
-      "snapshot": "50a8830aa65e448bfcbe8cebfab188bb1f78a375",
-      "status_at_request": "done",
-      "visit_date": "2026-12-09T16:44:57.412000+00:00"
-    },
-    {
-      "answer": {
-        "at": "2026-12-08T23:00:32Z",
-        "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec/raw/\",\"progress_message\":\"Processing...\",\"id\":422812405,\"status\":\"pending\",\"swhid\":\"swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec\"}",
-        "body_sha256": "8d91bb12908cb7b9acfe52ad07a8377ed0dcbe4fe1b38fccc1c7d477e29fa791",
+        "at": "2026-12-09T03:28:56Z",
+        "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:73cdf6f1b19c52710a3c424c3ed6be16a05b0383/raw/\",\"progress_message\":\"Processing...\",\"id\":422813275,\"status\":\"pending\",\"swhid\":\"swh:1:dir:73cdf6f1b19c52710a3c424c3ed6be16a05b0383\"}",
+        "body_sha256": "75eb4268d7b05fa28e87461cd3c5c3dfc7ef67523a21f51cbb98c012debd012c",
         "http_status": 200,
         "method": "POST",
         "status": "pending",
-        "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec/",
-        "vault_id": 422812405
+        "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:73cdf6f1b19c52710a3c424c3ed6be16a05b0383/",
+        "vault_id": 422813275
       },
-      "directory": "swh:1:dir:00670687278a7e874dbf1294cbb0310f959341ec",
-      "requested_at": "2026-12-08T23:00:32Z",
-      "revision": "192a9a6d9a08c264ba49dcd242b3b811cbe175e5",
-      "revision_date": "2026-12-08T06:16:26+00:00",
-      "snapshot": "f30b1361889d46af55530c373c313b62604aacbb",
+      "directory": "swh:1:dir:73cdf6f1b19c52710a3c424c3ed6be16a05b0383",
+      "requested_at": "2026-12-09T03:28:56Z",
+      "revision": "06d8f6ccb87fa41d8e70149c0ecd41fce942af7d",
+      "revision_date": "2026-12-09T03:19:42+00:00",
+      "snapshot": "cc6f16d84af2bfeed43ac345738ca0ab99d367aa",
       "status_at_request": "pending",
-      "visit_date": "2026-12-08T06:16:31.457000+00:00"
-    },
-    {
-      "answer": {
-        "at": "2026-12-08T22:49:08Z",
-        "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:87e54af644bb5cbe165a3405a0a75a1b452d9288/raw/\",\"progress_message\":null,\"id\":422811127,\"status\":\"done\",\"swhid\":\"swh:1:dir:87e54af644bb5cbe165a3405a0a75a1b452d9288\"}",
-        "body_sha256": "04fba72889bb30a42daf01926a301e0e31f4c1287f8aa05e36e12286973ef70f",
-        "http_status": 200,
-        "method": "POST",
-        "status": "done",
-        "url": "https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:87e54af644bb5cbe165a3405a0a75a1b452d9288/",
-        "vault_id": 422811127
-      },
-      "directory": "swh:1:dir:87e54af644bb5cbe165a3405a0a75a1b452d9288",
-      "requested_at": "2026-12-08T22:49:08Z",
-      "revision": "395d55874595b80cf08710cf8271b8f5f4a0f3ba",
-      "revision_date": "2026-12-09T06:56:41+09:00",
-      "snapshot": "11ae2601288a913ee4b25eeb7a15b902ab9c84f5",
-      "status_at_request": "done",
-      "visit_date": "2026-12-08T22:41:45.781000+00:00"
+      "visit_date": "2026-12-09T03:19:52.994000+00:00"
     },
     {
       "answer": {
@@ -107,11 +69,11 @@
       "visit_date": "2026-12-04T08:39:17.491000+00:00"
     }
   ],
-  "requested_at": "2026-12-09T16:52:25Z",
-  "revision": "5d80c0761601c7a4564251055202d7aaeda27d8b",
-  "revision_date": "2026-12-09T16:44:52+00:00",
+  "requested_at": "2026-12-09T03:28:56Z",
+  "revision": "06d8f6ccb87fa41d8e70149c0ecd41fce942af7d",
+  "revision_date": "2026-12-09T03:19:42+00:00",
   "schema": "nenrin-survive-precook-v0",
-  "snapshot": "50a8830aa65e448bfcbe8cebfab188bb1f78a375",
-  "status_at_request": "done",
-  "visit_date": "2026-12-09T16:44:57.412000+00:00"
+  "snapshot": "cc6f16d84af2bfeed43ac345738ca0ab99d367aa",
+  "status_at_request": "pending",
+  "visit_date": "2026-12-09T03:19:52.994000+00:00"
 }

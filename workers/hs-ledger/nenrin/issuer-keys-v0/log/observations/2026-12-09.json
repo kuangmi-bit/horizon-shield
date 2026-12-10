@@ -1,18 +1,18 @@
 {
   "kind": "nenrin-issuer-keys-v0",
   "day": "2026-12-09",
-  "observer": "GitHub Actions, kuangmi-bit/horizon-shield run 48355978939",
+  "observer": "GitHub Actions, ogasurfproject-jpg/horizon-shield run 48220531354",
   "observations": [
     {
       "name": "google",
       "issuer": "https://accounts.google.com",
-      "fetched_at": "2026-12-09T16:59:55Z",
+      "fetched_at": "2026-12-09T03:24:04Z",
       "discovery_url": "https://accounts.google.com/.well-known/openid-configuration",
       "discovery_status": 200,
       "discovery_sha256": "f86b185fd428f81d7efaa83ec256693b3abedb57ddfcc6a826f5f396b4827f02",
       "jwks_uri": "https://www.googleapis.com/oauth2/v3/certs",
       "jwks_status": 200,
-      "jwks_sha256": "e4379a09e59a9f48f773247ebffbd2d7591627cb7075f28b41d69682c740b583",
+      "jwks_sha256": "1be7fa16d55bd7576f870ff6b2384a7ef8a8025fab42a22fe3b093486dc96243",
       "keys": [
         {
           "kid": "9e7b714e8bfb4ef03bac2570eb322bfb7d686ee9",
@@ -31,7 +31,7 @@
     {
       "name": "entra-defcf0d5",
       "issuer": "https://login.microsoftonline.com/defcf0d5-8cff-40af-a160-a0aa1bb6a912/v2.0",
-      "fetched_at": "2026-12-09T16:59:55Z",
+      "fetched_at": "2026-12-09T03:24:04Z",
       "discovery_url": "https://login.microsoftonline.com/defcf0d5-8cff-40af-a160-a0aa1bb6a912/v2.0/.well-known/openid-configuration",
       "discovery_status": 200,
       "discovery_sha256": "9011a2620f7f885e9aaa5323f5cae029ae8873cc872a92bc1bea79187d0fd7ad",
@@ -74,7 +74,7 @@
     {
       "name": "github-actions",
       "issuer": "https://token.actions.githubusercontent.com",
-      "fetched_at": "2026-12-09T16:59:55Z",
+      "fetched_at": "2026-12-09T03:24:04Z",
       "discovery_url": "https://token.actions.githubusercontent.com/.well-known/openid-configuration",
       "discovery_status": 200,
       "discovery_sha256": "c3fba014c6fc3be9f3950c3ce883ceb2670d586dd2efbfec9342d49bef33516b",

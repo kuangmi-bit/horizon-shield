@@ -15,8 +15,8 @@
     "red_zero_streak": 0
    },
    "path": "days/2026-12-09.json",
-   "result_sha256": "b545ae9d3f24eb2644db978243cb2a91148b6470125ffbea713c471004cda70a",
-   "run_url": "https://github.com/kuangmi-bit/horizon-shield/actions/runs/48372826665",
+   "result_sha256": "bc2463cb359cc16c68537a887ce326329ce4d0127ebac58fbebca613264dbb75",
+   "run_url": "https://github.com/ogasurfproject-jpg/horizon-shield/actions/runs/48229609970",
    "runs": 2,
    "trigger": "second",
    "verdict": "red"

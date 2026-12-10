@@ -1,27 +1,31 @@
 {
   "anchors": {
     "asked": {
-      "earlier_answers": "177 heights that both explorers answered for an earlier drill",
-      "heights_asked": 18,
-      "heights_reused": 177,
-      "requests": 72,
+      "earlier_answers": "187 heights that both explorers answered for an earlier drill",
+      "heights_asked": 7,
+      "heights_reused": 187,
+      "requests": 28,
       "retry_after_max_s": 0,
       "retry_waits_s": 0.0,
       "second_pass_heights": 0,
-      "seconds": 34.2,
+      "seconds": 16.4,
       "time_budget_s": 900,
       "time_budget_spent": false
     },
-    "confirmed": 478,
+    "confirmed": 477,
     "explorers": [
       "blockstream.info",
       "mempool.space"
     ],
     "failed": [],
     "first_block": 959118,
-    "last_block": 979364,
-    "not_yet_kept": [],
-    "pending": [],
+    "last_block": 979355,
+    "not_yet_kept": [
+      478
+    ],
+    "pending": [
+      478
+    ],
     "unconfirmed": []
   },
   "chain": {
@@ -700,9 +704,10 @@
     "that any claim in the ledger is true",
     "that the copy is complete past its highest entry; the newest entries may not have reached the custodian yet",
     "that two explorers agreeing is Bitcoin consensus; check headers against your own node for that",
-    "anything about entries whose proofs are still pending; they are listed, not counted"
+    "anything about entries whose proofs are still pending; they are listed, not counted",
+    "that entries 478 (1) have a proof: they were made less than 6 hours before this drill and the copy holds no proof for them yet; they are counted as pending"
   ],
-  "drill_at": "2026-12-09T16:51:08Z",
+  "drill_at": "2026-12-09T03:27:55Z",
   "entries": 478,
   "establishes": [
     "these ledger bytes were rebuilt from the named custodian without connecting to any operator host",
@@ -718,14 +723,14 @@
     1,
     478
   ],
-  "report_sha256": "fac86d3c0f4b953b7d6fd3af1f8f65e42fc65f652d2558190cc9865c8346d3ce",
+  "report_sha256": "08c0e18fd4d72299c12a1fc4db2263797f98ad35ad499cb82b281d97d5e3e8c8",
   "schema": "nenrin-survive-drill-v0",
   "source": {
-    "archive_sha256": "7a6c4bd2a7d61d9315a14af1d7cbf1bc8e3640a38addf762677ef691e77e896f",
+    "archive_sha256": "c4a374bbee16dbe76f0291e166c4649fe72c8e11f5df54c1e9f25561b5f2d96e",
     "custodian": "github",
     "note": "the operator can delete this account; this source proves the copy's form, not its survival",
     "operator_controlled": true,
-    "url": "https://codeload.github.com/kuangmi-bit/horizon-shield/tar.gz/refs/heads/main"
+    "url": "https://codeload.github.com/ogasurfproject-jpg/horizon-shield/tar.gz/refs/heads/main"
   },
   "version": "0.2.1"
 }

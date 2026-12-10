@@ -45,7 +45,7 @@ The decision carries the request's `nonce` in the clear. Anyone who holds G2, wh
 therefore find the evaluated target from the decision alone, by computing the digest for each. Here every party knows
 the target. Where a decision travels further than the parties who may know it, the nonce would have to stay out of the
 decision and be taken from the execution when the binding is checked. That changes the signed records, and this
-example does not do it.
+example does not do it. (Konrad Gruszka, b7n0de, pointed this out.)
 
 ## The four readings
 
@@ -77,6 +77,10 @@ be edited after signing, carry another nonce, read a candidate outside the grant
 is not in hand. A decision may be a refusal or be signed by another party. A child grant may be wider than its
 parent, outlive it, or drop the evaluation it requires. `python3 gen_records.py` makes every record again, byte for
 byte.
+
+`outside/reader_4_4.py` is a reader of this example written outside our company, by Konrad Gruszka (b7n0de), from this
+README and `ADMISSION.md`. It runs on every change to the example, and `outside/judge.py` reads its output line by
+line (`outside/README.md`).
 
 ## What a pass shows, and what it does not
 
@@ -151,6 +155,7 @@ It reads eight things:
   canonical bytes to the merkle root in the header of the block that holds it. These are the canonical bytes of the
   whole record, signatures included. They are not the signed bytes the records name each other by
   (`contract_ref.contract_sha256`, `admission_ref[].admission_sha256`), so the anchor starts from another digest.
+  (Konrad Gruszka, b7n0de, pointed this out.)
 
     the contract both records name                   d9599ee00f4aacbd...
     the door's signature on the admission            verifies

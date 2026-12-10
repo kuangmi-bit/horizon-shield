@@ -38,12 +38,41 @@ packages yoriai 0.16.4 on PyPI and npm): the four files of the second pin are th
 keeps the 31 vectors of the third pin unchanged as its first 31 and adds 14, the votes read from a DeepEval test run (format
 "deepeval"), 4 of them inputs the conversion refuses. That is yoriai-convert-v1-0.16.4 (45, "convert <k>"), compared as at the
 third pin. The corpus of the third pin is not changed by the fourth.
+
+The fifth pin, expected/yoriai-4009985/ (commit 40099852e478b700f37bdfa9a761c04a84ca6ff6, the tag v0.16.5, the tree of the
+packages yoriai 0.16.5 on PyPI and npm): all five vector files are new bytes, so each is a corpus of its own, read and compared
+as at the earlier pins: yoriai-measure-v2-0.16.5 (120: the 111 of the first pin unchanged and 9 more), yoriai-select-v1-0.16.5
+(54: the 51 of the second pin and 3 more), yoriai-witness-v1-0.16.5 (73: the primitives and the 46 cases unchanged, and a ninth
+report), yoriai-log-v1-0.16.5 (452: the 438 of the second pin, and 7 more receipts and 7 more published answers after them) and
+yoriai-convert-v1-0.16.5 (47: the 45 of the fourth pin and two more DeepEval inputs that convert, placed among the DeepEval part
+from 34 on: a multi-label classifier that writes its evaluation model on its first label only, and an entry with no evaluation
+model read as a further label of the classifier before it; the 12 refusals are as at the fourth pin).
+attestors.json is the same bytes as at the first pin. The corpora of the earlier pins are not changed by the fifth.
+
+The sixth pin, expected/yoriai-2c5aeba/ (commit 2c5aeba387eb840176d1f9da01c71e6b14bba5b0, the tag v0.16.6, the commit npm records
+as the source of yoriai 0.16.6): measure-v2.json, select-v1.json and convert-v1.json are the same bytes as at the fifth pin
+(SAME_AT_0166 has their sha256), so the rows pinned to 2c5aeba run yoriai-measure-v2-0.16.5, yoriai-select-v1-0.16.5 and
+yoriai-convert-v1-0.16.5 as they are. log-v1.json keeps the 452 vectors of the fifth pin unchanged and adds two receipts whose
+witness record was signed by an attestor in an enclave, one checked with the enclaves of the attestors file ("enclaves": "real")
+and one without: yoriai-log-v1-0.16.6 (454). witness-v1.json keeps the 73 vectors of the fifth pin unchanged and adds two
+sections, read as YORIAI's vectors/check_witness_*.py and .mjs read them: the service witnessed (its WITNESS.md, section 12),
+"service <k>" (20), and attestors in an enclave (section 13): 51 SHA-2 known answers ("sha2 <k>"), 32 RSA-PSS verifications
+("pss <k>") and 41 records ("enclave <k>"), each checked against the attestors and the enclave entries the case gives (the file's
+test attestor or the addresses the case lists; the file's test enclave entry, the same entry with Intel Trust Authority, or the
+entries the case lists). A service record is scored on its checks and its finding, a provider record on its checks, as YORIAI's
+checks compare them. That is yoriai-witness-v1-0.16.6 (217). YORIAI's Python check computes the SHA-2 known answers with Python's
+hashlib and its JavaScript check with YORIAI's own code (js/enclave.js); the adapters do the same. attestors.json is new bytes:
+the same attestors, and an enclave entry, YORIAI's own attestor on Google Confidential Space, whose root certificate is pinned
+beside it (confidential_space_root.crt). A batch of the sixth pin hands an implementation that entry with the root as text in
+root_pem (real_enclaves), as YORIAI's load_enclaves and its log checks build it; the board refuses a root whose DER is not the
+root_sha256 the entry names, as load_enclaves does. The corpora of the earlier pins are not changed by the sixth.
 """
+import base64
 import hashlib
 import json
 import os
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE =os.path.dirname(os.path.abspath(__file__))
 SOURCE = {"repo": "ogasurfproject-jpg/yoriai", "commit": "ee6069c12ca282e74f321222f0f256af1cd2587d"}
 DIR = os.path.join(HERE, "expected", "yoriai-ee6069c")
 FILES = {
@@ -66,23 +95,82 @@ FILES_0163 = {"convert-v1.json": "64d9044163b2de3b8b50ac03948197c9bd46b1d1d03363
 SOURCE_0164 = {"repo": "ogasurfproject-jpg/yoriai", "commit": "c06aafac43e2a2026f89dac6d1aba92b009a502e", "tag": "v0.16.4"}
 DIR_0164 = os.path.join(HERE, "expected", "yoriai-c06aafa")
 FILES_0164 = {"convert-v1.json": "c6bb8ef6c558554c82e3e87bbf7d9a1505ee489e4af3543a27584629bba6c022"}
+SOURCE_0165 = {"repo": "ogasurfproject-jpg/yoriai", "commit": "40099852e478b700f37bdfa9a761c04a84ca6ff6", "tag": "v0.16.5"}
+DIR_0165 = os.path.join(HERE, "expected", "yoriai-4009985")
+FILES_0165 = {
+    "measure-v2.json": "90df90ea61c1f57f8dd0a9f3f50a34b0b67dacf6c4f46cff7c158ed13558b89d",
+    "select-v1.json": "415cf210b76f36edd861b11baa5bd35465daa3ecee6015ebb3592040e8dc3cb6",
+    "witness-v1.json": "8e0d4cf71516dc186a0cd02ac3046613afcbf8791cb958b693d3379b5b2bc632",
+    "log-v1.json": "0688ca45171080a04af5f5dcf839b30036595a2439fbaf18147088b817f0726f",
+    "convert-v1.json": "157347ecefd9a121c87dfa35721153bfaecaede9dda7d105849861effedaf106",
+    "attestors.json": "afc756fc450cf59cf6b1d03dfe730024c83ddcb13d1c257aaadcea2f80b3834c",
+}
+SOURCE_0166 = {"repo": "ogasurfproject-jpg/yoriai", "commit": "2c5aeba387eb840176d1f9da01c71e6b14bba5b0", "tag": "v0.16.6"}
+DIR_0166 = os.path.join(HERE, "expected", "yoriai-2c5aeba")
+FILES_0166 = {
+    "log-v1.json": "deaac02654e487b65b9016cd57e022d9efd1b15453c2e9a0d0f87b5282abf016",
+    "witness-v1.json": "a3b244367acaf9c3b5c6ca06cff4304c20ffa36522be332a5f55396ef87d13a1",
+    "attestors.json": "6d700cb55756b315e2e6a41b9e467ea543764c33f4aa1b98666f5ee5b8236604",
+    "confidential_space_root.crt": "1e9f82db6b86371f80913f246049516a9dc333e28fb1bf3e343d3459347e0d11",
+}
+SAME_AT_0166 = {k: FILES_0165[k] for k in ("measure-v2.json", "select-v1.json", "convert-v1.json")}   # the same bytes at 2c5aeba
 PINS = {"ee6069c": (DIR, FILES, SOURCE), "299e481": (DIR_0162, FILES_0162, SOURCE_0162), "e032452": (DIR_0163, FILES_0163, SOURCE_0163),
-        "c06aafa": (DIR_0164, FILES_0164, SOURCE_0164)}
+        "c06aafa": (DIR_0164, FILES_0164, SOURCE_0164), "4009985": (DIR_0165, FILES_0165, SOURCE_0165),
+        "2c5aeba": (DIR_0166, FILES_0166, SOURCE_0166)}
 CORPORA = {"yoriai-measure-v2": 111, "yoriai-log-v1": 424, "yoriai-witness-v1": 72, "yoriai-log-v1-0.16.2": 438, "yoriai-select-v1": 51,
-           "yoriai-convert-v1": 31, "yoriai-convert-v1-0.16.4": 45}
+           "yoriai-convert-v1": 31, "yoriai-convert-v1-0.16.4": 45,
+           "yoriai-measure-v2-0.16.5": 120, "yoriai-select-v1-0.16.5": 54, "yoriai-witness-v1-0.16.5": 73,
+           "yoriai-log-v1-0.16.5": 452, "yoriai-convert-v1-0.16.5": 47,
+           "yoriai-log-v1-0.16.6": 454, "yoriai-witness-v1-0.16.6": 217}
 PIN_OF = {"yoriai-measure-v2": "ee6069c", "yoriai-log-v1": "ee6069c", "yoriai-witness-v1": "ee6069c",
           "yoriai-log-v1-0.16.2": "299e481", "yoriai-select-v1": "299e481", "yoriai-convert-v1": "e032452",
-          "yoriai-convert-v1-0.16.4": "c06aafa"}
-NO_ATTESTORS = ("yoriai-measure-v2", "yoriai-select-v1", "yoriai-convert-v1", "yoriai-convert-v1-0.16.4")   # their checks read no attestors file
-BY_EXPECTED_KEYS = ("yoriai-measure-v2", "yoriai-select-v1")   # compared on the keys of expected only, as measure-v2.json's "compare" says
+          "yoriai-convert-v1-0.16.4": "c06aafa",
+          "yoriai-measure-v2-0.16.5": "4009985", "yoriai-select-v1-0.16.5": "4009985", "yoriai-witness-v1-0.16.5": "4009985",
+          "yoriai-log-v1-0.16.5": "4009985", "yoriai-convert-v1-0.16.5": "4009985",
+          "yoriai-log-v1-0.16.6": "2c5aeba", "yoriai-witness-v1-0.16.6": "2c5aeba"}
+NO_ATTESTORS = ("yoriai-measure-v2", "yoriai-select-v1", "yoriai-convert-v1", "yoriai-convert-v1-0.16.4",
+                "yoriai-measure-v2-0.16.5", "yoriai-select-v1-0.16.5", "yoriai-convert-v1-0.16.5")   # their checks read no attestors file
+BY_EXPECTED_KEYS = ("yoriai-measure-v2", "yoriai-select-v1", "yoriai-measure-v2-0.16.5", "yoriai-select-v1-0.16.5")   # compared on the keys of expected only, as measure-v2.json's "compare" says
 
 
-def read_pinned(name, pin="ee6069c"):
+def _pinned_bytes(name, pin):
     d, files, _ = PINS[pin]
+    if name not in files:
+        raise ValueError("tools/tsunagi/expected/yoriai-%s/%s is not pinned" % (pin, name))
     raw = open(os.path.join(d, name), "rb").read()
     if hashlib.sha256(raw).hexdigest() != files[name]:
         raise ValueError("tools/tsunagi/expected/yoriai-%s/%s does not match its pinned sha256" % (pin, name))
-    return json.loads(raw.decode("utf-8"))
+    return raw
+
+
+def read_pinned(name, pin="ee6069c"):
+    return json.loads(_pinned_bytes(name, pin).decode("utf-8"))
+
+
+def der_sha256(pem):
+    """sha256 of the certificate's DER, the value an enclave entry names as root_sha256."""
+    body = pem.split("-----BEGIN CERTIFICATE-----", 1)[1].split("-----END CERTIFICATE-----", 1)[0]
+    return hashlib.sha256(base64.b64decode("".join(body.split()), validate=True)).hexdigest()
+
+
+def real_enclaves(pin, doc=None):
+    """The enclave entries of the pinned attestors file (YORIAI's WITNESS.md, section 13), each with its root certificate as
+    text in root_pem, read from the pinned file its "root" names, and so for the root of an entry's "ita": what YORIAI's
+    load_enclaves (python/yoriai_enclave.py) and its vectors/check_log_js.mjs hand a checker. A root whose DER is not the
+    root_sha256 the entry names is refused, as load_enclaves refuses it."""
+    out = []
+    for e in (read_pinned("attestors.json", pin) if doc is None else doc).get("enclaves", []):
+        e = dict(e)
+        e["root_pem"] = _pinned_bytes(e["root"], pin).decode("ascii")
+        if der_sha256(e["root_pem"]) != e["root_sha256"]:
+            raise ValueError("%s is not the certificate root_sha256 names" % e["root"])
+        if isinstance(e.get("ita"), dict):
+            ita = dict(e["ita"], root_pem=_pinned_bytes(e["ita"]["root"], pin).decode("ascii"))
+            if der_sha256(ita["root_pem"]) != ita["root_sha256"]:
+                raise ValueError("%s is not the certificate root_sha256 names" % ita["root"])
+            e["ita"] = ita
+        out.append(e)
+    return out
 
 
 def _numbers(v):
@@ -110,8 +198,8 @@ def _put(cases, name, want):
     cases[name] = want
 
 
-def _measure():
-    doc = read_pinned("measure-v2.json")
+def _measure(pin="ee6069c"):
+    doc = read_pinned("measure-v2.json", pin)
     cases, vectors = {}, []
     for k, c in enumerate(doc["cases"]):
         want = dict(c["expected"])
@@ -163,8 +251,11 @@ def _log(pin="ee6069c"):
     for c in doc["receipts"]:
         name = "receipt: " + c["name"]
         _put(cases, name, c["expect"])
-        b["receipts"].append({"id": name, "receipt": c["receipt"], "key": c["key"], "request": c["request"],
-                              "answer": c["answer"], "attestors": c.get("attestors")})
+        v = {"id": name, "receipt": c["receipt"], "key": c["key"], "request": c["request"], "answer": c["answer"],
+             "attestors": c.get("attestors")}
+        if "enclaves" in c:   # from the sixth pin on: "real", the enclaves of the attestors file (real_enclaves)
+            v["enclaves"] = c["enclaves"]
+        b["receipts"].append(v)
     o = doc["ots"]
     b["ots"] = {"real": []}
     for c in o["real"]:
@@ -195,8 +286,8 @@ def _log_0162():
     return _log("299e481")
 
 
-def _select():
-    doc = read_pinned("select-v1.json", "299e481")
+def _select(pin="299e481"):
+    doc = read_pinned("select-v1.json", pin)
     cases, vectors = {}, []
     for k, c in enumerate(doc["cases"]):
         want = dict(c["expected"])
@@ -221,8 +312,8 @@ def _convert_0164():
     return _convert("c06aafa")
 
 
-def _witness():
-    doc = read_pinned("witness-v1.json")
+def _witness(pin="ee6069c"):
+    doc = read_pinned("witness-v1.json", pin)
     p = doc["primitives"]
     cases = {}
     b = {"test_attestor": doc["test_attestor"], "keccak256": [], "recover": [], "jcs": [], "cases": [], "reports": []}
@@ -245,6 +336,33 @@ def _witness():
         _put(cases, "report %d" % k, c["expected"])
         b["reports"].append({"id": "report %d" % k, "witnesses": wit, "votes": c["votes"], "attestors": c["attestors"],
                              "endpoints": c["endpoints"]})
+    if "service" in doc:   # from the sixth pin on: the service witnessed (WITNESS.md, section 12)
+        b["service"] = []
+        for k, c in enumerate(doc["service"]["cases"]):
+            _put(cases, "service %d" % k, {"checks": c["checks"], "finding": c["finding"]})
+            b["service"].append({"id": "service %d" % k, "record": c["record"], "attestors": c["attestors"],
+                                 "endpoint": c.get("endpoint")})
+    if "enclave" in doc:   # from the sixth pin on: attestors in an enclave (WITNESS.md, section 13)
+        enc = doc["enclave"]
+        b["sha2"], b["pss"], b["enclave"] = [], [], []
+        for k, (alg, inp, out) in enumerate(enc["sha2"]):
+            _put(cases, "sha2 %d" % k, out)
+            b["sha2"].append({"id": "sha2 %d" % k, "alg": alg, "input": inp})
+        for k, (alg, n, e, m, sig, salt, ok) in enumerate(enc.get("pss", [])):
+            _put(cases, "pss %d" % k, ok)
+            b["pss"].append({"id": "pss %d" % k, "alg": alg, "n": n, "e": e, "message": m, "signature": sig, "salt": salt})
+        for k, c in enumerate(enc["cases"]):
+            # the attestors and the enclave entries YORIAI's checks give the case
+            att = [doc["test_attestor"]] if c["attestors"] == "test" else c["attestors"]
+            entries = ([enc["enclave_ita"]] if c["enclaves"] == "ita" else c["enclaves"]) if "enclaves" in c else [enc["enclave"]]
+            v = {"id": "enclave %d" % k, "kind": c["kind"], "record": c["record"], "attestors": att, "enclaves": entries}
+            if c["kind"] == "service":
+                _put(cases, v["id"], {"checks": c["checks"], "finding": c["finding"]})
+                v["endpoint"] = c.get("endpoint")
+            else:
+                _put(cases, v["id"], c["checks"])
+                v.update(expect=c["expect"], endpoints=c["endpoints"])
+            b["enclave"].append(v)
     return cases, b
 
 
@@ -252,7 +370,11 @@ def load(name):
     """(cases {vector name: the value it is scored on}, batch). The batch is what the implementation reads."""
     build = {"yoriai-measure-v2": _measure, "yoriai-log-v1": _log, "yoriai-witness-v1": _witness,
              "yoriai-log-v1-0.16.2": _log_0162, "yoriai-select-v1": _select, "yoriai-convert-v1": _convert,
-             "yoriai-convert-v1-0.16.4": _convert_0164}[name]
+             "yoriai-convert-v1-0.16.4": _convert_0164,
+             "yoriai-measure-v2-0.16.5": lambda: _measure("4009985"), "yoriai-select-v1-0.16.5": lambda: _select("4009985"),
+             "yoriai-witness-v1-0.16.5": lambda: _witness("4009985"), "yoriai-log-v1-0.16.5": lambda: _log("4009985"),
+             "yoriai-convert-v1-0.16.5": lambda: _convert("4009985"),
+             "yoriai-log-v1-0.16.6": lambda: _log("2c5aeba"), "yoriai-witness-v1-0.16.6": lambda: _witness("2c5aeba")}[name]
     cases, batch = build()
     if len(cases) != CORPORA[name]:
         raise ValueError("%s has %d vectors, not %d" % (name, len(cases), CORPORA[name]))
@@ -260,6 +382,8 @@ def load(name):
     batch = dict(batch, corpus=name, source=PINS[pin][2], schema="tsunagi-yoriai-batch-v1")
     if name not in NO_ATTESTORS:
         batch["real_attestors"] = read_pinned("attestors.json", pin)
+        if "enclaves" in batch["real_attestors"]:   # from the sixth pin on: the entries with their roots, as the checks load them
+            batch["real_enclaves"] = real_enclaves(pin, batch["real_attestors"])
     return cases, batch
 
 

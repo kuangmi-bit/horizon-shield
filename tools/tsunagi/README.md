@@ -9,6 +9,11 @@ What a green cell establishes: that this code, at this commit, reproduced this c
 that the corpus is right, that the code is correct elsewhere, or anything about who wrote it. A green cell is not an
 endorsement, and a red one is written down, never hidden.
 
+In `board.json` each run the board scored keeps its answers case by case (`per_vector`). Since 2026-12-09 a case
+answered with exactly the value the corpus expects is written as `{"ok": true}`: that value is the corpus's own, pinned
+in this repository, and repeating it for every passing case only added bytes. A case answered otherwise keeps the
+answer (`result`) beside the expected value (`want`).
+
 ## How a cell is scored
 
 - **Refereed by the board** (`"parse": "batch_referee"`, NENRIN corpora). The board writes the fixtures to one batch
@@ -108,6 +113,67 @@ endorsement, and a red one is written down, never hidden.
   `hs-tasuki-python` and `hs-tasuki-js` (a second implementation written from TASUKI.md without reading the Python), are
   this project's and are not a pair of independent implementations. TASUKI.md section 11 says what the vectors cannot
   carry (settle->recompute by recomputation, the network, the clock, a witness answer).
+- **Refereed by the board, TRACE's anchor inclusion vectors** (`"parse": "batch_trace_referee"`): `trace-anchor-inclusion-v1`,
+  the 27 numbered vectors of TRACE's conformance suite (`agentrust-io/trace-spec`, `conformance/tests/vectors/anchor-inclusion`
+  at e349f18f, Apache-2.0), copied byte for byte into `tools/tsunagi/expected/trace-anchor-inclusion-v1/` and each pinned by
+  its sha256 in `trace_corpus.py`. Each holds a claim, a receipt and the TR-ANC-002 status TRACE expects (Registry Anchor
+  Format v1, section 5.1): 9 pass and 18 fail. The board writes `{"vectors": [{"id", "claim", "receipt", "entry"}]}`, with
+  the registry entry TRACE's own test builds from the receipt (null where the receipt carries no root and count), your
+  command writes `{"<name>": {"value": "pass" | "fail"}}`, and the board compares each status with TRACE's. Three rows:
+  `agentrust-trace-tests`, TRACE's own `tr_anc.check` at the head of its default branch; `agentrust-trace-verify`, the TRACE
+  registry's verifier (`agentrust-io/trace-registry`, `python -m trace_verify ... --no-verify-signature`, its exit code the
+  answer); and `hs-trace-anchor-reader`, this project's reader written from the specification (`tools/trace_anchor/`). The
+  board scores the pair of each of TRACE's two with this project's reader.
+- **Refereed by the board, the TRACE registry's portable verifier corpus** (`"parse": "batch_trace_referee"`):
+  `trace-registry-verifier-v1/<operation>`, the 28 cases of `conformance/verifier-v1.json` in `agentrust-io/trace-registry`
+  at 7eab4ee4, copied byte for byte into `tools/tsunagi/expected/trace-registry-verifier-v1/` and pinned by its sha256 in
+  `trace_corpus.py` (the repository is licensed in two parts, Apache-2.0 for code and CC BY 4.0 for data, schemas and
+  documentation, and names `conformance/` in neither, so the copy is credited under both to AgenTrust Contributors). One group
+  per operation: `batch_inclusion` 16, `producer_signature` 4, `mmr_inclusion` 3, `mmr_consistency` 2 and
+  `checkpoint_signature` 3, each with accepted and refused cases and the registry's own expectation. The board writes
+  `{"cases": [{"id", "operation", "input"}]}`, what the registry's runner hands an adapter, your command writes
+  `{"<case id>": {"value": true | false}}` (a JSON Boolean and nothing else), and the board compares each with the registry's.
+  `agentrust-trace-verify` runs the registry's own adapter, `tools/conformance_adapter.py`, once per case on all five groups
+  (`adapters/trace_registry_adapter_batch.py`, which reads each reply as the registry's runner does).
+  `hs-trace-anchor-reader` reads `batch_inclusion` alone, under both of the registry's anchor-leaf constructions,
+  `hs-trace-signature-reader` reads `producer_signature` alone (TRACE v0.2 section 3.2.2, with JCS and Ed25519 written in
+  the reader), and `hs-trace-checkpoint-reader` reads `mmr_inclusion`, `mmr_consistency` and `checkpoint_signature` (the
+  MMR profile the registry builds on, checked against the CLL -02 known-answer vectors, and the registry's documents, with
+  `trace-verify`'s code read beside them for the two constructions they leave unwritten: how the peaks are bagged into the
+  root, and how the signing body's JSON writes characters outside ASCII). The board scores the registry's
+  adapter with each of the three on the groups it reads, so every group has a pair. The corpus's README calls it a bounded
+  regression corpus, not a conformance level.
+- **Refereed by the board, TRACE's canonicalization vectors** (`"parse": "batch_trace_referee"`): `trace-canonicalization-v1`,
+  the 4 vectors of `conformance/tests/vectors/canonicalization` in `agentrust-io/trace-spec` at e349f18f (Apache-2.0), copied
+  byte for byte into `tools/tsunagi/expected/trace-canonicalization-v1/` and each pinned by its sha256 in `trace_corpus.py`.
+  Each is a signed TRACE record where RFC 8785 and `json.dumps` give different bytes (values outside ASCII and outside the
+  Basic Multilingual Plane, member names whose UTF-16 order is not their code point order), with the TR-SIG status TRACE
+  expects, a pass for all 4. The board writes `{"vectors": [{"id", "record"}]}`, your command writes
+  `{"<name>": {"value": "pass" | "fail"}}` for the record's embedded signature under its `cnf.jwk`, and the board compares
+  each with TRACE's. Three rows: `agentrust-trace-tests`, TRACE's own `tr_sig.check` (its TR-SIG-005 finding);
+  `agentrust-trace-verify`, the registry's `verify_claim_signature`; and `hs-trace-signature-reader`, this project's reader.
+  The board scores the pair of TRACE's check with this project's reader. With every expectation a pass, a cell shows that
+  the signatures verify; that the ad-hoc forms do not is held by TRACE's own test and this project's reader's test.
+- **Refereed by the board, real MMR proofs over this project's NENRIN ledger** (`"parse": "batch_trace_referee"`):
+  `nenrin-cll-proofs-v1/<operation>`, 26 cases made by `tools/nenrin_cll/board_cases.py` from the first 478 entries of the
+  ledger's kept export (draft-mih-scitt-checkpointed-local-log-02's MMR), pinned by sha256 in `trace_corpus.py`:
+  `mmr_inclusion` 14 and `mmr_consistency` 12, half real proofs expected true and half each changed in one place
+  expected false. The cases are in the TRACE registry corpus's shapes, so the batch and the answer are that corpus's.
+  `agentrust-trace-verify` (the registry's own adapter) and `hs-trace-checkpoint-reader` read both groups, and the board
+  scores the pair. The expectations are this project's; an outside reader's green cell says code this project did not
+  write agrees with them.
+- **Refereed by the board, TRACE's policy-resolution vectors** (`"parse": "batch_trace_referee"`):
+  `trace-policy-resolution-v1`, the 13 vectors of `conformance/tests/vectors/policy-resolution` in `agentrust-io/trace-spec`
+  at e349f18f (Apache-2.0) with the 4 policy bundles under `policies/` and the manifest `resolutions.json`, 18 files copied
+  byte for byte into `tools/tsunagi/expected/trace-policy-resolution-v1/` and each pinned by its sha256 in `trace_corpus.py`
+  (the README and the generator are not copied). Each asks TR-POL-003: does the bundle a record cites at `policy.policy_uri`
+  hash to `policy.bundle_hash`? The expected status is one of `pass`, `fail`, `skip` and `unverified`; 12 and 13 are run with
+  the verifier's expected policy hash. The board writes `{"policy_dir": {"<path>": "<base64>"}, "vectors": [{"id",
+  "record", "expected_policy_hash"}]}`, your command writes `{"<name>": {"value": "<status>"}}`, and the board compares each
+  with TRACE's. Two rows: `agentrust-trace-tests`, TRACE's own `tr_pol.check` (its TR-POL-003 finding, resolved through the
+  manifest and the bytes on disk as TRACE's test does), and `hs-trace-policy-reader`, this project's reader written from
+  TRACE v0.2, the claim schema and the vectors' README (`tools/trace_anchor/hs_trace_policy.py`). The board scores the pair.
+  trace-verify has no such check, so the registry's verifier has no row here. Nothing fetches over a network.
 - **Refereed by the board, the ERC-8404 V4 lab** (`"parse": "batch_v4lab_referee"`): `erc8404-v4-lab-v0`, the lab's own
   109 controls and the report bytes, result bytes and stage trace its `COMBINED_FAILURE_MATRIX.json` expects for each,
   copied unchanged from `ERC8404_V4_LOCAL_20261204.zip` as the lab's author publishes it
@@ -163,6 +229,18 @@ generator and its own tools are byte for byte what they were; a run that changed
 pass. That stops a verifier from reporting a count it did not earn. It does not stop a verifier written to the
 answers: `expected.json` is public. Tonight's fresh bundles are the check for that, since they are new every run and
 have no published answer.
+
+## A scored case does not change under its name
+
+Results outside this repository were scored against the exact bytes of each corpus: authors' own CI through the
+reusable workflow, other readers' frozen copies, and copies in other projects' test suites. So a case that is added
+or corrected goes into a new group or a new version of the corpus, under a new name, and the cases already scored
+stay byte for byte as they were. The board holds this where it can. The A2A Agent Card groups, the approval vectors
+and the files under `expected/` are pinned by sha256, in `run_board.py` or in the module that builds each corpus. A
+pull request that touches a directory the board guards runs `tsunagi-preview` on the pull request, and one that
+touches the A2A Agent Card or VATE vectors also runs the outside conformance jobs; `run_board_test.py` checks that the
+preview's paths cover every guarded directory. This is why `a2a-card-sign-v01/s3-unknown-isolated` is a group of its
+own.
 
 ## The batch contract (any language)
 
@@ -285,10 +363,10 @@ A2A Task Evidence corpora, the
 a2a-approval-v2 vectors, YORIAI's vectors, the x402 delivered-resource receipt, the A2A Agent Card signature groups and
 the VATE and NENRIN S3 crosswalk. To be on the board every night, and in IMPLEMENTATIONS.md, add your row (below).
 
-**A2A Agent Card signatures** (`a2a-card-sign-v01/s0-control`, `.../s3-unknown-fields`, `.../s4-dual-name`): your command
+**A2A Agent Card signatures** (`a2a-card-sign-v01/s0-control`, `.../s3-unknown-fields`, `.../s3-unknown-isolated`, `.../s4-dual-name`): your command
 reads the group's cards from `{vectors}` and the test key from `{key}` (this repository's pinned copies) and prints one
 JSON report on standard output; it takes no `{in}` or `{out}`. Name the readings your code follows with `--readings`
-(`readings:` in the workflow) for s3 and s4; s0 and a group named with its reading take theirs by themselves. A verifier
+(`readings:` in the workflow) for the two s3 groups and s4; s0 and a group named with its reading take theirs by themselves. A verifier
 that reads its own frozen copy of a group names it with `--upstream`, and the board checks that copy byte for byte. The
 official A2A SDKs' rows on the board are each one such call, and each SDK's own CI can make it on the commit under test
 (`tsunagi-conformance-outside.yml` makes all three on a fixed commit of each SDK whenever the reusable workflow,

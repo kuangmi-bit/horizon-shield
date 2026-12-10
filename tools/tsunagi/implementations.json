@@ -828,7 +828,7 @@
       "repo": "https://github.com/a2aproject/a2a-python.git",
       "language": "Python",
       "license": "Apache-2.0",
-      "note": "The SDK's own copy of our five s0-control vectors, merged in a2aproject/a2a-python#1286. Since 2026-12-06 a second run the board scores itself: the board's adapter (adapters/a2a_sdk_card.py) runs the SDK's verifier (signing.create_signature_verifier, ES256) in the SDK's own environment on this repository's copy of s0-control, not the SDK's copy, and the board compares each verdict with the group's accept_under and reject_under. s0 is the group whose verdicts do not depend on how a2aproject/A2A#2122 is settled, so the run declares no reading. From 2026-12-07 a third run on s3-unknown-fields, the group whose verdicts depend on how fields AgentCard does not define are read: the same adapter, given the word resolver, reads each card the way the SDK's client reads a card it has fetched (a2a.client.card_resolver.parse_agent_card, which ignores such fields), and the run declares unknown-exclude. The parser of the SDK's own interop test stops on such a field before any verdict, so it would answer nothing on this group.",
+      "note": "The SDK's own copy of our five s0-control vectors, merged in a2aproject/a2a-python#1286. Since 2026-12-06 a second run the board scores itself: the board's adapter (adapters/a2a_sdk_card.py) runs the SDK's verifier (signing.create_signature_verifier, ES256) in the SDK's own environment on this repository's copy of s0-control, not the SDK's copy, and the board compares each verdict with the group's accept_under and reject_under. s0 is the group whose verdicts do not depend on how a2aproject/A2A#2122 is settled, so the run declares no reading. From 2026-12-07 a third run on s3-unknown-fields, the group whose verdicts depend on how fields AgentCard does not define are read: the same adapter, given the word resolver, reads each card the way the SDK's client reads a card it has fetched (a2a.client.card_resolver.parse_agent_card, which ignores such fields), and the run declares unknown-exclude. The parser of the SDK's own interop test stops on such a field before any verdict, so it would answer nothing on this group. From 2026-12-09 the same call, under the same reading, on s3-unknown-isolated: four cards (by kuangmi-bit, from a2aproject/A2A#2122) whose pairs differ in one undefined field each, at the top level and three containers down.",
       "runs": [
         {
           "corpus": "a2a-card-sign-v01/s0-control",
@@ -900,6 +900,32 @@
             "unknown-exclude"
           ],
           "total": 13
+        },
+        {
+          "corpus": "a2a-card-sign-v01/s3-unknown-isolated",
+          "cwd": "@impl",
+          "setup": [
+            "uv",
+            "sync",
+            "-q",
+            "--all-extras"
+          ],
+          "cmd": [
+            "uv",
+            "run",
+            "-q",
+            "python",
+            "-I",
+            "@board/adapters/a2a_sdk_card.py",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s3-unknown-isolated",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/testkey_jwks.json",
+            "resolver"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "unknown-exclude"
+          ],
+          "total": 4
         }
       ]
     },
@@ -910,7 +936,7 @@
       "repo": "https://github.com/a2aproject/a2a-dotnet.git",
       "language": "C#",
       "license": "Apache-2.0",
-      "note": "The SDK took our five s0-control vectors into its own test suite when it added Agent Card signing (specification section 8.4, merged 2026-12-04), with no pull request from this project. Two runs from 2026-12-06: the SDK's own interop tests on its own copy (11 tests: the counts, each accepted card verified as served and from the model with its canonical bytes, the edited card refused, and the derived test key signing the same payload), and a run the board scores itself: the board's adapter (adapters/a2a_dotnet_card) is built against the SDK's checkout and runs AgentCardSigning.VerifyAsync on this repository's copy of s0-control, card by card as served, and the board compares each verdict with the group's accept_under and reject_under. Both builds run with warnings not treated as errors (the SDK's own setting makes them errors), so an analyzer rule a newer .NET SDK adds cannot stop the measurement: on 2026-12-06 the .NET 10.0.404 SDK's CA2026 stopped the test project's build. s0 is the group whose verdicts do not depend on how a2aproject/A2A#2122 is settled, so the run declares no reading. From 2026-12-07 a third run on s3-unknown-fields, the group whose verdicts depend on how fields AgentCard does not define are read: the same adapter verifies each card as served, so such a field stays in the bytes that are checked, and the run declares unknown-retain.",
+      "note": "The SDK took our five s0-control vectors into its own test suite when it added Agent Card signing (specification section 8.4, merged 2026-12-04), with no pull request from this project. Two runs from 2026-12-06: the SDK's own interop tests on its own copy (11 tests: the counts, each accepted card verified as served and from the model with its canonical bytes, the edited card refused, and the derived test key signing the same payload), and a run the board scores itself: the board's adapter (adapters/a2a_dotnet_card) is built against the SDK's checkout and runs AgentCardSigning.VerifyAsync on this repository's copy of s0-control, card by card as served, and the board compares each verdict with the group's accept_under and reject_under. Both builds run with warnings not treated as errors (the SDK's own setting makes them errors), so an analyzer rule a newer .NET SDK adds cannot stop the measurement: on 2026-12-06 the .NET 10.0.404 SDK's CA2026 stopped the test project's build. s0 is the group whose verdicts do not depend on how a2aproject/A2A#2122 is settled, so the run declares no reading. From 2026-12-07 a third run on s3-unknown-fields, the group whose verdicts depend on how fields AgentCard does not define are read: the same adapter verifies each card as served, so such a field stays in the bytes that are checked, and the run declares unknown-retain. From 2026-12-09 the same call, under the same reading, on s3-unknown-isolated: four cards (by kuangmi-bit, from a2aproject/A2A#2122) whose pairs differ in one undefined field each, at the top level and three containers down.",
       "runs": [
         {
           "corpus": "a2a-card-sign-v01/s0-control",
@@ -1016,6 +1042,40 @@
             "unknown-retain"
           ],
           "total": 13
+        },
+        {
+          "corpus": "a2a-card-sign-v01/s3-unknown-isolated",
+          "cwd": "@impl",
+          "env": {
+            "DOTNET_NOLOGO": "1",
+            "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+            "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1"
+          },
+          "setup": [
+            "dotnet",
+            "build",
+            "@board/adapters/a2a_dotnet_card/A2aDotnetCard.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "@impl/.tsunagi/a2a_dotnet_card/out",
+            "-p:ImplDir=@impl",
+            "-p:TreatWarningsAsErrors=false",
+            "-nologo",
+            "-v",
+            "q"
+          ],
+          "cmd": [
+            "dotnet",
+            "@impl/.tsunagi/a2a_dotnet_card/out/A2aDotnetCard.dll",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s3-unknown-isolated",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/testkey_jwks.json"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "unknown-retain"
+          ],
+          "total": 4
         }
       ]
     },
@@ -1060,7 +1120,7 @@
       "repo": "https://github.com/a2aproject/a2a-go.git",
       "language": "Go",
       "license": "Apache-2.0",
-      "note": "The SDK verifies Agent Card signatures (a2acrypto.Verifier) but does not run these vectors in its own tests. From 2026-12-06 a run the board scores itself: the board's adapter (adapters/a2a_go_card) is copied into the SDK's checkout and built there with the SDK's own go.mod, so the result is the default branch's code; it verifies each card of this repository's copy of s0-control as served, once per signature, the way the SDK's card resolver does, and the board compares each verdict with the group's accept_under and reject_under. S0-004 in the group was signed by a2a-go at 534a60fc. s0 is the group whose verdicts do not depend on how a2aproject/A2A#2122 is settled, so the run declares no reading. From 2026-12-07 a second run on s3-unknown-fields, the group whose verdicts depend on how fields AgentCard does not define are read: the same adapter verifies each card on its bytes as served, so such a field stays in what is checked, and the run declares unknown-retain.",
+      "note": "The SDK verifies Agent Card signatures (a2acrypto.Verifier) but does not run these vectors in its own tests. From 2026-12-06 a run the board scores itself: the board's adapter (adapters/a2a_go_card) is copied into the SDK's checkout and built there with the SDK's own go.mod, so the result is the default branch's code; it verifies each card of this repository's copy of s0-control as served, once per signature, the way the SDK's card resolver does, and the board compares each verdict with the group's accept_under and reject_under. S0-004 in the group was signed by a2a-go at 534a60fc. s0 is the group whose verdicts do not depend on how a2aproject/A2A#2122 is settled, so the run declares no reading. From 2026-12-07 a second run on s3-unknown-fields, the group whose verdicts depend on how fields AgentCard does not define are read: the same adapter verifies each card on its bytes as served, so such a field stays in what is checked, and the run declares unknown-retain. From 2026-12-09 the same call, under the same reading, on s3-unknown-isolated: four cards (by kuangmi-bit, from a2aproject/A2A#2122) whose pairs differ in one undefined field each, at the top level and three containers down.",
       "runs": [
         {
           "corpus": "a2a-card-sign-v01/s0-control",
@@ -1105,6 +1165,28 @@
             "unknown-retain"
           ],
           "total": 13
+        },
+        {
+          "corpus": "a2a-card-sign-v01/s3-unknown-isolated",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import os, shutil, subprocess, sys\nos.makedirs('tsunagi_a2a_go_card', exist_ok=True)\nos.makedirs('.tsunagi', exist_ok=True)\nshutil.copyfile(sys.argv[1], os.path.join('tsunagi_a2a_go_card', 'main.go'))\nsys.exit(subprocess.run(['go', 'build', '-o', os.path.join('.tsunagi', 'a2a_go_card'), './tsunagi_a2a_go_card']).returncode)\n",
+            "@board/adapters/a2a_go_card/main.go"
+          ],
+          "cmd": [
+            "@impl/.tsunagi/a2a_go_card",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s3-unknown-isolated",
+            "@hs/workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/testkey_jwks.json"
+          ],
+          "parse": "a2a_card_readings",
+          "readings": [
+            "unknown-retain"
+          ],
+          "total": 4
         }
       ]
     },
@@ -1975,6 +2057,334 @@
       ]
     },
     {
+      "id": "yoriai-python-0.16.5",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "40099852e478b700f37bdfa9a761c04a84ca6ff6",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the Python one (python/) at the tag v0.16.5, commit 40099852e478, the tree of the packages yoriai 0.16.5 on PyPI and npm. It runs the five vector files of that commit, all new bytes and each pinned in tools/tsunagi/expected/yoriai-4009985/: measure-v2.json (120: the 111 of v0.16.2 unchanged and 9 more), log-v1.json (452: the 438 of v0.16.2, then 7 more receipts and 7 more published answers), witness-v1.json (73: the primitives and the 46 cases unchanged, and a ninth report), select-v1.json (54: the 51 of v0.16.2 and 3 more) and convert-v1.json (47: the 45 of v0.16.4 and two more DeepEval inputs that convert, placed among the DeepEval part from 34 on; 12 refusals with a stated error, as in v0.16.4); 746 vectors in all. The rows pinned to ee6069c12ca2, 299e481ee94f, e032452cc3d3 and c06aafac43e2 are not changed. The board's adapter (tools/tsunagi/adapters/yoriai_batch.py) calls YORIAI's own functions the way its vectors/check_*.py do; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 120
+        },
+        {
+          "corpus": "yoriai-log-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 452
+        },
+        {
+          "corpus": "yoriai-witness-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 73
+        },
+        {
+          "corpus": "yoriai-select-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 54
+        },
+        {
+          "corpus": "yoriai-convert-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 47
+        }
+      ]
+    },
+    {
+      "id": "yoriai-js-0.16.5",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "40099852e478b700f37bdfa9a761c04a84ca6ff6",
+      "language": "JavaScript (Node 20 or later)",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the JavaScript one (js/) at the tag v0.16.5, commit 40099852e478, the tree of the packages yoriai 0.16.5 on PyPI and npm. It runs the five vector files of that commit, all new bytes and each pinned in tools/tsunagi/expected/yoriai-4009985/: measure-v2.json (120: the 111 of v0.16.2 unchanged and 9 more), log-v1.json (452: the 438 of v0.16.2, then 7 more receipts and 7 more published answers), witness-v1.json (73: the primitives and the 46 cases unchanged, and a ninth report), select-v1.json (54: the 51 of v0.16.2 and 3 more) and convert-v1.json (47: the 45 of v0.16.4 and two more DeepEval inputs that convert, placed among the DeepEval part from 34 on; 12 refusals with a stated error, as in v0.16.4); 746 vectors in all. The rows pinned to ee6069c12ca2, 299e481ee94f, e032452cc3d3 and c06aafac43e2 are not changed. The board's adapter (tools/tsunagi/adapters/yoriai_batch.mjs) calls YORIAI's own functions the way its vectors/check_*.mjs do; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 120
+        },
+        {
+          "corpus": "yoriai-log-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 452
+        },
+        {
+          "corpus": "yoriai-witness-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 73
+        },
+        {
+          "corpus": "yoriai-select-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 54
+        },
+        {
+          "corpus": "yoriai-convert-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 47
+        }
+      ]
+    },
+    {
+      "id": "yoriai-python-0.16.6",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "2c5aeba387eb840176d1f9da01c71e6b14bba5b0",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the Python one (python/) at the tag v0.16.6, commit 2c5aeba387eb, the commit npm records as the source of yoriai 0.16.6. It runs the five vector files of that commit. measure-v2.json, select-v1.json and convert-v1.json are the same bytes as at v0.16.5, so it runs those corpora as they are: yoriai-measure-v2-0.16.5 (120), yoriai-select-v1-0.16.5 (54) and yoriai-convert-v1-0.16.5 (47). log-v1.json and witness-v1.json are new bytes, pinned in tools/tsunagi/expected/yoriai-2c5aeba/ with the attestors file and the root certificate of the enclave it lists: log-v1.json (454: the 452 of v0.16.5 unchanged, and two receipts whose witness record an attestor in an enclave signed, one checked with the enclaves of the attestors file and one without) and witness-v1.json (217: the 73 of v0.16.5 unchanged, 20 records of calls to the service itself, and, for attestors in an enclave, 51 SHA-2 known answers, 32 RSA-PSS verifications and 41 records); 892 vectors in all. The rows pinned to ee6069c12ca2, 299e481ee94f, e032452cc3d3, c06aafac43e2 and 40099852e478 are not changed. The board's adapter (tools/tsunagi/adapters/yoriai_batch.py) calls YORIAI's own functions the way its vectors/check_*.py do; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 120
+        },
+        {
+          "corpus": "yoriai-log-v1-0.16.6",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 454
+        },
+        {
+          "corpus": "yoriai-witness-v1-0.16.6",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 217
+        },
+        {
+          "corpus": "yoriai-select-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 54
+        },
+        {
+          "corpus": "yoriai-convert-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/yoriai_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 47
+        }
+      ]
+    },
+    {
+      "id": "yoriai-js-0.16.6",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": "https://github.com/ogasurfproject-jpg/yoriai.git",
+      "pin": "2c5aeba387eb840176d1f9da01c71e6b14bba5b0",
+      "language": "JavaScript (Node 20 or later)",
+      "license": "Apache-2.0",
+      "note": "Reference implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board; not independent implementations. This row is the JavaScript one (js/) at the tag v0.16.6, commit 2c5aeba387eb, the commit npm records as the source of yoriai 0.16.6. It runs the five vector files of that commit. measure-v2.json, select-v1.json and convert-v1.json are the same bytes as at v0.16.5, so it runs those corpora as they are: yoriai-measure-v2-0.16.5 (120), yoriai-select-v1-0.16.5 (54) and yoriai-convert-v1-0.16.5 (47). log-v1.json and witness-v1.json are new bytes, pinned in tools/tsunagi/expected/yoriai-2c5aeba/ with the attestors file and the root certificate of the enclave it lists: log-v1.json (454: the 452 of v0.16.5 unchanged, and two receipts whose witness record an attestor in an enclave signed, one checked with the enclaves of the attestors file and one without) and witness-v1.json (217: the 73 of v0.16.5 unchanged, 20 records of calls to the service itself, and, for attestors in an enclave, 51 SHA-2 known answers, 32 RSA-PSS verifications and 41 records); 892 vectors in all. The rows pinned to ee6069c12ca2, 299e481ee94f, e032452cc3d3, c06aafac43e2 and 40099852e478 are not changed. The board's adapter (tools/tsunagi/adapters/yoriai_batch.mjs) calls YORIAI's own functions the way its vectors/check_*.mjs do; it decides nothing, and the board compares every value with the pinned vectors itself (tools/tsunagi/yoriai_corpus.py). YORIAI's own check prints VECTORS_PASS; that is YORIAI's check, not this cell.",
+      "runs": [
+        {
+          "corpus": "yoriai-measure-v2-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 120
+        },
+        {
+          "corpus": "yoriai-log-v1-0.16.6",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 454
+        },
+        {
+          "corpus": "yoriai-witness-v1-0.16.6",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 217
+        },
+        {
+          "corpus": "yoriai-select-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 54
+        },
+        {
+          "corpus": "yoriai-convert-v1-0.16.5",
+          "cwd": "@impl",
+          "cmd": [
+            "node",
+            "@board/adapters/yoriai_batch.mjs",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_yoriai_referee",
+          "total": 47
+        }
+      ]
+    },
+    {
       "id": "hs-x402-receipt-reader",
       "ours": true,
       "author": "ogasurfproject-jpg",
@@ -2335,6 +2745,392 @@
           ],
           "parse": "batch_canonical_referee",
           "total": 7
+        }
+      ]
+    },
+    {
+      "id": "agentrust-trace-tests",
+      "ours": false,
+      "author": "agentrust-io",
+      "repo": "https://github.com/agentrust-io/trace-spec.git",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "TRACE's own conformance suite (conformance/, the trace-tests package): its TR-ANC-002 check, trace_tests.modules.tr_anc.check, at the head of trace-spec's default branch, on the 27 anchor inclusion vectors of the same repository as copied at e349f18f (tools/tsunagi/expected/trace-anchor-inclusion-v1/). The board's adapter (tools/tsunagi/adapters/trace_tests_anchor_batch.py) calls it the way TRACE's own test does (conformance/tests/test_anchor_vectors.py), with a registry entry that agrees with the receipt, and decides nothing. A green cell says this code, at this commit, gave every vector the TR-ANC-002 status the vectors give. The check and the vectors come from the same repository, so a green cell is TRACE's suite agreeing with its own vectors, run outside TRACE's own CI. Its run on trace-canonicalization-v1 is TRACE's TR-SIG check, trace_tests.modules.tr_sig.check, on the 4 canonicalization vectors of the same repository as copied at e349f18f (tools/tsunagi/expected/trace-canonicalization-v1/): records signed over their RFC 8785 bytes where json.dumps gives other bytes. The board's adapter (tools/tsunagi/adapters/trace_tests_sig_batch.py) gives each record to the check the way TRACE's runner does and reads the status of its TR-SIG-005 finding; the check uses rfc8785 and cryptography, which the board's job installs at pinned versions. A green cell there says the check verified all 4 signatures; the check and the vectors come from the same repository. Its run on trace-policy-resolution-v1 is TRACE's TR-POL-003 check, trace_tests.modules.tr_pol.check, on the 13 policy-resolution vectors of the same repository as copied at e349f18f with their 4 bundles and manifest (tools/tsunagi/expected/trace-policy-resolution-v1/): does the bundle a record cites at policy_uri hash to its bundle_hash. The board's adapter (tools/tsunagi/adapters/trace_tests_policy_batch.py) writes the bundles and the manifest the batch hands it to a temporary folder, resolves a URI as TRACE's own test does (the manifest, then the bytes on disk), and reads the status of the TR-POL-003 finding: pass, fail, skip or unverified. A green cell there says the check gave every vector the status TRACE's vectors give; the check and the vectors come from the same repository.",
+      "runs": [
+        {
+          "corpus": "trace-anchor-inclusion-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_tests_anchor_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 27
+        },
+        {
+          "corpus": "trace-canonicalization-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_tests_sig_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 4
+        },
+        {
+          "corpus": "trace-policy-resolution-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_tests_policy_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 13
+        }
+      ]
+    },
+    {
+      "id": "agentrust-trace-verify",
+      "ours": false,
+      "author": "agentrust-io",
+      "repo": "https://github.com/agentrust-io/trace-registry.git",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "note": "The TRACE registry's own verifier, trace-verify (src/trace_verify; its inclusion check uses the standard library only; on PyPI as trace-verify), which Registry Anchor Format v1 names in section 7, at the head of trace-registry's default branch, on TRACE's 27 anchor inclusion vectors (trace-anchor-inclusion-v1). The board's adapter (tools/tsunagi/adapters/trace_verify_cli_batch.py) writes each vector's claim, receipt and entry to files unchanged and runs the checkout's own command, python -m trace_verify --claim --proof --entry --no-verify-signature --json, from its src/; the vectors' signatures are opaque strings, so the signature check is off. Its exit code is the answer: 0 is pass, 1 (does not verify) and 2 (input it cannot read, such as a receipt or an entry that is not there) are fail, as section 5.1 counts any failure as not proven included. A green cell says this command, at this commit, gave every vector the TR-ANC-002 status TRACE's vectors give; it comes from TRACE's own organization, as the vectors do. Its five runs on trace-registry-verifier-v1 are the registry's own portable verifier corpus (conformance/verifier-v1.json, copied at 7eab4ee4 into tools/tsunagi/expected/trace-registry-verifier-v1/), one group per operation. The board's adapter (tools/tsunagi/adapters/trace_registry_adapter_batch.py) runs the checkout's own adapter, tools/conformance_adapter.py, once per case from the checkout's root, hands it what the registry's runner hands it, and reads its reply as that runner does; its producer and checkpoint signature checks use cryptography and rfc8785, which the board's job installs at pinned versions. A green cell there says the registry's own adapter, at this commit, accepts and refuses every case of that operation as the registry's corpus expects; the adapter and the corpus come from the same repository. Its run on trace-canonicalization-v1, TRACE's 4 canonicalization vectors, calls the registry's own signature check, trace_verify._signature.verify_claim_signature, on each record with the key the record carries in cnf.jwk (tools/tsunagi/adapters/trace_verify_record_batch.py): True is pass, False is fail, and an exception is that vector's error. A green cell there says the registry's check verified all 4 signatures over the bytes TRACE says were signed. Its runs on nenrin-cll-proofs-v1 are the same adapter on real MMR proofs over this project's NENRIN ledger (26 cases made from its kept export, in the registry corpus's shapes): the registry's own code checks this project's ledger every night. A green cell there says it accepted the real proofs and refused each changed one.",
+      "runs": [
+        {
+          "corpus": "trace-anchor-inclusion-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_verify_cli_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 27
+        },
+        {
+          "corpus": "trace-registry-verifier-v1/batch_inclusion",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_registry_adapter_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 16
+        },
+        {
+          "corpus": "trace-registry-verifier-v1/producer_signature",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_registry_adapter_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 4
+        },
+        {
+          "corpus": "trace-registry-verifier-v1/mmr_inclusion",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_registry_adapter_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 3
+        },
+        {
+          "corpus": "trace-registry-verifier-v1/mmr_consistency",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_registry_adapter_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 2
+        },
+        {
+          "corpus": "trace-registry-verifier-v1/checkpoint_signature",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_registry_adapter_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 3
+        },
+        {
+          "corpus": "trace-canonicalization-v1",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_verify_record_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 4
+        },
+        {
+          "corpus": "nenrin-cll-proofs-v1/mmr_inclusion",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_registry_adapter_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 14
+        },
+        {
+          "corpus": "nenrin-cll-proofs-v1/mmr_consistency",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/trace_registry_adapter_batch.py",
+            "@impl",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 12
+        }
+      ]
+    },
+    {
+      "id": "hs-trace-anchor-reader",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's reader of a TRACE registry anchor (tools/trace_anchor/hs_trace_anchor.py, Python standard library only): TR-ANC-002, whether a claim is proven included in the batch a registry entry commits to. The board's adapter (tools/tsunagi/adapters/hs_trace_anchor_batch.py) calls its tr_anc_002() and decides nothing. A green cell says this reader gave every one of TRACE's 27 vectors the status the vectors give; it checks no signature, no other part of a record's conformance, and not the registry's append-only property. Its run on trace-registry-verifier-v1/batch_inclusion reads the 16 batch inclusion cases of the TRACE registry's portable verifier corpus through registry_batch_inclusion(), under both of the registry's anchor-leaf constructions: sorted-key (section 1) and as-transmitted (the producer's exact bytes, which it also requires to read as the claim handed with them). It reads none of the corpus's other four operations.",
+      "written_from": "TRACE Registry Anchor Format v1 (agentrust-io/trace-spec, spec/registry-anchor-v1.md at e349f18f, sections 1 to 3, 5.1 and 6) and the vectors; for the registry's corpus, also the registry's docs/anchor-format.md on its two anchor-leaf constructions and the corpus's README (agentrust-io/trace-registry at 7eab4ee4), with trace-verify's verify_inclusion read beside them for the as-transmitted construction. It shares no code with trace-tests, with trace-verify or with the JavaScript cross-check beside the vectors",
+      "runs": [
+        {
+          "corpus": "trace-anchor-inclusion-v1",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_trace_anchor_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 27
+        },
+        {
+          "corpus": "trace-registry-verifier-v1/batch_inclusion",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_trace_anchor_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 16
+        }
+      ]
+    },
+    {
+      "id": "hs-trace-signature-reader",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's reader of a TRACE record's embedded signature and of the TRACE registry's producer-key check (tools/trace_anchor/hs_trace_signature.py, Python standard library only, with RFC 8785 JCS and RFC 8032 Ed25519 written there). The board's adapter (tools/tsunagi/adapters/hs_trace_signature_batch.py) calls its registry_producer_signature() on the 4 producer_signature cases of the TRACE registry's portable verifier corpus and decides nothing. A green cell says this reader accepted and refused the 4 cases as the registry's corpus expects; it checks no freshness, revocation or key ownership. On TRACE's 4 canonicalization vectors (trace-canonicalization-v1) the same adapter calls the reader's record_signature(), which verifies a record's embedded signature under the key the record carries in cnf.jwk, over its own JCS bytes. A green cell there says the reader verified all 4; that the ad-hoc json.dumps forms do not verify these records is held by the reader's own test, not by the cell.",
+      "written_from": "TRACE v0.2 (agentrust-io/trace-spec, spec/trace-v0.2.md at e349f18f, section 3.2.2), RFC 8785, RFC 8032 and RFC 4648, and the TRACE registry's producer-key schema and the corpus's README (agentrust-io/trace-registry at 7eab4ee4); it shares no code with trace-verify or trace-tests",
+      "runs": [
+        {
+          "corpus": "trace-registry-verifier-v1/producer_signature",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_trace_signature_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 4
+        },
+        {
+          "corpus": "trace-canonicalization-v1",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_trace_signature_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 4
+        }
+      ]
+    },
+    {
+      "id": "hs-trace-checkpoint-reader",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's reader of the TRACE registry's MMR checkpoints (tools/trace_anchor/hs_trace_checkpoint.py, Python standard library only, with the Ed25519 of hs_trace_signature.py beside it): MMR inclusion and consistency proofs, and a checkpoint's signature under a pinned key. The board's adapter (tools/tsunagi/adapters/hs_trace_checkpoint_batch.py) calls it on the 3 mmr_inclusion, 2 mmr_consistency and 3 checkpoint_signature cases of the TRACE registry's portable verifier corpus and decides nothing. Its MMR is checked offline against the CLL -02 known-answer vectors, which are generated from the draft text. A green cell says this reader accepted and refused the cases of that operation as the registry's corpus expects; it checks no checkpoint's place in a chain, and not whether the pinned key is the registry's. On nenrin-cll-proofs-v1, real MMR proofs over this project's NENRIN ledger in the registry corpus's shapes, the same adapter runs on both groups beside the registry's own adapter.",
+      "written_from": "the MMR profile (draft-bryce-cose-receipts-mmr-profile-03, now draft-ietf-scitt-receipts-mmr-profile) as draft-mih-scitt-checkpointed-local-log-02 and its known-answer vectors use it, for positions, heights, peaks, included_root, the leaf value and the interior hash; the TRACE registry's docs/mmr-checkpoint.md and schema/registry-entry.schema.json for the checkpoint and the proofs, docs/evidence/witness-2026-09-07/README.md for what the key signs (the ASCII lowercase SHA-256 hex digest of sorted-key compact JSON over nine members), and the corpus's README (agentrust-io/trace-registry at 7eab4ee4); trace-verify's src/trace_verify/_mmr.py and _checkpoint.py were read beside them, and are the only source for two constructions the documents leave unwritten: the bagging of the peaks into one root, and how the signing body's JSON writes characters outside ASCII. It shares no code with trace-verify",
+      "runs": [
+        {
+          "corpus": "trace-registry-verifier-v1/mmr_inclusion",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_trace_checkpoint_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 3
+        },
+        {
+          "corpus": "trace-registry-verifier-v1/mmr_consistency",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_trace_checkpoint_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 2
+        },
+        {
+          "corpus": "trace-registry-verifier-v1/checkpoint_signature",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_trace_checkpoint_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 3
+        },
+        {
+          "corpus": "nenrin-cll-proofs-v1/mmr_inclusion",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_trace_checkpoint_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 14
+        },
+        {
+          "corpus": "nenrin-cll-proofs-v1/mmr_consistency",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_trace_checkpoint_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 12
+        }
+      ]
+    },
+    {
+      "id": "hs-trace-policy-reader",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's reader of TRACE's TR-POL-003 (tools/trace_anchor/hs_trace_policy.py, Python standard library only): whether the policy bundle a record cites at policy.policy_uri hashes to policy.bundle_hash, with the verifier's expected policy hash when one is given. The board's adapter (tools/tsunagi/adapters/hs_trace_policy_batch.py) writes the bundles and the manifest the batch hands it to a temporary folder and calls the reader's tr_pol_003() with a resolver over that folder, and decides nothing. A green cell says this reader gave the 13 vectors the statuses TRACE's vectors give; it reads no other part of a record's conformance.",
+      "written_from": "TRACE v0.2 (agentrust-io/trace-spec, spec/trace-v0.2.md at e349f18f, section 3.3 step 5 and section 4.3), the claim schema's policy block (schema/trace-claim.json at e349f18f: the bundle_hash pattern and policy_uri of format uri), RFC 3986 for the absolute URI and its characters, and the README of the policy-resolution vectors (conformance/tests/vectors/policy-resolution/README.md at e349f18f); trace-tests' tr_pol.py was opened only after the reader gave the 13 statuses, to write the board's adapter for it, and the reader shares no code with trace-tests",
+      "runs": [
+        {
+          "corpus": "trace-policy-resolution-v1",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_trace_policy_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_trace_referee",
+          "total": 13
         }
       ]
     }
@@ -2702,6 +3498,83 @@
       "b": "zambodotdev-aer-1-js",
       "scored_by": "board",
       "what": "the serializers of AER-1's Python and JavaScript conformance runners against each other, case by case"
+    },
+    {
+      "corpus": "trace-anchor-inclusion-v1",
+      "a": "agentrust-trace-tests",
+      "b": "hs-trace-anchor-reader",
+      "scored_by": "board",
+      "what": "TRACE's 27 anchor inclusion vectors, answered by TRACE's own TR-ANC-002 check and by a reader written from the specification by a different author, and compared by the board; the status of every vector must agree"
+    },
+    {
+      "corpus": "trace-anchor-inclusion-v1",
+      "a": "agentrust-trace-verify",
+      "b": "hs-trace-anchor-reader",
+      "scored_by": "board",
+      "what": "TRACE's 27 anchor inclusion vectors, answered by the TRACE registry's verifier and by a reader written from the specification by a different author, and compared by the board; the status of every vector must agree"
+    },
+    {
+      "corpus": "trace-registry-verifier-v1/batch_inclusion",
+      "a": "agentrust-trace-verify",
+      "b": "hs-trace-anchor-reader",
+      "scored_by": "board",
+      "what": "the 16 batch inclusion cases of the TRACE registry's portable verifier corpus, answered by the registry's own adapter and by a reader written from the specification and the registry's documents by a different author, and compared by the board; the answer for every case must agree"
+    },
+    {
+      "corpus": "trace-registry-verifier-v1/producer_signature",
+      "a": "agentrust-trace-verify",
+      "b": "hs-trace-signature-reader",
+      "scored_by": "board",
+      "what": "the 4 producer_signature cases of the TRACE registry's portable verifier corpus, answered by the registry's own adapter and by a reader written from TRACE v0.2 section 3.2.2, RFC 8785 and RFC 8032 by a different author, and compared by the board; the answer for every case must agree"
+    },
+    {
+      "corpus": "trace-registry-verifier-v1/mmr_inclusion",
+      "a": "agentrust-trace-verify",
+      "b": "hs-trace-checkpoint-reader",
+      "scored_by": "board",
+      "what": "the 3 mmr_inclusion cases of the TRACE registry's portable verifier corpus, answered by the registry's own adapter and by a reader a different author wrote from the MMR profile and the registry's documents, with trace-verify's code read beside them for the two constructions those leave unwritten, and compared by the board; the answer for every case must agree"
+    },
+    {
+      "corpus": "trace-registry-verifier-v1/mmr_consistency",
+      "a": "agentrust-trace-verify",
+      "b": "hs-trace-checkpoint-reader",
+      "scored_by": "board",
+      "what": "the 2 mmr_consistency cases of the TRACE registry's portable verifier corpus, answered by the registry's own adapter and by a reader a different author wrote from the MMR profile and the registry's documents, with trace-verify's code read beside them for the two constructions those leave unwritten, and compared by the board; the answer for every case must agree"
+    },
+    {
+      "corpus": "trace-registry-verifier-v1/checkpoint_signature",
+      "a": "agentrust-trace-verify",
+      "b": "hs-trace-checkpoint-reader",
+      "scored_by": "board",
+      "what": "the 3 checkpoint_signature cases of the TRACE registry's portable verifier corpus, answered by the registry's own adapter and by a reader a different author wrote from the MMR profile and the registry's documents, with trace-verify's code read beside them for the two constructions those leave unwritten, and compared by the board; the answer for every case must agree"
+    },
+    {
+      "corpus": "trace-canonicalization-v1",
+      "a": "agentrust-trace-tests",
+      "b": "hs-trace-signature-reader",
+      "scored_by": "board",
+      "what": "TRACE's 4 canonicalization vectors, records signed over their RFC 8785 bytes where json.dumps gives other bytes, answered by TRACE's own TR-SIG check and by a reader written from TRACE v0.2 section 3.2.2, RFC 8785 and RFC 8032 by a different author, and compared by the board; the status of every vector must agree"
+    },
+    {
+      "corpus": "trace-policy-resolution-v1",
+      "a": "agentrust-trace-tests",
+      "b": "hs-trace-policy-reader",
+      "scored_by": "board",
+      "what": "TRACE's 13 policy-resolution vectors, whether the bundle a record cites hashes to the digest it declares, answered by TRACE's own TR-POL-003 check and by a reader written from TRACE v0.2, the claim schema and the vectors' README by a different author, and compared by the board; the status of every vector must agree"
+    },
+    {
+      "corpus": "nenrin-cll-proofs-v1/mmr_inclusion",
+      "a": "agentrust-trace-verify",
+      "b": "hs-trace-checkpoint-reader",
+      "scored_by": "board",
+      "what": "the 14 mmr_inclusion cases of real MMR proofs over this project's NENRIN ledger and each changed in one place, answered by the TRACE registry's own adapter and by this project's checkpoint reader, and compared by the board; the answer for every case must agree"
+    },
+    {
+      "corpus": "nenrin-cll-proofs-v1/mmr_consistency",
+      "a": "agentrust-trace-verify",
+      "b": "hs-trace-checkpoint-reader",
+      "scored_by": "board",
+      "what": "the 12 mmr_consistency cases of real MMR proofs over this project's NENRIN ledger and each changed in one place, answered by the TRACE registry's own adapter and by this project's checkpoint reader, and compared by the board; the answer for every case must agree"
     }
   ],
   "differential": {

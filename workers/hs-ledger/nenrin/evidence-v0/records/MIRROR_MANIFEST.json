@@ -2,7 +2,7 @@
   "schema": "gate-record-mirror-v0",
   "mirror_version": "0.1.1",
   "gate": "https://gate.horizonshield.dev",
-  "taken_at": "2026-12-09T03:56:59.413Z",
+  "taken_at": "2026-12-09T03:55:06.531Z",
   "register_sha256": "9d1ee3899e239a5de359b1d64fb5a2a006a58232d6f5e5e478aed155779c780a",
   "endpoints": 43,
   "counts": {
