@@ -38,6 +38,10 @@ concurrency:
 
 jobs:
   once-a-day:
+    # Fork guard: this workflow appends to the shared ledger with LEDGER_ADMIN_TOKEN, which exists
+    # only on the upstream repository. A fork has no such secret, so every scheduled run here
+    # failed at the append (unauthorized); skip instead of reporting a daily failure.
+    if: github.repository == 'ogasurfproject-jpg/horizon-shield'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -60,7 +64,7 @@ jobs:
 
   anchor:
     needs: once-a-day
-    if: needs.once-a-day.outputs.skip == '0'
+    if: github.repository == 'ogasurfproject-jpg/horizon-shield' && needs.once-a-day.outputs.skip == '0'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
