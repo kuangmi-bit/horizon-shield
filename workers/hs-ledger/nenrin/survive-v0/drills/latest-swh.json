@@ -8,7 +8,7 @@
       "retry_after_max_s": 0,
       "retry_waits_s": 0.0,
       "second_pass_heights": 0,
-      "seconds": 397.8,
+      "seconds": 379.4,
       "time_budget_s": 900,
       "time_budget_spent": false
     },
@@ -748,7 +748,7 @@
     "kind": "latest_visit",
     "precooked_at": null,
     "revision": "b5af87525928a68baf58466a5f060691db254bb2",
-    "revision_age_hours": 90.8,
+    "revision_age_hours": 115.0,
     "revision_date": "2026-12-15T14:25:36+00:00",
     "visit_date": "2026-12-15T14:25:41.709000+00:00"
   },
@@ -762,7 +762,7 @@
     "that two explorers agreeing is Bitcoin consensus; check headers against your own node for that",
     "anything about entries whose proofs are still pending; they are listed, not counted"
   ],
-  "drill_at": "2026-12-19T09:14:23Z",
+  "drill_at": "2026-12-20T09:24:25Z",
   "entries": 512,
   "establishes": [
     "these ledger bytes were rebuilt from the named custodian without connecting to any operator host",
@@ -778,14 +778,14 @@
     1,
     512
   ],
-  "report_sha256": "ca6f285d7a5bb297b1e586ed01e4b49e65015501010315bb087ef9d8f36357fc",
+  "report_sha256": "0e6fe83bb47d5f04c013efefd23603270db52ff38b7a65e78995419933a004fc",
   "schema": "nenrin-survive-drill-v0",
   "source": {
     "archive_sha256": "650a213e1b5fbbb1c0c095f6cf68eb0f5202b15b0ac3ec26bd5c6526230a6d2a",
     "cooked_ahead": {
       "candidates": 1,
       "directory": "swh:1:dir:13d4ca6e67cfb96a3943533e1fd8939dfb5e082f",
-      "requested_at": "2026-12-18T09:43:40Z",
+      "requested_at": "2026-12-19T09:22:44Z",
       "used": false
     },
     "copy": {
@@ -794,7 +794,7 @@
       "kind": "latest_visit",
       "precooked_at": null,
       "revision": "b5af87525928a68baf58466a5f060691db254bb2",
-      "revision_age_hours": 90.8,
+      "revision_age_hours": 115.0,
       "revision_date": "2026-12-15T14:25:36+00:00",
       "visit_date": "2026-12-15T14:25:41.709000+00:00"
     },
@@ -807,7 +807,7 @@
       "directory": "swh:1:dir:13d4ca6e67cfb96a3943533e1fd8939dfb5e082f",
       "polls": 0,
       "post": {
-        "at": "2026-12-19T09:14:26Z",
+        "at": "2026-12-20T09:24:28Z",
         "body": "{\"fetch_url\":\"https://archive.softwareheritage.org/api/1/vault/flat/swh:1:dir:13d4ca6e67cfb96a3943533e1fd8939dfb5e082f/raw/\",\"progress_message\":null,\"id\":422963611,\"status\":\"done\",\"swhid\":\"swh:1:dir:13d4ca6e67cfb96a3943533e1fd8939dfb5e082f\"}",
         "body_sha256": "c1b382a34294c814e55471b89159e484c0a0e8222799d9657a9548bce97a917a",
         "http_status": 200,
