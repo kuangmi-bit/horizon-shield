@@ -1,6 +1,6 @@
 {
   "schema": "hs-adoption-count-v1",
-  "measured_at": "2026-12-14T14:24:23Z",
+  "measured_at": "2026-12-21T05:50:35Z",
   "metrics": {
     "independent_implementations": {
       "count": 19,
@@ -287,9 +287,9 @@
     "independent_witnesses": {
       "count": 7,
       "ledger": {
-        "ledger_n": 512,
-        "ledger_head": "86b7a0aa0011172e9bf5ad16705df1572e99f88aab057c9458927dc815dff771",
-        "witness_batches": 82,
+        "ledger_n": 556,
+        "ledger_head": "9346574f31a7bb0953a37fdfc1e8b687d4ab3300b47582ba05b759f2aca61633",
+        "witness_batches": 88,
         "unreadable_entries": [],
         "refused_shared_host": [],
         "signed_domains": {
@@ -386,7 +386,13 @@
             487,
             494,
             500,
-            506
+            506,
+            513,
+            524,
+            531,
+            538,
+            544,
+            550
           ],
           "pipavlo82.github.io": [
             65,
@@ -822,7 +828,7 @@
           "repo": "kuangmi-bit/conduct-witness",
           "created_from_template": true,
           "reproduce_success_last_30_days": true,
-          "last_success": "2026-12-07T17:33:32Z"
+          "last_success": "2026-12-14T23:27:52Z"
         }
       ],
       "method": "GitHub search for repositories named like conduct-witness, kept when template_repository is ogasurfproject-jpg/conduct-witness-template and reproduce.yml has a successful run in the last 30 days"
