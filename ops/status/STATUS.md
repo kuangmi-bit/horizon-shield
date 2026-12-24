@@ -1,15 +1,15 @@
 # Endpoint status
 
-Written by `tools/status/probe.mjs` at 2026-12-23T17:59:40.005Z. Machine readable: [status.json](status.json) (status_sha256 `84d2206356004d24a70257ef5a91a162f1a2bf11ed616be94ae443b925247842`). Raw rows of the last 30 days: [history.jsonl](history.jsonl).
+Written by `tools/status/probe.mjs` at 2026-12-24T03:30:27.882Z. Machine readable: [status.json](status.json) (status_sha256 `bc82c99094cd2804408fac513fb9158a2a5c83da438463c96d9977de4e861609`). Raw rows of the last 30 days: [history.jsonl](history.jsonl).
 
 | Endpoint | Last run | Reach 24 h | Reach 7 d | Call success 7 d | Call P50 7 d | Call P95 7 d | Server version | Tools |
 |---|---|---|---|---|---|---|---|---|
-| [hs-mcp](https://mcp.horizonshield.dev/mcp)<br>`get_price_range` | ok at 2026-12-23T17:59:40.005Z | 100% (4/4) | 96.7% (29/30) | 96.7% (29/30) | 439 ms | 785 ms | 1.1.0 | 15 |
-| [ccdb](https://ccdb.horizonshield.dev/mcp)<br>`search_jccdb_items` | ok at 2026-12-23T17:59:40.005Z | 100% (4/4) | 100% (30/30) | 100% (30/30) | 1918 ms | 2689 ms | 1.0.0 | 15 |
-| [gate](https://gate.horizonshield.dev/mcp)<br>`get_conditions` | ok at 2026-12-23T17:59:40.005Z | 100% (4/4) | 100% (30/30) | 100% (30/30) | 38 ms | 71 ms | 0.4.24 | 6 |
-| [jidec](https://jidec.horizonshield.dev/mcp)<br>`nenrin_ledger_head` | ok at 2026-12-23T17:59:40.005Z | 100% (4/4) | 100% (30/30) | 100% (30/30) | 4288 ms | 5929 ms | 1.4.0 | 13 |
-| [yakumo-contractors](https://hearing.horizonshield.dev/mcp)<br>`mall_overview` | ok at 2026-12-23T17:59:40.005Z | 100% (4/4) | 100% (30/30) | 100% (30/30) | 713 ms | 997 ms | 2.3.2-rmw-20261013 | 6 |
-| [ledger](https://ledger.horizonshield.dev/health)<br>GET | ok at 2026-12-23T17:59:40.005Z | 100% (4/4) | 100% (30/30) | 100% (30/30) | 123 ms | 270 ms | n/a | n/a |
+| [hs-mcp](https://mcp.horizonshield.dev/mcp)<br>`get_price_range` | ok at 2026-12-24T03:30:27.882Z | 100% (4/4) | 96.7% (29/30) | 96.7% (29/30) | 439 ms | 785 ms | 1.1.0 | 15 |
+| [ccdb](https://ccdb.horizonshield.dev/mcp)<br>`search_jccdb_items` | ok at 2026-12-24T03:30:27.882Z | 100% (4/4) | 100% (30/30) | 100% (30/30) | 1915 ms | 2689 ms | 1.0.0 | 15 |
+| [gate](https://gate.horizonshield.dev/mcp)<br>`get_conditions` | ok at 2026-12-24T03:30:27.882Z | 100% (4/4) | 100% (30/30) | 100% (30/30) | 37 ms | 71 ms | 0.4.24 | 6 |
+| [jidec](https://jidec.horizonshield.dev/mcp)<br>`nenrin_ledger_head` | ok at 2026-12-24T03:30:27.882Z | 100% (4/4) | 100% (30/30) | 100% (30/30) | 4406 ms | 6126 ms | 1.4.0 | 13 |
+| [yakumo-contractors](https://hearing.horizonshield.dev/mcp)<br>`mall_overview` | ok at 2026-12-24T03:30:27.882Z | 100% (4/4) | 100% (30/30) | 100% (30/30) | 713 ms | 997 ms | 2.3.2-rmw-20261013 | 6 |
+| [ledger](https://ledger.horizonshield.dev/health)<br>GET | ok at 2026-12-24T03:30:27.882Z | 100% (4/4) | 100% (30/30) | 100% (30/30) | 123 ms | 270 ms | n/a | n/a |
 
 ## How it is measured
 
